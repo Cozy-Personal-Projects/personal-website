@@ -9,7 +9,7 @@ const identity = {
   discordProfile: 'https://discord.com/users/311167867297202186',
   email: 'cozyhqinquiries@gmail.com',
   language: 'en',
-  location: 'Romanian',
+  location: 'Romania',
   studentStatus: '17, Student @ High school',
 };
 
@@ -41,8 +41,6 @@ const pageText = {
     checkingStatus: 'Checking status...',
     checkingActivity: 'Checking Discord activity...',
     checkingDiscordLabel: 'Checking Discord status',
-    previousImage: 'Previous image',
-    nextImage: 'Next image',
     unavailableStatus: 'Status unavailable',
     unavailableActivity: 'Discord activity is currently unavailable',
     noActivity: 'No active Discord activity',
@@ -92,6 +90,8 @@ const pageText = {
     previewImage: 'Preview of {title}',
     lightboxCaption: '{title} ({current}/{total})',
     lightboxLabel: 'Image viewer',
+    previousImage: 'Previous image',
+    nextImage: 'Next image',
     closeImage: 'Close',
   },
   process: {
@@ -133,7 +133,7 @@ const content = {
   facts: [
     { value: '15+', count: 15, suffix: '+', description: 'projects completed' },
     { value: '3+ years', count: 3, suffix: '+ years', description: 'learning and creating new things' },
-    { value: 'Always learning', description: 'I think there\'s always room to grow, in my opinion.' },
+    { value: 'Always learning', description: 'I think there\'s always room to grow.' },
   ],
   process: [
     { title: 'Discover', text: 'We talk about what you want, who it\'s for and what it needs to do.' },
