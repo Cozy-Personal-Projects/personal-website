@@ -1,57 +1,59 @@
-# Cozy — Portfolio Website
+# Cozy portfolio website
 
-The source code for Cozy's portfolio: a responsive site for exploring selected design and game projects, learning about the creator, and seeing their live Discord activity.
+The source for Cozy's portfolio. It shows selected design and game projects, a short about section, and live Discord activity.
 
-> The copy, contact information, and artwork in this repository belong to Cozy's portfolio. If you reuse the project, personalize these before publishing your own version.
+The copy, contact details, and artwork belong to Cozy. If you reuse the project, change them before you publish your own version.
 
 ## What you'll find
 
 - An animated landing page with rotating headlines
-- A searchable project gallery with a fullscreen image viewer
+- A searchable project gallery and fullscreen image viewer
 - About, project-process, and contact sections
-- A live Discord status and activity card, including Spotify playback progress
-- Responsive styling and centralized content and design settings
+- A Discord status card with current activity and Spotify progress
+- Responsive styling, with content and design settings in one file
 
 ## Technology
 
-Built with [Astro](https://astro.build/), TypeScript, and Astro's Cloudflare adapter.
+Astro, TypeScript, and Astro's Cloudflare adapter.
 
 ## Run locally
 
-Install [Node.js](https://nodejs.org/) and npm, then run:
+Install Node.js and Bun, then run:
 
 ```sh
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
-Open the local URL printed by Astro. To build or preview the production version:
+Open the local URL Astro prints. For a production build:
 
 ```sh
-npm run build
-npm run preview
+bun run build
+bun run preview
 ```
+
+Run the tests with `bun run test`.
 
 ## Make it your own
 
-Update [`src/config/site.ts`](src/config/site.ts) to change the site's identity, copy, projects, assets, colors, typography, layout, widget appearance, and animation settings. Add your project images to `public/projects/` and update the project entries in the config.
+`src/config/site.ts` holds the name, copy, projects, colors, fonts, spacing, and animation timing. Put new project images in `src/assets/projects/` and add matching entries to the projects list in that file. Astro builds smaller versions for the gallery and keeps the originals for the fullscreen viewer.
 
-The Discord activity card uses the public [Lanyard API](https://lanyard.rest/) and the Discord account ID in the config. It does not require a bot token. Replace the ID to display a different account's activity.
+The status card reads the public [Lanyard API](https://lanyard.rest/) with the Discord account ID from the config. No bot token is needed. Change the ID to show another account.
 
 ## Cloudflare
 
-The project uses Astro's Cloudflare adapter and Wrangler. `wrangler.jsonc` configures the generated Worker, static assets, and the `SESSION` KV binding used by Astro sessions.
+Deployment uses a Cloudflare Worker. `wrangler.jsonc` sets the worker entry, static assets, and the `SESSION` KV binding that Astro sessions use.
 
-To run it locally in Cloudflare's Workers runtime:
-
-```sh
-npm run dev:cloudflare
-```
-
-To deploy, authenticate Wrangler with `npx wrangler login`, then run:
+To try it in the Workers runtime locally:
 
 ```sh
-npm run deploy
+bun run dev:cloudflare
 ```
 
-Cloudflare may prompt you to create or associate the `SESSION` KV namespace on first deployment. See the [Astro Cloudflare deployment guide](https://docs.astro.build/en/guides/deploy/cloudflare/) for details.
+To deploy, sign in with `npx wrangler login`, then run:
+
+```sh
+bun run deploy
+```
+
+Wrangler may ask to create the `SESSION` KV namespace on the first deploy. The [Astro Cloudflare deployment guide](https://docs.astro.build/en/guides/deploy/cloudflare/) has details.
