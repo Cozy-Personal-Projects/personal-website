@@ -38,6 +38,20 @@ Update [`src/config/site.ts`](src/config/site.ts) to change the site's identity,
 
 The Discord activity card uses the public [Lanyard API](https://lanyard.rest/) and the Discord account ID in the config. It does not require a bot token. Replace the ID to display a different account's activity.
 
-## Deploy
+## Cloudflare
 
-This project uses Astro's Cloudflare adapter. Configure a Cloudflare deployment for your account, including the `SESSION` KV binding used by Astro sessions, then follow the [Astro Cloudflare deployment guide](https://docs.astro.build/en/guides/deploy/cloudflare/).
+The project uses Astro's Cloudflare adapter and Wrangler. `wrangler.jsonc` configures the generated Worker, static assets, and the `SESSION` KV binding used by Astro sessions.
+
+To run it locally in Cloudflare's Workers runtime:
+
+```sh
+npm run dev:cloudflare
+```
+
+To deploy, authenticate Wrangler with `npx wrangler login`, then run:
+
+```sh
+npm run deploy
+```
+
+Cloudflare may prompt you to create or associate the `SESSION` KV namespace on first deployment. See the [Astro Cloudflare deployment guide](https://docs.astro.build/en/guides/deploy/cloudflare/) for details.
