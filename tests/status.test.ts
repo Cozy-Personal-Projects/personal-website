@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { normalizeLanyardData } from './status';
+import { normalizeLanyardData } from '../src/pages/api/status';
 
 describe('normalizeLanyardData', () => {
   test('keeps a Discord activity and rejects a non-https url', async () => {
