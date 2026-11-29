@@ -839,6 +839,17 @@ const faq = content.faq;
     const cap = dlg.querySelector('.lb-cap') as HTMLElement;
     let cur = 0;
     let loadToken = 0;
+    const fullImages = new Map<number, HTMLImageElement>();
+
+    function loadFull(i: number) {
+      let image = fullImages.get(i);
+      if (!image) {
+        image = new Image();
+        image.src = thumbs[i].dataset.src ?? '';
+        fullImages.set(i, image);
+      }
+      return image;
+    }
 
     function show(i: number) {
       cur = (i + thumbs.length) % thumbs.length;
@@ -853,11 +864,32 @@ const faq = content.faq;
         .replace('{total}', String(thumbs.length));
 
       const token = ++loadToken;
-      const full = new Image();
-      full.onload = () => {
+      const full = loadFull(cur);
+      const swap = () => {
         if (token === loadToken) bg.src = fg.src = fullSrc;
       };
-      full.src = fullSrc;
+      if (full.complete && full.naturalWidth > 0) swap();
+      else full.addEventListener('load', swap, { once: true });
+    }
+
+    const grid = document.getElementById('projects-grid');
+    if (grid && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        let index = 0;
+        const prefetch = () => {
+          if (index >= thumbs.length) return;
+          const image = loadFull(index++);
+          if (image.complete) prefetch();
+          else {
+            image.addEventListener('load', prefetch, { once: true });
+            image.addEventListener('error', prefetch, { once: true });
+          }
+        };
+        prefetch();
+      }, { rootMargin: '200px' });
+      observer.observe(grid);
     }
     thumbs.forEach((t, i) =>
       t.addEventListener('click', () => {
