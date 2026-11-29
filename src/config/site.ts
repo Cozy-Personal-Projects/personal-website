@@ -229,7 +229,6 @@ const design = {
   fonts: {
     heading: '\'Bricolage Grotesque\', system-ui, sans-serif',
     body: '\'Hanken Grotesk\', system-ui, sans-serif',
-    googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Hanken+Grotesk:wght@400;500;600&display=swap',
   },
   // Reusable gaps and padding for navigation, sections, and activity cards.
   spacing: {

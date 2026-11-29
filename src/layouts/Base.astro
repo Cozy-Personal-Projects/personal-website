@@ -14,9 +14,6 @@ const { title, description, themeStyle = siteConfig.themeStyle, language = siteC
     <meta property="og:description" content={description} />
     <meta name="theme-color" content={siteConfig.design.colors.background} />
     <link rel="icon" href={siteConfig.assets.favicon} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href={siteConfig.design.fonts.googleFontsUrl} rel="stylesheet" />
   </head>
   <body>
     <slot />
