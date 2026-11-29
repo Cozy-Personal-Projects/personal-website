@@ -150,24 +150,17 @@ async function normalizeDiscordActivity(activity: RawDiscordActivity) {
   return normalized;
 }
 
-async function getDiscordStatus() {
-  const response = await fetch(`https://api.lanyard.rest/v1/users/${siteConfig.identity.discordId}`);
-  if (!response.ok) throw new Error(`Lanyard returned ${response.status}`);
+type LanyardData = {
+  discord_status?: string;
+  activities?: RawDiscordActivity[];
+  spotify?: RawSpotify | null;
+};
 
-  const payload = await response.json() as {
-    success?: boolean;
-    data?: {
-      discord_status?: string;
-      activities?: RawDiscordActivity[];
-      spotify?: RawSpotify | null;
-    };
-  };
-  if (payload.success !== true || !payload.data) throw new Error('Lanyard returned an invalid status payload');
-  const data = payload.data;
-  const activities = Array.isArray(data?.activities)
+export async function normalizeLanyardData(data: LanyardData) {
+  const activities = Array.isArray(data.activities)
     ? await Promise.all(data.activities.map((activity: RawDiscordActivity) => normalizeDiscordActivity(activity)))
     : [];
-  const spotify = data?.spotify as RawSpotify | null | undefined;
+  const spotify = data.spotify;
 
   if (spotify) {
     const spotifyActivity = {
@@ -188,9 +181,18 @@ async function getDiscordStatus() {
   }
 
   return {
-    status: data?.discord_status ?? 'offline',
+    status: data.discord_status ?? 'offline',
     activities,
   };
+}
+
+async function getDiscordStatus() {
+  const response = await fetch(`https://api.lanyard.rest/v1/users/${siteConfig.identity.discordId}`);
+  if (!response.ok) throw new Error(`Lanyard returned ${response.status}`);
+
+  const payload = await response.json() as { success?: boolean; data?: LanyardData };
+  if (payload.success !== true || !payload.data) throw new Error('Lanyard returned an invalid status payload');
+  return normalizeLanyardData(payload.data);
 }
 
 export async function GET({ locals }: { locals: App.Locals }) {

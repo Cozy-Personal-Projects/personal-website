@@ -1,0 +1,70 @@
+import { describe, expect, test } from 'bun:test';
+import { normalizeLanyardData } from './status';
+
+describe('normalizeLanyardData', () => {
+  test('keeps a Discord activity and rejects a non-https url', async () => {
+    const result = await normalizeLanyardData({
+      discord_status: 'online',
+      activities: [{
+        application_id: '123',
+        name: 'Game',
+        type: 0,
+        assets: { large_image: 'cover' },
+        url: 'javascript:alert(1)',
+        timestamps: { start: 1000, end: 2000 },
+      }],
+    });
+
+    expect(result.status).toBe('online');
+    expect(result.activities).toHaveLength(1);
+    expect(result.activities[0].name).toBe('Game');
+    expect(result.activities[0].image).toBe('https://cdn.discordapp.com/app-assets/123/cover.png');
+    expect(result.activities[0].url).toBe('');
+    expect(result.activities[0].timestamps).toEqual({ start: 1000, end: 2000 });
+  });
+
+  test('adds Spotify and replaces the Spotify activity from Discord', async () => {
+    const result = await normalizeLanyardData({
+      discord_status: 'idle',
+      activities: [{ name: 'Spotify', type: 2, details: 'wrong artist' }],
+      spotify: {
+        song: 'Papercut',
+        artist: 'Linkin Park',
+        album: 'Hybrid Theory',
+        album_art_url: 'https://i.scdn.co/image/abc',
+        timestamps: { start: 1, end: 2 },
+      },
+    });
+
+    expect(result.activities).toHaveLength(1);
+    expect(result.activities[0]).toMatchObject({
+      source: 'spotify',
+      name: 'Papercut',
+      details: 'Linkin Park',
+      state: 'Hybrid Theory',
+      image: 'https://i.scdn.co/image/abc',
+    });
+  });
+
+  test('drops an http button url and a non-numeric emoji id', async () => {
+    const result = await normalizeLanyardData({
+      discord_status: 'dnd',
+      activities: [{
+        name: 'Custom',
+        type: 4,
+        state: 'hello',
+        emoji: { id: 'not-a-number', name: 'wave' },
+        buttons: ['Join'],
+        metadata: { button_urls: ['http://example.com'] },
+      }],
+    });
+
+    expect(result.activities[0].emojiImage).toBe('');
+    expect(result.activities[0].buttons).toEqual([{ label: 'Join', url: '' }]);
+  });
+
+  test('handles an empty payload', async () => {
+    const result = await normalizeLanyardData({});
+    expect(result).toEqual({ status: 'offline', activities: [] });
+  });
+});
