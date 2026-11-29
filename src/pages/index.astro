@@ -838,16 +838,26 @@ const faq = content.faq;
     const fg = dlg.querySelector('.lb-img') as HTMLImageElement;
     const cap = dlg.querySelector('.lb-cap') as HTMLElement;
     let cur = 0;
+    let loadToken = 0;
 
     function show(i: number) {
       cur = (i + thumbs.length) % thumbs.length;
       const t = thumbs[cur];
-      bg.src = fg.src = t.dataset.src ?? '';
+      const preview = t.querySelector<HTMLImageElement>('.fg');
+      const fullSrc = t.dataset.src ?? '';
+      bg.src = fg.src = preview?.currentSrc || preview?.src || fullSrc;
       fg.alt = t.dataset.title ?? '';
       cap.textContent = (dlg.dataset.captionFormat ?? '')
         .replace('{title}', t.dataset.title ?? '')
         .replace('{current}', String(cur + 1))
         .replace('{total}', String(thumbs.length));
+
+      const token = ++loadToken;
+      const full = new Image();
+      full.onload = () => {
+        if (token === loadToken) bg.src = fg.src = fullSrc;
+      };
+      full.src = fullSrc;
     }
     thumbs.forEach((t, i) =>
       t.addEventListener('click', () => {
