@@ -123,12 +123,12 @@ const content = {
   ],
   aboutParagraphs: pageText.about.paragraphs,
   projects: [
-    { title: 'Cozy Website V1', kind: 'Web design', year: '2025', image: 'cozy-website-v1.webp', width: 3840, height: 2160, note: 'The first version of my own site.' },
-    { title: 'Roblox Home Redesign', kind: 'UI/UX', year: '2023', image: 'roblox-1.webp', width: 2904, height: 1884, note: 'A Steam-style home page for Roblox.' },
-    { title: 'Roblox Game Page Redesign', kind: 'UI/UX', year: '2023', image: 'roblox-2.webp', width: 2880, height: 1856, note: 'The matching game page, same Steam-style look.' },
-    { title: 'Yalp Logo & Banner', kind: 'Branding', year: '2022', image: 'yalp.webp', width: 1472, height: 802, note: 'A fresh look for a Roblox Revival service.' },
-    { title: 'Login Page Concept 1', kind: 'UI/UX', year: '2022', image: 'login-1.webp', width: 3842, height: 2164, note: 'A clean page focused on being easy to use.' },
-    { title: 'Login Page Concept 2', kind: 'UI/UX', year: '2023', image: 'login-2.webp', width: 3844, height: 2164, note: 'Another take, this time with a glassy look.' },
+    { title: 'Cozy Website V1', kind: 'Web design', year: '2025', image: 'cozy-website-v1.webp', note: 'The first version of my own site.' },
+    { title: 'Roblox Home Redesign', kind: 'UI/UX', year: '2023', image: 'roblox-1.webp', note: 'A Steam-style home page for Roblox.' },
+    { title: 'Roblox Game Page Redesign', kind: 'UI/UX', year: '2023', image: 'roblox-2.webp', note: 'The matching game page, same Steam-style look.' },
+    { title: 'Yalp Logo & Banner', kind: 'Branding', year: '2022', image: 'yalp.webp', note: 'A fresh look for a Roblox Revival service.' },
+    { title: 'Login Page Concept 1', kind: 'UI/UX', year: '2022', image: 'login-1.webp', note: 'A clean page focused on being easy to use.' },
+    { title: 'Login Page Concept 2', kind: 'UI/UX', year: '2023', image: 'login-2.webp', note: 'Another take, this time with a glassy look.' },
   ],
   facts: [
     { value: '15+', count: 15, suffix: '+', description: 'projects completed' },
@@ -160,7 +160,6 @@ const assets = {
   animatedProfilePicture: '/my-pfp.gif',
   profileImageWidth: 140,
   profileImageHeight: 140,
-  projectsDirectory: '/projects/',
 };
 
 // Theme, layout, widget, typography, and animation settings.

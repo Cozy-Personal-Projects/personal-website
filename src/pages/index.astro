@@ -1,10 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
-import { Image } from 'astro:assets';
+import { Image, type ImageMetadata } from 'astro:assets';
 import { siteConfig } from '../config/site';
 import '../styles/global.css';
 
 export const prerender = true;
+
+const projectImages = import.meta.glob<ImageMetadata>('../assets/projects/*.webp', {
+  eager: true,
+  import: 'default',
+});
+const projectImage = (file: string): ImageMetadata => {
+  const image = projectImages[`../assets/projects/${file}`];
+  if (!image) throw new Error(`Missing project image: ${file}`);
+  return image;
+};
 
 const { identity, pageText, content, assets, design, behavior } = siteConfig;
 
@@ -158,9 +168,9 @@ const faq = content.faq;
         <div class="grid projects-grid" id="projects-grid">
           {content.projects.map((d, i) => (
             <article class:list={['card', { 'project-card-extra': i >= behavior.initialVisibleProjects }]} data-project-card>
-              <button class={`thumb t${i % 6}`} type="button" data-src={`${assets.projectsDirectory}${d.image}`} data-title={d.title} aria-label={pageText.projects.viewImage.replace('{title}', d.title)}>
-                <Image class="bg" src={`${assets.projectsDirectory}${d.image}`} alt="" aria-hidden="true" loading="lazy" width={d.width} height={d.height} />
-                <Image class="fg" src={`${assets.projectsDirectory}${d.image}`} alt={pageText.projects.previewImage.replace('{title}', d.title)} loading="lazy" width={d.width} height={d.height} />
+              <button class={`thumb t${i % 6}`} type="button" data-src={projectImage(d.image).src} data-title={d.title} aria-label={pageText.projects.viewImage.replace('{title}', d.title)}>
+                <Image class="bg" src={projectImage(d.image)} widths={[320, 640, 960]} sizes="(max-width: 760px) 90vw, 340px" alt="" aria-hidden="true" loading="lazy" />
+                <Image class="fg" src={projectImage(d.image)} widths={[320, 640, 960]} sizes="(max-width: 760px) 90vw, 340px" alt={pageText.projects.previewImage.replace('{title}', d.title)} loading="lazy" />
               </button>
               <div class="card-body">
                 <h3>{d.title}</h3>
