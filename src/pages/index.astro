@@ -1,0 +1,888 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import { siteConfig } from '../config/site';
+import '../styles/global.css';
+const { identity, pageText, content, assets, design, behavior } = siteConfig;
+
+/* ---------- EDIT INFO ---------- */
+const name = identity.name;
+const discord = identity.discordName;
+const email = identity.email;
+
+const facts = content.facts;
+const process = content.process;
+const faq = content.faq;
+---
+<Base title={pageText.pageTitle} description={pageText.pageDescription} themeStyle={siteConfig.themeStyle} language={identity.language}>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="nav">
+    <a class="logo" href="#top" aria-label={`${identity.name}, home`}><Image src={assets.logo} alt="" width={assets.logoWidth} height={assets.logoHeight} loading="eager" /></a>
+    <nav
+      class="links"
+      aria-label={pageText.navigation.ariaLabel}
+      data-reading-line-ratio={behavior.navReadingLineRatio}
+      data-reading-line-max-offset={behavior.navReadingLineMaxOffset}
+      data-page-bottom-threshold={behavior.pageBottomThreshold}
+    >
+      <a href="#top" aria-current="page">{pageText.navigation.home}</a>
+      <a href="#about">{pageText.navigation.about}</a>
+      <a href="#designs">{pageText.navigation.designs}</a>
+      <a href="#contact">{pageText.navigation.contact}</a>
+    </nav>
+    <a class="pill pill-dark" href="#contact">{pageText.navigation.contactLink}</a>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="hero-inner">
+        <p class="kicker">
+          <span class="location-badge" aria-hidden="true">
+            <span class="location-flag"></span>
+            <span class="location-code">{identity.location}</span>
+          </span>
+          <span>{identity.studentStatus}</span>
+        </p>
+        <h1>
+        {pageText.hero.greetingPrefix} {name}.
+          <span
+            class="h1-2"
+            id="rotating-headline"
+            aria-live="polite"
+            data-headlines={JSON.stringify(content.headlines)}
+            data-interval={design.motion.headlineInterval}
+            data-transition={design.motion.headlineTransition}
+            data-word-stagger={design.motion.headlineWordStagger}
+          >{content.headlines[0]}</span>
+        </h1>
+        <p class="lead">
+          {pageText.hero.lead}
+        </p>
+        <div class="cta-row">
+          <a class="pill pill-light" href="#designs">{pageText.hero.primaryAction}</a>
+          <a class="pill pill-ghost" href="#contact">{pageText.hero.secondaryAction}</a>
+        </div>
+
+        <div class="panel">
+          <div class="panel-field">
+            <span class="panel-label">{pageText.hero.discordLabel}</span>
+            <span class="panel-value">@{discord}</span>
+          </div>
+          <div class="panel-field panel-field-wide">
+            <span class="panel-label">{pageText.hero.replyTimeLabel}</span>
+            <span class="panel-value">{pageText.hero.replyTime}</span>
+          </div>
+          <a class="copy" href={identity.discordProfile} target="_blank" rel="noopener noreferrer">{pageText.hero.discordLink}</a>
+        </div>
+        <p class="scroll-hint">
+          <span>{pageText.hero.scrollHint}</span>
+          <svg class="scroll-arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </p>
+      </div>
+      <aside
+        class="status-card"
+        aria-label={pageText.status.cardLabel}
+        data-ui={JSON.stringify(pageText.status)}
+        data-status-refresh={behavior.discordRefreshInterval}
+        data-progress-refresh={behavior.activityProgressInterval}
+        data-game-icon-stroke={design.dimensions.gameFallbackStrokeWidth}
+      >
+        <div class="status-section">
+          <div class="status-card-top">
+            <div class="status-presence">
+              <span class="discord-presence-icon" id="discord-status-icon" role="img" aria-label={pageText.status.checkingDiscordLabel}>
+                <svg data-status-icon="online" viewBox="0 0 16 16" aria-hidden="true" style="display: none">
+                  <circle cx="8" cy="8" r="7" fill="var(--config-color-discord-online)" />
+                </svg>
+                <svg data-status-icon="idle" viewBox="0 0 16 16" aria-hidden="true" style="display: none">
+                  <path d="M13.8 9.1A6.2 6.2 0 0 1 6.9 2.2a6.4 6.4 0 1 0 6.9 6.9Z" fill="var(--config-color-discord-idle)" />
+                </svg>
+                <svg data-status-icon="dnd" viewBox="0 0 16 16" aria-hidden="true" style="display: none">
+                  <circle cx="8" cy="8" r="7" fill="var(--config-color-discord-dnd)" />
+                  <rect x="3.5" y="6.8" width="9" height="2.4" rx="1.2" fill="var(--config-color-discord-dnd-mark)" />
+                </svg>
+                <svg data-status-icon="offline" viewBox="0 0 16 16" aria-hidden="true" style="display: none">
+                  <circle cx="8" cy="8" r="6.5" fill="var(--config-color-discord-offline)" />
+                  <circle cx="8" cy="8" r="2.2" fill="var(--config-color-discord-offline-center)" />
+                </svg>
+              </span>
+              <span class="status-label" id="discord-status">{pageText.status.checkingStatus}</span>
+            </div>
+          </div>
+          <div class="discord-activities" id="discord-activities" aria-live="polite">
+            <p class="discord-activity" id="discord-activity">{pageText.status.checkingActivity}</p>
+          </div>
+        </div>
+      </aside>
+
+      <ul class="facts">
+        {facts.map((f) => (
+          <li>
+            <strong data-count={f.count} data-suffix={f.suffix} data-duration={design.motion.countDuration}>{f.count ? `1${f.suffix}` : f.value}</strong>
+            <span>{f.description}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="section" id="about">
+      <div class="wrap about">
+        <div class="about-side">
+          <Image class="pfp" id="profile-picture" src={assets.profilePicture} alt={identity.name} width={assets.profileImageWidth} height={assets.profileImageHeight} loading="lazy" decoding="async" data-animated-src={assets.animatedProfilePicture} />
+          <h2>{pageText.about.title}</h2>
+          <p class="muted">{pageText.about.tagline}</p>
+        </div>
+        <div class="about-text">
+          {content.aboutParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="designs">
+      <div class="wrap">
+        <div class="section-head projects-head">
+          <div class="projects-heading">
+            <h2>{pageText.projects.title}</h2>
+            <p>{pageText.projects.description}</p>
+          </div>
+          <div class="project-tools">
+            <label for="project-search">{pageText.projects.searchLabel}</label>
+            <input id="project-search" type="search" maxlength={behavior.projectSearchMaxLength} placeholder={pageText.projects.searchPlaceholder} autocomplete="off" />
+          </div>
+        </div>
+        <div class="grid projects-grid" id="projects-grid">
+          {content.projects.map((d, i) => (
+            <article class:list={['card', { 'project-card-extra': i >= behavior.initialVisibleProjects }]} data-project-card>
+              <button class={`thumb t${i % 6}`} type="button" data-src={`${assets.projectsDirectory}${d.image}`} data-title={d.title} aria-label={pageText.projects.viewImage.replace('{title}', d.title)}>
+                <Image class="bg" src={`${assets.projectsDirectory}${d.image}`} alt="" aria-hidden="true" loading="lazy" width={d.width} height={d.height} />
+                <Image class="fg" src={`${assets.projectsDirectory}${d.image}`} alt={pageText.projects.previewImage.replace('{title}', d.title)} loading="lazy" width={d.width} height={d.height} />
+              </button>
+              <div class="card-body">
+                <h3>{d.title}</h3>
+                <p class="meta">{d.kind}, {d.year}</p>
+                <p>{d.note}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p class="projects-empty" id="projects-empty" hidden>{pageText.projects.emptyMessage}</p>
+        <button
+          class="pill pill-ghost projects-more"
+          id="projects-more"
+          type="button"
+          aria-controls="projects-grid"
+          aria-expanded="false"
+          data-show-more={pageText.projects.showMore}
+          data-show-fewer={pageText.projects.showFewer}
+          data-more-coming-soon={pageText.projects.moreComingSoon}
+        >
+          {pageText.projects.showMore}
+        </button>
+
+        <h3 class="sub">{pageText.process.title}</h3>
+        <ol class="steps">
+          {process.map((s, i) => (
+            <li>
+              <span class="step-n">{i + 1}</span>
+              <strong>{s.title}</strong>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="wrap contact">
+        <div>
+          <h2>{pageText.contact.title}</h2>
+          <p class="muted">{pageText.contact.lead}</p>
+          <ul class="contact-list">
+            <li><span>{pageText.contact.discordLabel}</span> @{discord}</li>
+            <li><span>{pageText.contact.emailLabel}</span> <a href={`mailto:${email}`}>{email}</a></li>
+          </ul>
+          <div class="cta-row">
+            <button
+              class="pill copy"
+              type="button"
+              data-copy={discord}
+              data-copy-success={pageText.contact.copySuccess}
+              data-copy-failure={pageText.contact.copyFailure}
+              data-feedback-duration={behavior.clipboardFeedbackDuration}
+            >{pageText.contact.copyDiscord}</button>
+            <a class="pill pill-ghost" href={`mailto:${email}`}>{pageText.contact.sendEmail}</a>
+          </div>
+        </div>
+        <div class="faq">
+          <h3>{pageText.contact.faqTitle}</h3>
+          {faq.map((f) => (
+            <details>
+              <summary>{f.question}</summary>
+              <p>{f.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="foot-brand"><Image src={assets.favicon} alt="" width={assets.faviconSize} height={assets.faviconSize} />{name}, {new Date().getFullYear()}</span>
+    <a href="#top">{pageText.footer.backToTop}</a>
+  </footer>
+
+  <dialog
+    class="lightbox"
+    id="lightbox"
+    aria-label={pageText.projects.lightboxLabel}
+    data-caption-format={pageText.projects.lightboxCaption}
+  >
+    <Image class="lb-bg" src={assets.favicon} alt="" aria-hidden="true" width={1} height={1} />
+    <Image class="lb-img" src={assets.favicon} alt="" width={1} height={1} />
+    <div class="lb-bar">
+      <span class="lb-cap"></span>
+      <button class="lb-close" type="button">{pageText.projects.closeImage}</button>
+    </div>
+    <button class="lb-nav lb-prev" type="button" aria-label={pageText.status.previousImage}>&lsaquo;</button>
+    <button class="lb-nav lb-next" type="button" aria-label={pageText.status.nextImage}>&rsaquo;</button>
+  </dialog>
+
+  <script>
+    const navElement = document.querySelector<HTMLElement>('.links');
+    if (!navElement) throw new Error('Main navigation is missing');
+    const navLinks = Array.from(navElement.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
+    const navSections = navLinks
+      .map((link) => document.querySelector<HTMLElement>(link.hash))
+      .filter((section): section is HTMLElement => section !== null);
+    const pageBottomThreshold = Number(navElement.dataset.pageBottomThreshold);
+    const readingLineRatio = Number(navElement.dataset.readingLineRatio);
+    const readingLineMaxOffset = Number(navElement.dataset.readingLineMaxOffset);
+    let scrollFrame = 0;
+
+    function setActiveNavSection(sectionId: string) {
+      navLinks.forEach((link) => {
+        if (link.hash === sectionId) {
+          link.setAttribute('aria-current', 'page');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    function updateActiveNavSection() {
+      const atPageBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - pageBottomThreshold;
+      if (atPageBottom) {
+        const contactSection = document.querySelector<HTMLElement>('#contact');
+        if (contactSection) {
+          setActiveNavSection('#contact');
+          return;
+        }
+      }
+
+      const readingLine = window.scrollY + Math.min(window.innerHeight * readingLineRatio, readingLineMaxOffset);
+      let activeSection = navSections[0];
+
+      navSections.forEach((section) => {
+        if (section.offsetTop <= readingLine) activeSection = section;
+      });
+
+      setActiveNavSection(`#${activeSection.id}`);
+    }
+
+    navLinks.forEach((link) => {
+      link.addEventListener('click', () => {
+        setActiveNavSection(link.hash);
+      });
+    });
+
+    window.addEventListener('scroll', () => {
+      window.cancelAnimationFrame(scrollFrame);
+      scrollFrame = window.requestAnimationFrame(updateActiveNavSection);
+    }, { passive: true });
+    window.addEventListener('resize', updateActiveNavSection);
+    updateActiveNavSection();
+  </script>
+
+  <script>
+    const profilePicture = document.getElementById('profile-picture') as HTMLImageElement | null;
+
+    if (profilePicture?.dataset.animatedSrc) {
+      fetch(profilePicture.dataset.animatedSrc)
+        .then((response) => {
+          if (!response.ok) throw new Error(`Profile image request returned ${response.status}`);
+          return response.blob();
+        })
+        .then((imageBlob) => {
+          profilePicture.src = URL.createObjectURL(imageBlob);
+        })
+        .catch((error) => console.error('Animated profile image failed to load', error));
+    }
+  </script>
+
+  <script>
+    type DiscordActivity = {
+      source: string;
+      name: string;
+      type: number;
+      details: string;
+      state: string;
+      url: string;
+      image: string;
+      smallImage: string;
+      imageText: string;
+      smallImageText: string;
+      emoji: string;
+      emojiImage: string;
+      timestamps: { start: number | null; end: number | null };
+      partySize: number[];
+      buttons: { label: string; url: string }[];
+    };
+    type DiscordStatus = { status: string; activities: DiscordActivity[] } | null;
+    const statusCard = document.querySelector<HTMLElement>('.status-card');
+    if (!statusCard?.dataset.ui) throw new Error('Discord widget configuration is missing');
+    const gameIconStroke = Number(statusCard.dataset.gameIconStroke);
+    const statusUi = JSON.parse(statusCard.dataset.ui) as {
+      labels: Record<string, string>;
+      activityKinds: Record<number, string>;
+      progressValueText: string;
+      progressLabel: string;
+      unknownActivityKind: string;
+      partyCount: string;
+      remainingTime: string;
+      elapsedTime: string;
+      openStream: string;
+      onDiscord: string;
+      noActivity: string;
+      unavailableStatus: string;
+      unavailableActivity: string;
+    };
+    const discordStatus = document.getElementById('discord-status') as HTMLElement | null;
+    const discordStatusIcon = document.getElementById('discord-status-icon') as HTMLElement | null;
+    const discordActivities = document.getElementById('discord-activities') as HTMLElement | null;
+    const statusLabels = statusUi.labels;
+    const activityLabels = statusUi.activityKinds;
+    const formatUiText = (template: string, values: Record<string, string>) =>
+      Object.entries(values).reduce((text, [key, value]) => text.replace(`{${key}}`, value), template);
+
+    function appendText(parent: HTMLElement, className: string, value: string) {
+      if (!value) return;
+      const element = document.createElement('p');
+      element.className = className;
+      element.textContent = value;
+      parent.append(element);
+    }
+
+    function formatProgressTimestamp(milliseconds: number) {
+      const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      const paddedSeconds = String(seconds).padStart(2, '0');
+      return hours > 0
+        ? `${hours}:${String(minutes).padStart(2, '0')}:${paddedSeconds}`
+        : `${minutes}:${paddedSeconds}`;
+    }
+
+    function updateActivityProgressBars() {
+      if (!discordActivities || document.visibilityState === 'hidden') return;
+      discordActivities.querySelectorAll<HTMLElement>('.activity-progress').forEach((progress) => {
+        const start = Number(progress.dataset.start);
+        const end = Number(progress.dataset.end);
+        if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return;
+
+        const duration = end - start;
+        const elapsed = Math.min(duration, Math.max(0, Date.now() - start));
+        const value = (elapsed / duration) * 100;
+        const percentage = Math.floor(value);
+        const fill = progress.firstElementChild as HTMLElement | null;
+        if (fill) fill.style.width = `${value}%`;
+        const currentTime = formatProgressTimestamp(elapsed);
+        const totalTime = formatProgressTimestamp(duration);
+        const currentLabel = progress.parentElement?.querySelector<HTMLElement>('.activity-progress-current');
+        const totalLabel = progress.parentElement?.querySelector<HTMLElement>('.activity-progress-total');
+        if (currentLabel) currentLabel.textContent = currentTime;
+        if (totalLabel) totalLabel.textContent = totalTime;
+        progress.setAttribute('aria-valuenow', String(percentage));
+        progress.setAttribute('aria-valuetext', formatUiText(statusUi.progressValueText, {
+          current: currentTime,
+          total: totalTime,
+          percent: String(percentage),
+        }));
+      });
+    }
+
+    function createGameFallbackIcon() {
+      const namespace = 'http://www.w3.org/2000/svg';
+      const icon = document.createElementNS(namespace, 'svg');
+      icon.classList.add('activity-game-fallback');
+      icon.setAttribute('viewBox', '0 0 32 28');
+      icon.setAttribute('fill', 'none');
+      icon.setAttribute('stroke', 'currentColor');
+      icon.setAttribute('stroke-width', String(gameIconStroke));
+      icon.setAttribute('stroke-linecap', 'round');
+      icon.setAttribute('stroke-linejoin', 'round');
+      icon.setAttribute('aria-hidden', 'true');
+
+      const controller = document.createElementNS(namespace, 'path');
+      controller.setAttribute('d', 'M8 3h16a6.5 6.5 0 0 1 6.3 5.2l1.2 10.1a3.5 3.5 0 0 1-5.6 3L22 17h-12l-5.9 4.3a3.5 3.5 0 0 1-5.6-3L1.7 8.2A6.5 6.5 0 0 1 8 3Z');
+      icon.append(controller);
+
+      const dpad = document.createElementNS(namespace, 'path');
+      dpad.setAttribute('d', 'M8 9.5v6m-3-3h6');
+      icon.append(dpad);
+
+      for (const [cx, cy] of [[22, 10.5], [25, 15]]) {
+        const button = document.createElementNS(namespace, 'circle');
+        button.setAttribute('cx', String(cx));
+        button.setAttribute('cy', String(cy));
+        button.setAttribute('r', '0.8');
+        icon.append(button);
+      }
+
+      return icon;
+    }
+
+    function appendActivity(activity: DiscordActivity) {
+      if (!discordActivities) return;
+      const item = document.createElement('article');
+      item.className = 'activity-item';
+
+      const art = document.createElement('div');
+      art.className = 'activity-art';
+      const isGameActivity = activity.type === 0;
+      const artImage = activity.image || (activity.type === 4 ? '' : activity.emojiImage);
+      art.hidden = !artImage && !isGameActivity;
+      item.classList.toggle('no-art', art.hidden);
+      if (!artImage && isGameActivity) art.append(createGameFallbackIcon());
+      if (artImage) {
+        const image = document.createElement('img');
+        image.src = artImage;
+        image.alt = '';
+        image.loading = 'lazy';
+        if (activity.imageText || activity.emojiImage) image.title = activity.imageText || activity.emoji;
+        image.addEventListener('error', () => {
+          if (isGameActivity) {
+            art.replaceChildren(createGameFallbackIcon());
+          } else {
+            art.hidden = true;
+            item.classList.add('no-art');
+          }
+        }, { once: true });
+        art.append(image);
+        if (activity.smallImage && activity.smallImage !== activity.image) {
+          const smallImage = document.createElement('img');
+          smallImage.className = 'activity-art-small';
+          smallImage.src = activity.smallImage;
+          smallImage.alt = '';
+          smallImage.loading = 'lazy';
+          if (activity.smallImageText) smallImage.title = activity.smallImageText;
+          smallImage.addEventListener('error', () => smallImage.remove(), { once: true });
+          art.append(smallImage);
+        }
+      }
+
+      const copy = document.createElement('div');
+      copy.className = 'activity-copy';
+      const heading = document.createElement('div');
+      heading.className = 'activity-heading';
+      const kind = document.createElement('span');
+      kind.className = 'activity-kind';
+      kind.textContent = activityLabels[activity.type] ?? statusUi.unknownActivityKind;
+      const name = document.createElement('strong');
+      name.className = 'activity-name';
+      name.textContent = activity.type === 4
+        ? `${activity.emoji && !activity.emojiImage ? `${activity.emoji} ` : ''}${activity.state || activity.details || activity.name}`
+        : activity.name;
+      if (activity.type === 4 && activity.emojiImage) {
+        const emojiImage = document.createElement('img');
+        emojiImage.className = 'activity-emoji';
+        emojiImage.src = activity.emojiImage;
+        emojiImage.alt = '';
+        emojiImage.setAttribute('aria-hidden', 'true');
+        heading.append(emojiImage);
+      }
+      heading.append(kind, name);
+      copy.append(heading);
+
+      if (activity.type !== 4) {
+        appendText(copy, `activity-detail${activity.source === 'spotify' ? ' activity-artist' : ''}`, activity.details);
+        appendText(copy, `activity-detail${activity.source === 'spotify' ? ' activity-album' : ''}`, activity.state);
+      } else {
+        appendText(copy, 'activity-detail', activity.details);
+      }
+
+      const metadata: string[] = [];
+      if (activity.partySize.length >= 2 && activity.partySize[1] > 0) {
+        metadata.push(formatUiText(statusUi.partyCount, {
+          current: String(activity.partySize[0]),
+          total: String(activity.partySize[1]),
+        }));
+      }
+      const start = activity.timestamps.start;
+      const end = activity.timestamps.end;
+      const now = Date.now();
+      const hasProgress = typeof start === 'number' && typeof end === 'number' && end > start;
+      const formatDuration = (milliseconds: number, roundUp = false) => {
+        const minutes = Math.max(0, Math[roundUp ? 'ceil' : 'floor'](milliseconds / 60000));
+        if (minutes === 0) return '<1m';
+        return minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`;
+      };
+      if (!hasProgress && typeof end === 'number' && end > now) {
+        metadata.push(formatUiText(statusUi.remainingTime, { duration: formatDuration(end - now, true) }));
+      } else if (!hasProgress && typeof start === 'number' && start <= now) {
+        metadata.push(formatUiText(statusUi.elapsedTime, { duration: formatDuration(now - start) }));
+      }
+      const buttonLinks: HTMLAnchorElement[] = [];
+      activity.buttons.forEach((button) => {
+        if (!button.url) {
+          metadata.push(button.label);
+          return;
+        }
+        try {
+          const buttonUrl = new URL(button.url);
+          if (buttonUrl.protocol !== 'https:') throw new Error('Unsupported activity button URL protocol');
+          const link = document.createElement('a');
+          link.className = 'activity-link';
+          link.href = buttonUrl.href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = button.label;
+          buttonLinks.push(link);
+        } catch {
+          console.warn('Ignoring invalid Discord activity button URL');
+        }
+      });
+
+      if (metadata.length) {
+        const meta = document.createElement('p');
+        meta.className = 'activity-meta';
+        meta.textContent = metadata.join(' · ');
+        copy.append(meta);
+      }
+      buttonLinks.forEach((link) => copy.append(link));
+
+      if (activity.type === 1 && activity.url) {
+        try {
+          const streamUrl = new URL(activity.url);
+          if (streamUrl.protocol === 'https:') {
+            const link = document.createElement('a');
+            link.className = 'activity-meta activity-link';
+            link.href = streamUrl.href;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = statusUi.openStream;
+            copy.append(link);
+          }
+        } catch {
+          console.warn('Ignoring invalid Discord stream URL');
+        }
+      }
+
+      if (hasProgress) {
+        const timeline = document.createElement('div');
+        timeline.className = 'activity-timeline';
+        const progress = document.createElement('div');
+        progress.className = 'activity-progress';
+        progress.setAttribute('role', 'progressbar');
+        progress.setAttribute('aria-label', formatUiText(statusUi.progressLabel, { name: activity.name }));
+        progress.setAttribute('aria-valuemin', '0');
+        progress.setAttribute('aria-valuemax', '100');
+        progress.dataset.start = String(start);
+        progress.dataset.end = String(end);
+        const fill = document.createElement('span');
+        fill.className = 'activity-progress-fill';
+        progress.append(fill);
+        const timestamps = document.createElement('div');
+        timestamps.className = 'activity-progress-times';
+        const currentLabel = document.createElement('span');
+        currentLabel.className = 'activity-progress-current';
+        const totalLabel = document.createElement('span');
+        totalLabel.className = 'activity-progress-total';
+        timestamps.append(currentLabel, totalLabel);
+        timeline.append(progress, timestamps);
+        copy.append(timeline);
+      }
+
+      if (art.hidden) item.append(copy);
+      else item.append(art, copy);
+      discordActivities.append(item);
+      updateActivityProgressBars();
+    }
+
+    function renderDiscordStatus(presence: DiscordStatus) {
+      if (!presence) throw new Error('Discord presence is unavailable');
+      const status = statusLabels[presence.status] ? presence.status : 'offline';
+      if (discordStatus) discordStatus.textContent = statusLabels[status];
+      if (discordStatusIcon) {
+        discordStatusIcon.setAttribute('aria-label', formatUiText(statusUi.onDiscord, { status: statusLabels[status] }));
+        discordStatusIcon.querySelectorAll<SVGElement>('[data-status-icon]').forEach((icon) => {
+          icon.style.display = icon.dataset.statusIcon === status ? '' : 'none';
+        });
+      }
+      if (discordActivities) {
+        discordActivities.replaceChildren();
+        if (presence.activities.length) {
+          presence.activities.forEach(appendActivity);
+        } else {
+          const empty = document.createElement('p');
+          empty.className = 'discord-activity';
+          empty.textContent = statusUi.noActivity;
+          discordActivities.append(empty);
+        }
+      }
+    }
+
+    let statusRequest: Promise<void> | null = null;
+    let lastStatusUpdate = 0;
+    let hasRenderedStatus = false;
+    function updateStatus() {
+      if (document.visibilityState === 'hidden' || statusRequest) return;
+      statusRequest = fetch('/api/status')
+        .then((response) => {
+          if (!response.ok) throw new Error(`Status endpoint returned ${response.status}`);
+          return response.json() as Promise<{ discord: DiscordStatus }>;
+        })
+        .then((data) => {
+          renderDiscordStatus(data.discord);
+          hasRenderedStatus = true;
+        })
+        .catch((error: unknown) => {
+          console.error('Discord status update failed', error);
+          if (!hasRenderedStatus) {
+            if (discordStatus) discordStatus.textContent = statusUi.unavailableStatus;
+          }
+          if (!hasRenderedStatus && discordActivities) {
+            const errorMessage = document.createElement('p');
+            errorMessage.className = 'discord-activity';
+            errorMessage.textContent = statusUi.unavailableActivity;
+            discordActivities.replaceChildren(errorMessage);
+          }
+        })
+        .finally(() => {
+          lastStatusUpdate = Date.now();
+          statusRequest = null;
+          updateActivityProgressBars();
+        });
+    }
+
+    updateStatus();
+    window.setInterval(updateStatus, Number(statusCard.dataset.statusRefresh));
+    window.setInterval(updateActivityProgressBars, Number(statusCard.dataset.progressRefresh));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible'
+        && Date.now() - lastStatusUpdate >= Number(statusCard.dataset.statusRefresh)) {
+        updateStatus();
+      }
+      updateActivityProgressBars();
+    });
+  </script>
+
+  <script>
+    const projectSearch = document.getElementById('project-search') as HTMLInputElement;
+    const projectsGrid = document.getElementById('projects-grid') as HTMLElement;
+    const projectCards = Array.from(document.querySelectorAll<HTMLElement>('[data-project-card]'));
+    const projectImages = Array.from(document.querySelectorAll<HTMLImageElement>('.projects-grid .fg'));
+    const extraProjectCards = projectCards.filter((card) => card.classList.contains('project-card-extra'));
+    const projectsEmpty = document.getElementById('projects-empty') as HTMLElement;
+    const projectsMore = document.getElementById('projects-more') as HTMLButtonElement;
+
+    projectImages.forEach((image) => {
+      const card = image.closest<HTMLElement>('[data-project-card]');
+      const revealImage = () => card?.classList.add('is-ready');
+      if (image.complete && image.naturalWidth > 0) {
+        revealImage();
+      } else {
+        image.addEventListener('load', revealImage, { once: true });
+        image.addEventListener('error', revealImage, { once: true });
+      }
+    });
+
+    function updateProjectResults() {
+      const query = projectSearch.value.trim().replace(/\s+/g, ' ').slice(0, projectSearch.maxLength).toLocaleLowerCase();
+      const isSearching = query.length > 0;
+      let visibleCount = 0;
+
+      projectsGrid.classList.toggle('is-searching', isSearching);
+      projectCards.forEach((card) => {
+        const searchableText = card.textContent?.toLocaleLowerCase() ?? '';
+        const matches = !isSearching || searchableText.includes(query);
+        card.hidden = !matches;
+        if (matches) visibleCount += 1;
+      });
+
+      projectsEmpty.hidden = visibleCount > 0;
+      projectsMore.hidden = isSearching;
+      projectsMore.disabled = extraProjectCards.length === 0;
+      if (extraProjectCards.length === 0) {
+        projectsMore.textContent = projectsMore.dataset.moreComingSoon ?? '';
+      }
+    }
+
+    projectSearch.addEventListener('input', updateProjectResults);
+    projectsMore.addEventListener('click', () => {
+      const isExpanded = projectsGrid.classList.toggle('is-expanded');
+      projectsMore.setAttribute('aria-expanded', String(isExpanded));
+      projectsMore.textContent = isExpanded
+        ? projectsMore.dataset.showFewer ?? ''
+        : projectsMore.dataset.showMore ?? '';
+    });
+    updateProjectResults();
+  </script>
+
+  <script>
+    const countElements = Array.from(document.querySelectorAll<HTMLElement>('[data-count]'));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    countElements.forEach((element) => {
+      const target = Number(element.dataset.count);
+      const suffix = element.dataset.suffix ?? '';
+
+      if (reducedMotion) {
+        element.textContent = `${target}${suffix}`;
+        return;
+      }
+
+      const start = performance.now();
+      const duration = Number(element.dataset.duration);
+
+      function updateCount(now: DOMHighResTimeStamp) {
+        const progress = Math.min((now - start) / duration, 1);
+        const easedProgress = progress < 0.5
+          ? 4 * progress * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+        element.textContent = `${Math.round(1 + (target - 1) * easedProgress)}${suffix}`;
+        if (progress < 1) requestAnimationFrame(updateCount);
+      }
+
+      requestAnimationFrame(updateCount);
+    });
+  </script>
+
+  <script define:vars={{
+    rotatingHeadlines: content.headlines,
+    headlineInterval: design.motion.headlineInterval,
+    headlineTransitionDuration: design.motion.headlineTransition,
+    headlineWordStagger: design.motion.headlineWordStagger,
+    headlineWordDuration: design.motion.headlineWordDuration,
+  }}>
+    const rotatingHeadline = document.getElementById('rotating-headline');
+    const headlines = rotatingHeadlines;
+    let headlineIndex = 0;
+    const headlineTransition = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : headlineTransitionDuration;
+
+    if (rotatingHeadline) {
+      const headlineElement = rotatingHeadline;
+      const measurementElement = document.createElement('span');
+      measurementElement.className = 'h1-2';
+      measurementElement.setAttribute('aria-hidden', 'true');
+      measurementElement.style.cssText = 'position:absolute;top:0;left:0;width:100%;min-height:0;height:auto;visibility:hidden;opacity:0;pointer-events:none;transition:none;transform:none;';
+      headlineElement.parentElement?.append(measurementElement);
+
+      function populateHeadline(element, text, animate = false) {
+        element.replaceChildren();
+        const words = text.split(' ');
+        words.forEach((word, index) => {
+          const wordElement = document.createElement('span');
+          wordElement.className = 'headline-word';
+          wordElement.textContent = word;
+          if (animate) wordElement.style.setProperty('--word-delay', `${index * headlineWordStagger}ms`);
+          element.appendChild(wordElement);
+          if (index < words.length - 1) element.appendChild(document.createTextNode(' '));
+        });
+        if (animate) element.classList.add('is-entering');
+      }
+
+      function renderHeadline(text, animate = false) {
+        populateHeadline(headlineElement, text, animate);
+      }
+
+      function measureHeadlineHeight() {
+        if (!measurementElement.isConnected) return;
+        const width = headlineElement.getBoundingClientRect().width;
+        if (!width) return;
+        measurementElement.style.width = `${width}px`;
+        let maxHeight = 0;
+        headlines.forEach((text) => {
+          populateHeadline(measurementElement, text);
+          maxHeight = Math.max(maxHeight, measurementElement.getBoundingClientRect().height);
+        });
+        headlineElement.style.minHeight = `${maxHeight}px`;
+      }
+
+      renderHeadline(headlines[0]);
+      measureHeadlineHeight();
+      document.fonts.ready.then(measureHeadlineHeight);
+      let headlineResizeTimer = 0;
+      window.addEventListener('resize', () => {
+        window.clearTimeout(headlineResizeTimer);
+        headlineResizeTimer = window.setTimeout(measureHeadlineHeight, 100);
+      });
+
+      setInterval(() => {
+        headlineElement.classList.remove('is-entering');
+        headlineElement.classList.add('is-changing');
+        setTimeout(() => {
+          headlineIndex = (headlineIndex + 1) % headlines.length;
+          renderHeadline(headlines[headlineIndex], true);
+          headlineElement.classList.remove('is-changing');
+        }, headlineTransition);
+      }, headlineInterval);
+    }
+  </script>
+
+  <script>
+    const dlg = document.getElementById('lightbox') as HTMLDialogElement;
+    const thumbs = Array.from(document.querySelectorAll<HTMLButtonElement>('.thumb'));
+    const bg = dlg.querySelector('.lb-bg') as HTMLImageElement;
+    const fg = dlg.querySelector('.lb-img') as HTMLImageElement;
+    const cap = dlg.querySelector('.lb-cap') as HTMLElement;
+    let cur = 0;
+
+    function show(i: number) {
+      cur = (i + thumbs.length) % thumbs.length;
+      const t = thumbs[cur];
+      bg.src = fg.src = t.dataset.src ?? '';
+      fg.alt = t.dataset.title ?? '';
+      cap.textContent = (dlg.dataset.captionFormat ?? '')
+        .replace('{title}', t.dataset.title ?? '')
+        .replace('{current}', String(cur + 1))
+        .replace('{total}', String(thumbs.length));
+    }
+    thumbs.forEach((t, i) =>
+      t.addEventListener('click', () => {
+        show(i);
+        dlg.showModal();
+        document.body.classList.add('lb-open');
+      })
+    );
+    dlg.addEventListener('close', () => document.body.classList.remove('lb-open'));
+    dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
+    dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(cur - 1));
+    dlg.querySelector('.lb-next')!.addEventListener('click', () => show(cur + 1));
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg || e.target === bg) dlg.close();
+    });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(cur - 1);
+      if (e.key === 'ArrowRight') show(cur + 1);
+    });
+  </script>
+
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('.copy').forEach((btn) => {
+      const original = btn.textContent;
+      btn.addEventListener('click', async () => {
+        const feedbackDuration = Number(btn.dataset.feedbackDuration);
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+          btn.textContent = btn.dataset.copySuccess ?? original;
+        } catch {
+          btn.textContent = btn.dataset.copyFailure ?? original;
+        }
+        setTimeout(() => (btn.textContent = original), feedbackDuration);
+      });
+    });
+  </script>
+</Base>
