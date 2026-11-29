@@ -358,11 +358,13 @@ const design = {
     navBackdropBlur: '14px',
     panelBackdropBlur: '10px',
     auroraBackdropBlur: '18px',
+    auroraGlowBlur: '34px',
     projectPreviewBlur: '22px',
     projectPreviewBrightness: '0.55',
     lightboxBackdropBlur: '42px',
     lightboxBackdropBrightness: '0.45',
     themeVeilBackdropSaturation: '108%',
+    auroraSaturation: '78%',
   },
 };
 
