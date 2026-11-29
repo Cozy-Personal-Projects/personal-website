@@ -372,7 +372,7 @@ main, .footer { position: relative; z-index: 1; }
     radial-gradient(ellipse 40% 45% at 80% 42%, var(--config-color-aurora-right), transparent 78%),
     radial-gradient(ellipse 56% 36% at 42% 92%, var(--config-color-aurora-bottom), transparent 80%),
     linear-gradient(155deg, var(--config-color-aurora-start) 0%, var(--config-color-aurora-middle) 48%, var(--config-color-aurora-end) 100%);
-  filter: blur(var(--config-effect-aurora-glow-blur)) saturate(var(--config-effect-aurora-saturation)); transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
   animation: aurora-drift var(--config-motion-aurora-drift-duration) ease-in-out infinite alternate;
 }
 /* A faint translucent veil ties the light together without obscuring the page. */
