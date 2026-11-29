@@ -61,7 +61,6 @@ const faq = content.faq;
           <span
             class="h1-2"
             id="rotating-headline"
-            aria-live="polite"
             data-headlines={JSON.stringify(content.headlines)}
             data-interval={design.motion.headlineInterval}
             data-transition={design.motion.headlineTransition}
@@ -767,7 +766,8 @@ const faq = content.faq;
     const rotatingHeadline = document.getElementById('rotating-headline');
     const headlines = rotatingHeadlines;
     let headlineIndex = 0;
-    const headlineTransition = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : headlineTransitionDuration;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const headlineTransition = reduceMotion ? 0 : headlineTransitionDuration;
 
     if (rotatingHeadline) {
       const headlineElement = rotatingHeadline;
@@ -817,15 +817,17 @@ const faq = content.faq;
         headlineResizeTimer = window.setTimeout(measureHeadlineHeight, 100);
       });
 
-      setInterval(() => {
-        headlineElement.classList.remove('is-entering');
-        headlineElement.classList.add('is-changing');
-        setTimeout(() => {
-          headlineIndex = (headlineIndex + 1) % headlines.length;
-          renderHeadline(headlines[headlineIndex], true);
-          headlineElement.classList.remove('is-changing');
-        }, headlineTransition);
-      }, headlineInterval);
+      if (!reduceMotion) {
+        setInterval(() => {
+          headlineElement.classList.remove('is-entering');
+          headlineElement.classList.add('is-changing');
+          setTimeout(() => {
+            headlineIndex = (headlineIndex + 1) % headlines.length;
+            renderHeadline(headlines[headlineIndex], true);
+            headlineElement.classList.remove('is-changing');
+          }, headlineTransition);
+        }, headlineInterval);
+      }
     }
   </script>
 
