@@ -143,7 +143,7 @@ const faq = content.faq;
     <section class="section" id="about">
       <div class="wrap about">
         <div class="about-side">
-          <Image class="pfp" id="profile-picture" src={assets.profilePicture} alt={identity.name} width={assets.profileImageWidth} height={assets.profileImageHeight} loading="lazy" decoding="async" data-animated-src={assets.animatedProfilePicture} />
+          <Image class="pfp" src={assets.profilePicture} alt={identity.name} width={assets.profileImageWidth} height={assets.profileImageHeight} loading="lazy" decoding="async" />
           <h2>{pageText.about.title}</h2>
           <p class="muted">{pageText.about.tagline}</p>
         </div>
@@ -316,22 +316,6 @@ const faq = content.faq;
     }, { passive: true });
     window.addEventListener('resize', updateActiveNavSection);
     updateActiveNavSection();
-  </script>
-
-  <script>
-    const profilePicture = document.getElementById('profile-picture') as HTMLImageElement | null;
-
-    if (profilePicture?.dataset.animatedSrc) {
-      fetch(profilePicture.dataset.animatedSrc)
-        .then((response) => {
-          if (!response.ok) throw new Error(`Profile image request returned ${response.status}`);
-          return response.blob();
-        })
-        .then((imageBlob) => {
-          profilePicture.src = URL.createObjectURL(imageBlob);
-        })
-        .catch((error) => console.error('Animated profile image failed to load', error));
-    }
   </script>
 
   <script>

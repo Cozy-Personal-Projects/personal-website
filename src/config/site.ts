@@ -156,8 +156,7 @@ const assets = {
   logoHeight: 36,
   favicon: '/favicon.png',
   faviconSize: 18,
-  profilePicture: '/my-pfp.png',
-  animatedProfilePicture: '/my-pfp.gif',
+  profilePicture: '/my-pfp.gif',
   profileImageWidth: 140,
   profileImageHeight: 140,
 };
