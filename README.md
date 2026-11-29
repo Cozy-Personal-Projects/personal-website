@@ -18,7 +18,7 @@ Astro, TypeScript, and Astro's Cloudflare adapter.
 
 ## Run locally
 
-Install Node.js and Bun, then run:
+Install Node.js 22.12 or newer and Bun, then run:
 
 ```sh
 bun install
@@ -42,7 +42,7 @@ The status card reads the public [Lanyard API](https://lanyard.rest/) with the D
 
 ## Cloudflare
 
-Deployment uses a Cloudflare Worker. `wrangler.jsonc` sets the worker entry, static assets, and the `SESSION` KV binding that Astro sessions use.
+Deployment uses a Cloudflare Worker. `wrangler.jsonc` sets the worker entry and static assets. Sessions are off, so no KV namespace is needed.
 
 To try it in the Workers runtime locally:
 
@@ -56,4 +56,4 @@ To deploy, sign in with `npx wrangler login`, then run:
 bun run deploy
 ```
 
-Wrangler may ask to create the `SESSION` KV namespace on the first deploy. The [Astro Cloudflare deployment guide](https://docs.astro.build/en/guides/deploy/cloudflare/) has details.
+The [Astro Cloudflare deployment guide](https://docs.astro.build/en/guides/deploy/cloudflare/) has more on Workers builds and bindings.
