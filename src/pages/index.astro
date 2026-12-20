@@ -23,7 +23,6 @@ const name = identity.name;
 const discord = identity.discordName;
 const email = identity.email;
 
-const facts = content.facts;
 const process = content.process;
 const faq = content.faq;
 ---
@@ -43,7 +42,6 @@ const faq = content.faq;
       <a href="#designs">{pageText.navigation.designs}</a>
       <a href="#contact">{pageText.navigation.contact}</a>
     </nav>
-    <a class="pill pill-dark" href="#contact">{pageText.navigation.contactLink}</a>
   </header>
 
   <main>
@@ -99,6 +97,8 @@ const faq = content.faq;
         data-ui={JSON.stringify(pageText.status)}
         data-status-refresh={behavior.discordRefreshInterval}
         data-progress-refresh={behavior.activityProgressInterval}
+        data-song-transition-refresh={behavior.songTransitionRefreshInterval}
+        data-song-transition-retries={behavior.songTransitionRetries}
         data-game-icon-stroke={design.dimensions.gameFallbackStrokeWidth}
       >
         <div class="status-section">
@@ -129,14 +129,6 @@ const faq = content.faq;
         </div>
       </aside>
 
-      <ul class="facts">
-        {facts.map((f) => (
-          <li>
-            <strong data-count={f.count} data-suffix={f.suffix} data-duration={design.motion.countDuration}>{f.count ? `1${f.suffix}` : f.value}</strong>
-            <span>{f.description}</span>
-          </li>
-        ))}
-      </ul>
     </section>
 
     <section class="section" id="about">
@@ -231,7 +223,15 @@ const faq = content.faq;
           <h3>{pageText.contact.faqTitle}</h3>
           {faq.map((f) => (
             <details>
-              <summary>{f.question}</summary>
+              <summary>
+                {f.question}
+                <span class="faq-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M5 12h14" />
+                    <path class="faq-icon-vertical" d="M12 5v14" />
+                  </svg>
+                </span>
+              </summary>
               <p>{f.answer}</p>
             </details>
           ))}
@@ -241,8 +241,33 @@ const faq = content.faq;
   </main>
 
   <footer class="footer">
-    <span class="foot-brand"><Image src={assets.favicon} alt="" width={assets.faviconSize} height={assets.faviconSize} />{name}, {new Date().getFullYear()}</span>
-    <a href="#top">{pageText.footer.backToTop}</a>
+    <div class="footer-inner">
+      <span class="foot-brand">
+        <Image src={assets.favicon} alt="" width={assets.faviconSize} height={assets.faviconSize} />
+        <span>{name}</span>
+        <span class="footer-year">{new Date().getFullYear()}</span>
+      </span>
+      <nav class="footer-links" aria-label={pageText.footer.linksLabel}>
+        <a
+          class="footer-github"
+          href="https://github.com/Cozy-Personal-Projects/personal-website"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={pageText.footer.githubLink}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.74.08-.74 1.2.09 1.83 1.23 1.83 1.23 1.07 1.83 2.8 1.3 3.49.99.11-.78.42-1.3.76-1.6-2.67-.3-5.48-1.34-5.48-5.95 0-1.31.47-2.38 1.23-3.22-.12-.3-.53-1.52.12-3.17 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.17.77.84 1.23 1.91 1.23 3.22 0 4.62-2.82 5.65-5.5 5.95.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z" />
+          </svg>
+          {pageText.footer.github}
+        </a>
+        <a href="#top">
+          {pageText.footer.backToTop}
+          <svg class="scroll-arrow footer-back-arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </a>
+      </nav>
+    </div>
   </footer>
 
   <dialog
@@ -359,6 +384,9 @@ const faq = content.faq;
     const discordActivities = document.getElementById('discord-activities') as HTMLElement | null;
     const statusLabels = statusUi.labels;
     const activityLabels = statusUi.activityKinds;
+    const statusRefreshInterval = Number(statusCard.dataset.statusRefresh);
+    const songTransitionRefreshInterval = Number(statusCard.dataset.songTransitionRefresh);
+    const songTransitionRetries = Number(statusCard.dataset.songTransitionRetries);
     const formatUiText = (template: string, values: Record<string, string>) =>
       Object.entries(values).reduce((text, [key, value]) => text.replace(`{${key}}`, value), template);
 
@@ -607,8 +635,12 @@ const faq = content.faq;
       updateActivityProgressBars();
     }
 
+    let lastRenderedPresence: string | null = null;
     function renderDiscordStatus(presence: DiscordStatus) {
       if (!presence) throw new Error('Discord presence is unavailable');
+      const presenceKey = JSON.stringify(presence);
+      if (presenceKey === lastRenderedPresence) return;
+      lastRenderedPresence = presenceKey;
       const status = statusLabels[presence.status] ? presence.status : 'offline';
       if (discordStatus) discordStatus.textContent = statusLabels[status];
       if (discordStatusIcon) {
@@ -631,10 +663,44 @@ const faq = content.faq;
     }
 
     let statusRequest: Promise<void> | null = null;
-    let lastStatusUpdate = 0;
     let hasRenderedStatus = false;
+    let lastPresence: DiscordStatus = null;
+    let statusRefreshTimer = 0;
+    let transitionTrackKey = '';
+    let transitionRetriesRemaining = 0;
+
+    function scheduleStatusUpdate(presence: DiscordStatus) {
+      window.clearTimeout(statusRefreshTimer);
+      let delay = statusRefreshInterval;
+      const spotify = presence?.activities.find((activity) =>
+        activity.source === 'spotify' && typeof activity.timestamps.end === 'number',
+      );
+
+      if (spotify && typeof spotify.timestamps.end === 'number') {
+        const trackKey = `${spotify.name}\u0000${spotify.details}\u0000${spotify.timestamps.start ?? ''}`;
+        if (trackKey !== transitionTrackKey) {
+          transitionTrackKey = trackKey;
+          transitionRetriesRemaining = songTransitionRetries;
+        }
+
+        const timeUntilEnd = spotify.timestamps.end - Date.now();
+        if (timeUntilEnd > 0) {
+          delay = Math.min(delay, timeUntilEnd + 500);
+        } else if (transitionRetriesRemaining > 0) {
+          delay = songTransitionRefreshInterval;
+          transitionRetriesRemaining -= 1;
+        }
+      } else {
+        transitionTrackKey = '';
+        transitionRetriesRemaining = 0;
+      }
+
+      statusRefreshTimer = window.setTimeout(updateStatus, Math.max(0, delay));
+    }
+
     function updateStatus() {
       if (document.visibilityState === 'hidden' || statusRequest) return;
+      window.clearTimeout(statusRefreshTimer);
       statusRequest = fetch('/api/status')
         .then((response) => {
           if (!response.ok) throw new Error(`Status endpoint returned ${response.status}`);
@@ -642,6 +708,7 @@ const faq = content.faq;
         })
         .then((data) => {
           renderDiscordStatus(data.discord);
+          lastPresence = data.discord;
           hasRenderedStatus = true;
         })
         .catch((error: unknown) => {
@@ -657,18 +724,16 @@ const faq = content.faq;
           }
         })
         .finally(() => {
-          lastStatusUpdate = Date.now();
           statusRequest = null;
           updateActivityProgressBars();
+          scheduleStatusUpdate(lastPresence);
         });
     }
 
     updateStatus();
-    window.setInterval(updateStatus, Number(statusCard.dataset.statusRefresh));
     window.setInterval(updateActivityProgressBars, Number(statusCard.dataset.progressRefresh));
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible'
-        && Date.now() - lastStatusUpdate >= Number(statusCard.dataset.statusRefresh)) {
+      if (document.visibilityState === 'visible') {
         updateStatus();
       }
       updateActivityProgressBars();
@@ -725,35 +790,6 @@ const faq = content.faq;
         : projectsMore.dataset.showMore ?? '';
     });
     updateProjectResults();
-  </script>
-
-  <script>
-    const countElements = Array.from(document.querySelectorAll<HTMLElement>('[data-count]'));
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    countElements.forEach((element) => {
-      const target = Number(element.dataset.count);
-      const suffix = element.dataset.suffix ?? '';
-
-      if (reducedMotion) {
-        element.textContent = `${target}${suffix}`;
-        return;
-      }
-
-      const start = performance.now();
-      const duration = Number(element.dataset.duration);
-
-      function updateCount(now: DOMHighResTimeStamp) {
-        const progress = Math.min((now - start) / duration, 1);
-        const easedProgress = progress < 0.5
-          ? 4 * progress * progress * progress
-          : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-        element.textContent = `${Math.round(1 + (target - 1) * easedProgress)}${suffix}`;
-        if (progress < 1) requestAnimationFrame(updateCount);
-      }
-
-      requestAnimationFrame(updateCount);
-    });
   </script>
 
   <script define:vars={{

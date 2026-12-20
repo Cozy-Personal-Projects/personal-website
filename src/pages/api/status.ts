@@ -196,11 +196,15 @@ async function getDiscordStatus() {
 }
 
 export async function GET({ locals }: { locals: App.Locals }) {
-  const cache = caches.default;
-  const ctx = (locals as App.Locals & {
-    cfContext?: { waitUntil: (promise: Promise<unknown>) => void };
-  }).cfContext;
-  const cacheKey = new Request('https://status-cache.local/api/status?version=6');
+  const runtime = (locals as App.Locals & {
+    runtime?: {
+      caches?: { default: Cache };
+      ctx?: { waitUntil: (promise: Promise<unknown>) => void };
+    };
+  }).runtime;
+  const cache = runtime?.caches?.default;
+  const ctx = runtime?.ctx;
+  const cacheKey = new Request('https://status-cache.local/api/status?version=7');
 
   if (cache) {
     const cachedResponse = await cache.match(cacheKey);
