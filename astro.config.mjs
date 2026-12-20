@@ -6,6 +6,5 @@ export default defineConfig({
   site: 'https://personal-website.cozyhq.workers.dev',
   output: 'server',
   adapter: cloudflare({ imageService: 'compile' }),
-  session: false,
   compressHTML: true,
 });
