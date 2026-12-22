@@ -76,25 +76,21 @@ export const sounds = {
       at: 0.12 + 1.7 * Math.random() ** 1.6, length: between(0.006, 0.022), from: between(1600, 5200), volume: between(0.12, 0.5), sharpness: 1.5,
     }));
   },
-  /** Picking up a print. */
-  paper: ({ burst }: Kit) => {
-    burst({ length: 0.13, from: 1900, to: 4600, volume: 0.6, attack: 0.05, sharpness: 0.7 });
-    burst({ at: 0.09, length: 0.07, from: 5200, to: 3000, volume: 0.34, attack: 0.02 });
-  },
-  /** Putting it back down. */
-  paperDown: ({ burst, tone }: Kit) => {
-    burst({ length: 0.12, from: 4200, to: 1500, volume: 0.48, attack: 0.03, sharpness: 0.7 });
-    tone({ at: 0.11, length: 0.06, from: 150, to: 95, volume: 0.3 });
-  },
+  /** Opening a picture, or going to the next one: a small round pop. */
+  pop: ({ tone }: Kit) => tone({ length: 0.075, from: 250 * between(0.95, 1.05), to: 520, volume: 0.32, attack: 0.008 }),
+  /** Closing it again. */
+  popDown: ({ tone }: Kit) => tone({ length: 0.085, from: 430, to: 210, volume: 0.3, attack: 0.008 }),
   /** Tape coming off the roll. */
   tape: ({ burst }: Kit) => {
     several(24, (i) => burst({ at: i * 0.011 + between(0, 0.004), length: 0.009, from: 1700 + i * 95, volume: between(0.7, 1.4), sharpness: 1.4 }));
   },
   /** A sticky note swinging. */
   flick: ({ burst }: Kit) => burst({ length: 0.05, from: 3000, to: 2000, volume: 0.3, attack: 0.012 }),
-  /** Dirt falling off the roots. */
+  /** Dirt landing on dirt. Scrolling sets this off by itself, so it's barely there. */
   crumble: ({ burst }: Kit) => {
-    several(18, () => burst({ at: between(0, 0.85), length: between(0.02, 0.05), from: between(320, 1100), volume: between(0.3, 0.75), sharpness: 0.9 }));
+    several(9, () => burst({
+      at: between(0, 0.8), length: between(0.05, 0.11), from: between(260, 480), to: 160, volume: between(0.05, 0.13), attack: 0.014, filter: 'lowpass', sharpness: 0.3,
+    }));
   },
   /** Amber. Any of these notes sound fine together, so it can be played a bit. */
   chime: ({ tone }: Kit) => {

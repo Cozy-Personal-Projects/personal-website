@@ -47,7 +47,7 @@ import { pageText } from '../config/site';
   }
 
   function show(i: number) {
-    play('paper');
+    play('pop');
     cur = (i + thumbs.length) % thumbs.length;
     const t = thumbs[cur];
     const preview = t.querySelector<HTMLImageElement>('.fg');
@@ -85,7 +85,7 @@ import { pageText } from '../config/site';
   );
   dlg.addEventListener('close', () => {
     document.body.classList.remove('lb-open');
-    play('paperDown');
+    play('popDown');
   });
   dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
   dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(cur - 1));
