@@ -1,12 +1,29 @@
-.pill {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 11px 20px;
-  border: 2px solid transparent; border-radius: 11px 9px 12px 8px;
-  font: 600 1rem/1.2 var(--body); cursor: pointer; transition: transform 0.15s, background-color 0.15s;
+/* Buttons are cut from the same wood as the sign by the fire. Orange ones are the main thing to do.
+   ::before is the board's thickness and ::after its face, so pressing one pushes it in. */
+.btn {
+  --face: #743d2e; --edge: #95553d; --side: #3d1a13;
+  --cut: polygon(5px 0, calc(100% - 4px) 2px, 100% calc(100% - 7px), calc(100% - 6px) 100%, 3px calc(100% - 2px), 0 6px);
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 50px; padding: 10px 22px; border: 0; background: none; color: var(--text);
+  font: 500 1.12rem/1.2 var(--hand); text-align: center; cursor: pointer; transition: transform 0.14s;
 }
-.pill:hover { transform: translateY(-2px) rotate(-0.6deg); }
-.pill:active { transform: translateY(1px); }
-.pill-light, .pill.copy { background: var(--accent); color: var(--ink); }
-.pill-light:hover, .pill.copy:hover { background: #ffa04a; }
-.pill-ghost { border-color: rgba(246, 239, 230, 0.32); background: transparent; color: var(--text); }
-.pill-ghost:hover { background: rgba(246, 239, 230, 0.09); }
-.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn::before, .btn::after { content: ''; position: absolute; z-index: -1; inset: 0; clip-path: var(--cut); transition: transform 0.14s; }
+.btn::before { background: var(--side); transform: translateY(5px); }
+.btn::after { background: linear-gradient(var(--edge) 0 4px, var(--face) 4px); }
+.btn:hover { --face: #82462f; transform: translateY(-2px); }
+.btn:hover::before { transform: translateY(7px); }
+.btn:active, .btn[aria-pressed='true'] { transform: translateY(3px); }
+.btn:active::before, .btn[aria-pressed='true']::before { transform: translateY(2px); }
+.btn:focus-visible { outline-offset: 7px; }
+.btn[hidden] { display: none; }
+.btn svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linejoin: bevel; stroke-width: 2.8; }
+
+.btn-main, .btn[aria-pressed='true'] { --face: var(--accent); --edge: #ffb558; --side: #a8430c; color: var(--ink); }
+.btn-main:hover, .btn[aria-pressed='true']:hover { --face: #ff9a38; }
+/* Trail signs, pointing where they take you. */
+.btn-next { --cut: polygon(4px 0, calc(100% - 17px) 2px, 100% 50%, calc(100% - 18px) 100%, 3px calc(100% - 2px), 0 6px); padding-right: 34px; }
+.btn-back { --cut: polygon(17px 2px, calc(100% - 4px) 0, 100% calc(100% - 6px), calc(100% - 5px) 100%, 18px calc(100% - 1px), 0 50%); padding-left: 34px; }
+.btn-small { min-height: 44px; padding-block: 8px; font-size: 1.05rem; }
+.btn-icon { width: 50px; padding: 0; }
+
+.cta-row { display: flex; flex-wrap: wrap; gap: 18px 14px; margin-top: 32px; }

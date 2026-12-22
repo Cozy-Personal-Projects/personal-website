@@ -7,5 +7,4 @@ note: 'Another take, this time with a glassy look.'
 order: 12
 group: screens
 look: window
-width: 4
 ---

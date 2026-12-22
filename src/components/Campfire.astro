@@ -4,11 +4,13 @@ import { pageText } from '../config/site';
 <div class="campfire">
   <span class="fire-glow" aria-hidden="true"></span>
   <button class="fire" id="fire" type="button" aria-label={pageText.hero.fireLabel}>
-    <span class="log log-back"></span>
-    <span class="coals"><i></i><i></i><i></i></span>
-    <span class="flames"><i></i><i></i><i></i><i></i></span>
-    <span class="log log-front"></span>
-    <span class="sparks"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="pile">
+      <span class="log log-back"></span>
+      <span class="coals"><i></i><i></i><i></i></span>
+      <span class="flames"><i></i><i></i><i></i><i></i></span>
+      <span class="log log-front"></span>
+      <span class="sparks"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </span>
   </button>
   <p class="fire-hint" aria-hidden="true">{pageText.hero.fireHint}</p>
 </div>

@@ -4,8 +4,7 @@ kind: 'Graphic Design'
 year: 2024
 image: ../../assets/projects/wine-label.webp
 note: 'A custom wine label design.'
-order: 5
+order: 4
 group: print
 look: photo
-width: 4
 ---

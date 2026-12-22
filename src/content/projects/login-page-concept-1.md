@@ -7,5 +7,4 @@ note: 'A clean page focused on being easy to use.'
 order: 11
 group: screens
 look: window
-width: 4
 ---

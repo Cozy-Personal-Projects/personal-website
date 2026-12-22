@@ -1,0 +1,71 @@
+/* Everything below the campfire is underground. Each section is a layer of soil, and the deeper
+   it is, the darker it gets. */
+.soil { position: absolute; z-index: -1; inset: 0; overflow-x: clip; pointer-events: none; }
+.soil > * { position: absolute; }
+/* Above the soil, and above the firelight that spills down from the hero. */
+.section > .wrap { position: relative; }
+
+/* Every layer goes from --top to --end. --above is where the layer over it ended. */
+.soil-1 { --top: var(--soil-1); --end: #24180f; --stone: #38271b; --stone-lit: #4a3525; }
+.soil-2 { --above: #24180f; --top: #150e0a; --end: #140e0b; --stone: #2a1f18; --stone-lit: #3a2c23; }
+.soil-3 { --above: #140e0b; --top: #0d0908; --end: #0c0807; --stone: #211a18; --stone-lit: #2e2522; }
+.soil-4 { --above: #0c0807; --top: var(--bg); --end: var(--bg); --stone: #1a1413; --stone-lit: #251d1b; }
+.soil { background: linear-gradient(var(--top), var(--end)); }
+
+.soil-edge { bottom: calc(100% - 1px); left: 50%; width: max(2560px, 100%); height: 100px; transform: translateX(-50%); }
+/* Two steps between the layers, mixed from both, so they're never lighter than the soil above. */
+.soil-step { fill: color-mix(in srgb, var(--above) 67%, var(--top)); }
+.soil-step + .soil-step { fill: color-mix(in srgb, var(--above) 33%, var(--top)); }
+.soil-top { fill: var(--top); }
+.soil-stones, .soil-glints { inset: 0; }
+.soil-stones { fill: var(--stone); }
+.soil-stones .lit { fill: var(--stone-lit); }
+/* Down here, specks of amber take over from the stars. */
+.soil-glints { fill: #ff9d2e; animation: twinkle 4.3s ease-in-out infinite alternate; }
+/* Keeps them off the footer links. */
+.soil-4 .soil-glints { height: 32%; }
+.soil-glints + .soil-glints { animation-duration: 6.1s; animation-delay: -3s; }
+
+/* They fade in from the soil, so they don't start with a hard edge under the grass. */
+.roots {
+  bottom: -272px; height: 300px; fill: #3a2617; pointer-events: none;
+  mask-image: linear-gradient(transparent 22px, #000 72px);
+}
+.roots .lit { fill: #4a3220; }
+
+/* Room for the roots. */
+#designs { padding-top: clamp(140px, 16vw, 200px); }
+
+.worm { top: 220px; right: 11%; width: 92px; }
+.game { top: 26px; right: 7%; width: 118px; }
+.controller { bottom: 104px; left: 5%; width: 104px; }
+.bone { top: 34px; left: 13%; width: 104px; }
+.fossil { top: 30px; right: 11%; width: 80px; }
+.amber { bottom: 58px; left: 2.5%; width: clamp(78px, 11vw, 150px); }
+.amber-right { right: 3%; bottom: 66px; left: auto; width: clamp(60px, 9vw, 124px); transform: scaleX(-1); }
+.amber-glow {
+  bottom: -56px; left: calc(2.5% - 130px); width: 420px; height: 320px;
+  background: radial-gradient(closest-side, rgba(255, 138, 31, 0.24), transparent); animation: amber-glow 5s ease-in-out infinite alternate;
+}
+.amber-glow-right { right: calc(3% - 140px); left: auto; width: 380px; }
+@keyframes amber-glow { from { opacity: 1; } to { opacity: 0.55; } }
+
+@media (max-width: 1000px) {
+  .worm { top: 150px; right: 7%; width: 70px; }
+}
+@media (max-width: 700px) {
+  /* Narrow screens would pack the same stones too tightly. */
+  .soil-stones > svg:nth-child(3n), .soil-stones > svg:nth-child(3n + 1) { display: none; }
+  .soil-edge { height: 72px; }
+  /* Shorter, so they stop before the heading. */
+  .roots { bottom: -200px; height: 230px; }
+  .worm { top: 88px; }
+  .game { top: 10px; right: 5%; width: 82px; }
+  .controller { display: none; }
+  .bone { top: 14px; left: 8%; width: 70px; }
+  .fossil { top: 8px; right: 9%; width: 52px; }
+  /* Room for the crystals under the letter. */
+  #contact { padding-bottom: 150px; }
+  .amber { bottom: 42px; width: 66px; }
+  .amber-right { bottom: 46px; width: 52px; }
+}

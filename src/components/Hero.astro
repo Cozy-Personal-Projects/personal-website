@@ -2,17 +2,18 @@
 import Campfire from './Campfire.astro';
 import DiscordStatus from './DiscordStatus.astro';
 import NightSky from './NightSky.astro';
+import Roots from './Roots.astro';
 import { identity, pageText } from '../config/site';
 ---
 <section class="hero" id="top">
-  <NightSky />
+  <NightSky><Roots /></NightSky>
   <div class="hero-inner">
     <div class="intro">
       <h1>{pageText.hero.greeting}</h1>
       {pageText.hero.intro.map((paragraph) => <p>{paragraph}</p>)}
       <div class="cta-row">
-        <a class="pill pill-light" href="#designs">{pageText.hero.primaryAction}</a>
-        <a class="pill pill-ghost" href={identity.discordProfile} target="_blank" rel="noopener noreferrer">{pageText.hero.secondaryAction}</a>
+        <a class="btn btn-main" href="#designs">{pageText.hero.primaryAction} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7" /></svg></a>
+        <a class="btn" href={identity.discordProfile} target="_blank" rel="noopener noreferrer">{pageText.hero.secondaryAction}</a>
       </div>
     </div>
     <div class="camp">

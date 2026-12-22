@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import { getCollection, getEntries, getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Lightbox from '../../components/Lightbox.astro';
@@ -32,15 +32,22 @@ const closeups = await Promise.all(story.data.closeups.map(async ({ project, x, 
     y: keepInside(y, (37.5 / zoom) * (image.width / image.height)),
   };
 }));
+// Shared links show the project itself. JPEG, because not every app can preview WebP.
+const cover = projects[0].data;
+const coverWidth = Math.min(1200, cover.image.width);
+const { src } = await getImage({ src: cover.image, width: coverWidth, format: 'jpg' });
+const preview = {
+  src, width: coverWidth, height: Math.round((coverWidth * cover.image.height) / cover.image.width), alt: cover.title,
+};
 const kinds = [...new Set(projects.map(({ data }) => `${data.kind}, ${data.year}`))].join(' / ');
 ---
-<Base title={`${title} | ${identity.name}`} description={description}>
+<Base title={`${title} | ${identity.name}`} description={description} preview={preview}>
   <SiteNav />
 
-  <main class="story">
+  <main class="story" id="content" tabindex="-1">
     <article class="wrap">
       <header class="story-head">
-        <a class="story-link" href="/#designs"><span aria-hidden="true">&larr;</span> {pageText.story.back}</a>
+        <a class="btn btn-small btn-back" href={`/#${projects[0].id}`}>{pageText.story.back}</a>
         <h1>{title}</h1>
         <p class="meta">{kinds}</p>
       </header>
@@ -67,8 +74,8 @@ const kinds = [...new Set(projects.map(({ data }) => `${data.kind}, ${data.year}
           </div>
         </section>
       )}
-      <a class="story-next" href={`/stuff/${next.id}/`}>
-        <span>{pageText.story.next} <span aria-hidden="true">&rarr;</span></span>
+      <a class="btn btn-next story-next" href={`/stuff/${next.id}/`}>
+        <span>{pageText.story.next}</span>
         <strong>{next.data.title}</strong>
       </a>
     </article>

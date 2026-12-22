@@ -1,12 +1,9 @@
 ---
-// The backdrop behind the campfire: stars, two mountain ridges, pines and the ground.
-// Everything is placed with a fixed seed, so it looks the same on every build.
-let seed = 311;
-const random = () => {
-  seed = (seed * 16807) % 2147483647;
-  return seed / 2147483647;
-};
-const between = (min: number, max: number) => min + random() * (max - min);
+// The backdrop behind the campfire: stars, two mountain ridges, pines, dirt and grass.
+import Grass from './Grass.astro';
+import { seeded } from '../utils/seeded';
+
+const { between } = seeded(311);
 
 const stars = Array.from({ length: 110 }, () => ({
   x: Math.round(between(0, 2560)),
@@ -85,12 +82,15 @@ const nearTrees = clumps.flatMap(([center, count, spread, tallest]) => {
     </svg>
   ))}
   <span class="shooting-star"></span>
-  <svg class="night-land" viewBox="0 0 2560 420" width="2560" height="420" preserveAspectRatio="none">
+  <svg class="night-land" viewBox="0 0 2560 460" width="2560" height="460" preserveAspectRatio="none">
     <path class="ridge-far" d="M0 190 170 120 300 172 470 74 640 168 790 112 930 176 1120 58 1290 150 1420 104 1600 184 1790 82 1960 160 2110 108 2290 178 2440 92 2560 150V420H0z" />
     <path class="ridge-near" d="M0 240 210 196 390 244 600 178 820 240 1060 200 1300 250 1540 206 1760 248 2010 188 2230 238 2420 200 2560 232V420H0z" />
     <path d={treeline} fill="#151621" />
     {nearTrees.map((tree) => <path d={tree.d} fill={tree.fill} />)}
-    <path class="ground-edge" d="M0 276 240 288 430 272 700 290 980 274 1240 290 1500 278 1780 292 2060 276 2300 290 2560 274V420H0z" />
-    <path class="ground" d="M0 300 300 318 620 302 940 322 1260 306 1600 324 1960 306 2280 322 2560 304V420H0z" />
+    <path class="ground" d="M0 330H2560V460H0z" />
+    <path class="ground-top" d="M0 330H2560V452L2400 446 2170 457 1950 447 1760 455 1530 446 1320 456 1130 447 900 457 700 446 500 455 280 445 120 454 0 449z" />
   </svg>
+  {/* Anything that grows in the dirt, tucked under the grass. */}
+  <slot />
+  <Grass />
 </div>

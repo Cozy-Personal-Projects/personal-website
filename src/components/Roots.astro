@@ -1,0 +1,55 @@
+---
+// Tree roots reaching down from the forest: a few thick ones, and thinner ones in between.
+import { seeded } from '../utils/seeded';
+
+const { between } = seeded(23);
+
+type Point = [number, number];
+const shape = (points: Point[]) => `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' ')}z`;
+
+let roots = '';
+let lit = '';
+// A root is a handful of straight pieces that bend one way, then the other, and end in a point.
+const grow = (x: number, y: number, angle: number, length: number, width: number, branches: number) => {
+  const pieces = length > 170 ? 4 : length > 85 ? 3 : 2;
+  const spine: Point[] = [[x, y]];
+  const turns = [angle];
+  let bend = angle > 0 ? -1 : 1;
+  for (let i = 0; i < pieces; i += 1) {
+    const step = (length / pieces) * between(0.8, 1.2);
+    x += Math.sin(angle) * step;
+    y += Math.cos(angle) * step;
+    spine.push([x, y]);
+    angle = angle * 0.35 + bend * between(0.14, 0.36);
+    bend *= -1;
+    turns.push(angle);
+  }
+  const side = (direction: number) => spine.map(([px, py], i): Point => {
+    const facing = i === 0 ? turns[0] : (turns[i - 1] + turns[i]) / 2;
+    const half = (width / 2) * (1 - i / pieces) ** 0.75 * direction;
+    return [px + Math.cos(facing) * half, py - Math.sin(facing) * half];
+  });
+  const [left, right] = [side(-1), side(1)];
+  // Branches leave from the bends, on the outside of the turn.
+  for (let i = 1; i <= Math.min(branches, pieces - 1); i += 1) {
+    const out = Math.sign(turns[i - 1] - turns[i]) || 1;
+    grow(spine[i][0], spine[i][1], out * between(0.55, 0.9), length * between(0.3, 0.5), width * (1 - i / pieces) ** 0.75 * 0.68, branches > 2 && i === 1 ? 1 : 0);
+  }
+  roots += shape([...left, ...right.reverse()]);
+  lit += shape([...left, ...[...spine].reverse()]);
+};
+
+// Placed by hand, so the sizes and gaps stay irregular: where, how long, how thick, which way it
+// leans, and how many branches. Nothing grows behind the hint under the fire.
+const placed: [number, number, number, number, number][] = [
+  [70, 225, 25, 0.3, 3], [168, 92, 11, -0.2, 1], [212, 50, 7, 0.4, 0], [365, 150, 15, -0.35, 2], [505, 58, 8, 0.3, 0],
+  [648, 205, 23, 0.25, 3], [700, 78, 9, 0.6, 0], [868, 118, 13, -0.3, 1], [905, 46, 6, 0.35, 0], [1010, 150, 18, 0.35, 2],
+  [1128, 72, 9, -0.35, 0], [1158, 104, 14, 0.12, 1], [1408, 126, 15, 0.3, 1], [1452, 54, 7, -0.3, 0], [1572, 80, 9, -0.4, 0],
+  [1935, 66, 8, 0.4, 0], [2040, 200, 22, -0.25, 3], [2118, 88, 10, 0.45, 1], [2270, 52, 7, -0.2, 0], [2345, 148, 16, 0.3, 2],
+  [2478, 230, 26, -0.3, 3], [2530, 84, 9, 0.35, 0],
+];
+placed.forEach(([x, length, width, lean, branches]) => grow(x, 10, lean, length, width * 1.55, branches));
+---
+<svg class="roots" viewBox="0 0 2560 300" width="2560" height="300" preserveAspectRatio="none">
+  <path d={roots} /><path class="lit" d={lit} />
+</svg>

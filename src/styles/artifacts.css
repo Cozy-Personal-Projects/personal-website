@@ -54,7 +54,7 @@
 .window-bar i:nth-child(3) { background: #fddc02; }
 
 /* ---------- a photo print ---------- */
-.art-photo { padding: 12px 12px 46px; border-radius: 3px; background: #fbf5e9; box-shadow: 0 14px 26px rgba(0, 0, 0, 0.45); transform: rotate(2.2deg); }
+.art-photo { padding: 12px 12px 46px; border-radius: 3px; background: #fbf5e9; box-shadow: 0 14px 26px rgba(0, 0, 0, 0.45); transform: rotate(1.6deg); }
 .art-photo:hover { transform: rotate(0.6deg) translateY(-5px); }
 .art-photo img { aspect-ratio: 4 / 4.4; object-fit: cover; object-position: 57% 50%; }
 .art-photo::before {
@@ -63,12 +63,12 @@
 }
 
 /* ---------- a die-cut sticker ---------- */
-.art-sticker { overflow: hidden; border: 8px solid #fbf7f0; border-radius: 26px; box-shadow: 0 10px 16px rgba(0, 0, 0, 0.42); transform: rotate(4deg); }
-.art-sticker:hover { transform: rotate(-2deg) scale(1.03); }
+.art-sticker { overflow: hidden; border: 8px solid #fbf7f0; border-radius: 26px; box-shadow: 0 10px 16px rgba(0, 0, 0, 0.42); transform: rotate(1.8deg); }
+.art-sticker:hover { transform: rotate(-1deg) scale(1.02); }
 /* The corner is starting to peel. */
 .art-sticker::after {
   content: ''; position: absolute; right: -8px; bottom: -8px; width: 46px; height: 46px;
-  background: linear-gradient(135deg, #cfc7bb, #fbf7f0 34%, #ded6ca 50%, var(--bg) 51%);
+  background: linear-gradient(135deg, #cfc7bb, #fbf7f0 34%, #ded6ca 50%, #1f140d 51%);
 }
-.piece:nth-child(odd) .art-sticker { transform: rotate(-5deg); }
-.piece:nth-child(odd) .art-sticker:hover { transform: rotate(1deg) scale(1.03); }
+.piece:nth-child(odd) .art-sticker { transform: rotate(-2deg); }
+.piece:nth-child(odd) .art-sticker:hover { transform: rotate(1deg) scale(1.02); }

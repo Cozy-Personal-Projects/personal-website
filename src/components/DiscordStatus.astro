@@ -1,5 +1,6 @@
 ---
 import BurningStick from './BurningStick.astro';
+import SignPost from './SignPost.astro';
 import WornPaper from './WornPaper.astro';
 import { pageText } from '../config/site';
 ---
@@ -8,6 +9,7 @@ import { pageText } from '../config/site';
   aria-label={pageText.status.cardLabel}
   data-ui={JSON.stringify(pageText.status)}
 >
+  <SignPost />
   <span class="planks" aria-hidden="true"><i></i><i></i><i></i></span>
   <div class="note">
     <WornPaper />

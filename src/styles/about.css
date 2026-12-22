@@ -8,7 +8,7 @@
   content: ''; position: absolute; top: -14px; left: 50%; width: 92px; height: 27px; margin-left: -46px;
   background: rgba(255, 176, 84, 0.78); transform: rotate(4deg);
 }
-.about-photo img { display: block; width: 210px; height: 210px; background: var(--sky-middle); }
+.about-photo img { display: block; width: 210px; height: 210px; background: radial-gradient(circle at 50% 58%, #6e3a1c, #3a2015 58%, #24150e); }
 .about-photo span { padding: 10px 0 13px; font: 500 1.15rem/1.2 var(--hand); }
 .about-text { display: grid; gap: 16px; max-width: 58ch; font-size: 1.12rem; text-wrap: pretty; }
 .about-text h2 { margin-bottom: 8px; }

@@ -1,23 +1,28 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { pageText } from '../config/site';
+import { artShape } from '../utils/art-shape';
 import ProjectArt from './ProjectArt.astro';
 
 interface Props {
   project: CollectionEntry<'projects'>['data'];
+  id: string;
   /** Address of the project's story page, if it has one. */
   story?: string;
 }
 
-const { project, story } = Astro.props;
-const { title, kind, year, note, group, width } = project;
+const { project, id, story } = Astro.props;
+const { title, kind, year, note, group, look, image } = project;
+const { ratio, extra } = artShape(look, image.width / image.height);
+// About how much of the gallery's width it takes up.
+const share = ratio * 0.32;
 ---
-<article class="piece" style={`--span:${width}`} data-group={group}>
-  <ProjectArt project={project} sizes={`(max-width: 700px) 90vw, (max-width: 1000px) 45vw, ${Math.round((width / 12) * 1100)}px`} />
+<article class="piece" id={id} style={`--ratio:${ratio.toFixed(3)};--extra:${extra.toFixed(1)}px`} data-group={group}>
+  <ProjectArt project={project} sizes={`(max-width: 700px) 90vw, (max-width: 1650px) ${Math.round(share * 90)}vw, ${Math.round(share * 1480)}px`} />
   <div class="piece-text">
     <h3>{title}</h3>
     <p class="meta">{kind}, {year}</p>
     <p class="muted">{note}</p>
-    {story && <a class="story-link" href={story} aria-label={`${pageText.projects.readStory}: ${title}`}>{pageText.projects.readStory} <span aria-hidden="true">&rarr;</span></a>}
+    {story && <a class="btn btn-small btn-next" href={story} aria-label={`${pageText.projects.readStory}: ${title}`}>{pageText.projects.readStory}</a>}
   </div>
 </article>

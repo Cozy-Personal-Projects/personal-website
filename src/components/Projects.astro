@@ -1,6 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
+import Buried from './Buried.astro';
 import ProjectCard from './ProjectCard.astro';
+import Soil from './Soil.astro';
 import { pageText } from '../config/site';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -11,19 +13,22 @@ const storyFor = (id: string) => {
 };
 ---
 <section class="section" id="designs">
+  <Soil depth={1} stones={90}><Buried thing="worm" /></Soil>
   <div class="wrap">
     <div class="section-head">
       <h2>{pageText.projects.title}</h2>
       <p class="muted">{pageText.projects.description}</p>
       <div class="filters" role="group" aria-label={pageText.projects.filterLabel}>
         {Object.entries(pageText.projects.filters).map(([group, label]) => (
-          <button type="button" data-filter={group} aria-pressed={group === 'all' ? 'true' : 'false'}>{label}</button>
+          <button class="btn btn-small" type="button" data-filter={group} aria-pressed={group === 'all' ? 'true' : 'false'}>
+            {label} <span class="filter-size">{projects.filter(({ data }) => group === 'all' || data.group === group).length}</span>
+          </button>
         ))}
       </div>
       <p class="sr-only" id="filter-count" role="status" data-format={pageText.projects.filterCount}></p>
     </div>
-    <div class="pieces" id="pieces">
-      {projects.map((project) => <ProjectCard project={project.data} story={storyFor(project.id)} />)}
+    <div class="pieces">
+      {projects.map((project) => <ProjectCard project={project.data} id={project.id} story={storyFor(project.id)} />)}
     </div>
   </div>
 </section>
@@ -37,7 +42,6 @@ const storyFor = (id: string) => {
     const group = button.dataset.filter;
     filters.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
     pieces.forEach((piece) => (piece.hidden = group !== 'all' && piece.dataset.group !== group));
-    document.getElementById('pieces')?.classList.toggle('is-filtered', group !== 'all');
     if (count) {
       const visible = pieces.filter((piece) => !piece.hidden).length;
       count.textContent = (count.dataset.format ?? '').replace('{count}', String(visible));

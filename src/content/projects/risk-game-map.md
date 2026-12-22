@@ -7,5 +7,4 @@ note: 'A detailed old paper game map for a Risk game.'
 order: 1
 group: print
 look: map
-width: 7
 ---

@@ -16,8 +16,6 @@ const projects = defineCollection({
     group: z.enum(['screens', 'print', 'logos']),
     /** What it's shown as. `cans` expects four labels side by side in one image. */
     look: z.enum(['window', 'map', 'cans', 'photo', 'sticker']),
-    /** How wide it is in the gallery, out of 12 columns. */
-    width: z.number().int().min(3).max(12).default(6),
   }),
 });
 

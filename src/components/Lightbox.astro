@@ -11,14 +11,14 @@ import { pageText } from '../config/site';
   <figure class="lb-frame">
     <Image class="lb-img" src="/favicon.png" alt="" width={1} height={1} />
     <figcaption class="lb-cap" aria-live="polite"></figcaption>
-    <button class="lb-close" type="button" aria-label={pageText.projects.closeImage}>
+    <button class="btn btn-main btn-icon lb-close" type="button" aria-label={pageText.projects.closeImage}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg>
     </button>
   </figure>
-  <button class="lb-nav lb-prev" type="button" aria-label={pageText.projects.previousImage}>
+  <button class="btn btn-icon lb-nav lb-prev" type="button" aria-label={pageText.projects.previousImage}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
   </button>
-  <button class="lb-nav lb-next" type="button" aria-label={pageText.projects.nextImage}>
+  <button class="btn btn-icon lb-nav lb-next" type="button" aria-label={pageText.projects.nextImage}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
   </button>
 </dialog>
@@ -86,6 +86,15 @@ import { pageText } from '../config/site';
   dlg.querySelector('.lb-next')!.addEventListener('click', () => show(cur + 1));
   dlg.addEventListener('click', (e) => {
     if (e.target === dlg) dlg.close();
+  });
+  // Swiping sideways goes to the next image, unless someone is zooming in with two fingers.
+  let swipe: Touch | undefined;
+  dlg.addEventListener('touchstart', (e) => (swipe = e.touches.length === 1 ? e.touches[0] : undefined), { passive: true });
+  dlg.addEventListener('touchend', (e) => {
+    if (!swipe || thumbs.length < 2 || (window.visualViewport?.scale ?? 1) > 1.05) return;
+    const x = e.changedTouches[0].clientX - swipe.clientX;
+    const y = e.changedTouches[0].clientY - swipe.clientY;
+    if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) show(cur + (x < 0 ? 1 : -1));
   });
   dlg.addEventListener('keydown', (e) => {
     if (thumbs.length < 2) return;

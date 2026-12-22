@@ -15,7 +15,9 @@ export const identity = {
 export const pageText = {
   pageTitle: 'Cozy | Creative student from Romania',
   pageDescription: 'I\'m Cozy, a creative student from Romania. I sometimes make designs, game maps, games and other things I find interesting. Take a look at what I\'ve made.',
+  previewAlt: 'A campfire in the woods at night, next to the words hey, i\'m cozy.',
   navigation: {
+    skip: 'skip to the content',
     ariaLabel: 'Main',
     designs: 'stuff',
     about: 'about',
@@ -119,9 +121,10 @@ export const pageText = {
     ],
     discordLabel: 'discord',
     emailLabel: 'email',
-    copyDiscord: 'copy my discord',
+    copy: 'copy',
+    openDiscord: 'message me on discord',
     copySuccess: 'copied!',
-    copyFailure: 'couldn\'t copy, sorry',
+    copyFailure: 'oops',
   },
   notFound: {
     pageTitle: 'Lost in the woods | Cozy',
@@ -135,6 +138,6 @@ export const pageText = {
     linksLabel: 'Footer links',
     github: 'GitHub',
     githubLink: 'View the website source on GitHub',
-    backToTop: 'Back to top',
+    backToTop: 'back to the surface',
   },
 };

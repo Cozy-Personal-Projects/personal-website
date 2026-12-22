@@ -1,0 +1,55 @@
+---
+// The grass the campfire stands on, cut from a few flat, angular shapes like the mountains behind
+// it. Drawn on the same 2560 x 460 canvas as the land in NightSky.
+import { seeded } from '../utils/seeded';
+
+const { random, between } = seeded(41);
+
+type Point = [number, number];
+const line = (points: Point[]) => points.map(([x, y]) => `${Math.round(x)} ${Math.round(y)}`).join(' ');
+
+// The hills. The back one peeks out behind the lawn. Both stay above the feet of the trees (306).
+const back: Point[] = [[0, 270], [150, 262], [390, 288], [610, 266], [850, 284], [1010, 262], [1230, 280], [1420, 264], [1660, 290], [1890, 266], [2110, 286], [2330, 262], [2560, 282]];
+const front: Point[] = [[0, 292], [210, 284], [330, 298], [560, 286], [760, 300], [960, 280], [1120, 297], [1370, 284], [1560, 299], [1790, 288], [1990, 300], [2200, 282], [2400, 299], [2560, 288]];
+const heightOn = (points: Point[], x: number) => {
+  const i = Math.max(1, points.findIndex(([px]) => px >= x));
+  const [[x1, y1], [x2, y2]] = [points[i - 1], points[i]];
+  return y1 + ((y2 - y1) * (x - x1)) / (x2 - x1);
+};
+
+// The grass turns into dirt over a few layers, each a little browner than the one above. They
+// use the same long, gentle lines as the layers further down (see Soil), so it reads as one ground.
+const layer = (base: number) => {
+  const points: Point[] = [];
+  for (let x = 0; x < 2560; x += between(110, 250)) points.push([x, base + between(-6, 6)]);
+  return [...points, [2560, base] as Point];
+};
+const layers = [
+  { edge: layer(424), fill: '#292b1a' },
+  { edge: layer(396), fill: '#2a341f' },
+  { edge: layer(368), fill: '#2b3b24' },
+];
+
+// Three bold blades, the middle one tallest. They meet in a point, so the tuft has no flat bottom.
+const tuft = (x: number, y: number, size: number) => {
+  const lean = between(-0.2, 0.2);
+  return [[-0.55, 0.62], [0.5, 0.72], [0, 1]].map(([side, tall]) => {
+    const foot = x + side * size * 0.45;
+    return `M${line([[foot - size * 0.2, y - Math.max(0, -side) * size * 0.3], [foot + (side * 0.75 + lean) * size, y - size * tall], [foot + size * 0.2, y - Math.max(0, side) * size * 0.3], [x, y + size * 0.12]])}z`;
+  }).join('');
+};
+// Loose groups along the hilltop and a few on the lawn, with plenty of empty grass between them.
+let skyline = '';
+for (let x = 30; x < 2560; x += between(70, 210)) {
+  skyline += tuft(x, heightOn(front, x) + 3, between(12, 19));
+  if (random() < 0.5) skyline += tuft(x + between(15, 24), heightOn(front, x + 20) + 3, between(8, 12));
+}
+let lawnTufts = '';
+for (let x = 90; x < 2560; x += between(120, 260)) lawnTufts += tuft(x, between(318, 356), between(10, 15));
+---
+<svg class="night-land grass" viewBox="0 0 2560 460" width="2560" height="460" preserveAspectRatio="none">
+  <path d={`M${line(back)} 2560 340 0 340z`} fill="#1f2c1b" />
+  <path d={skyline} fill="#2b3b24" />
+  {layers.map(({ edge, fill }) => <path d={`M${line(front)} ${line([...edge].reverse())}z`} fill={fill} />)}
+  <path d={lawnTufts} fill="#384b2d" />
+</svg>

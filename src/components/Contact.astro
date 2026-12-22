@@ -1,10 +1,17 @@
 ---
 import { Image } from 'astro:assets';
+import Buried from './Buried.astro';
+import Soil from './Soil.astro';
 import { identity, pageText } from '../config/site';
 
 const { discordName: discord, email } = identity;
 ---
 <section class="section" id="contact">
+  <Soil depth={3} stones={48} glints={26}>
+    <Buried thing="bone" /><Buried thing="fossil" />
+    <span class="amber-glow"></span><span class="amber-glow amber-glow-right"></span>
+    <Buried thing="amber" /><Buried thing="amber" class="amber-right" />
+  </Soil>
   <div class="wrap postcard">
     <div class="postcard-message">
       <h2>{pageText.contact.title}</h2>
@@ -13,32 +20,41 @@ const { discordName: discord, email } = identity;
     <div class="postcard-address">
       <span class="stamp" aria-hidden="true"><Image src="/favicon.png" alt="" width={64} height={64} loading="lazy" /></span>
       <dl>
-        <div><dt>{pageText.contact.discordLabel}</dt><dd>@{discord}</dd></div>
-        <div><dt>{pageText.contact.emailLabel}</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>
+        {[
+          { label: pageText.contact.discordLabel, value: `@${discord}`, copy: discord },
+          { label: pageText.contact.emailLabel, value: email, copy: email, href: `mailto:${email}` },
+        ].map(({ label, value, copy, href }) => (
+          <div>
+            <dt>{label}</dt>
+            <dd>
+              {href ? <a href={href}>{value}</a> : <span>{value}</span>}
+              <button class="copy" type="button" data-copy={copy} aria-label={`${pageText.contact.copy} ${label}`}>
+                <span>{pageText.contact.copy}</span><span>{pageText.contact.copySuccess}</span><span>{pageText.contact.copyFailure}</span>
+              </button>
+            </dd>
+          </div>
+        ))}
       </dl>
-      <button
-        class="pill copy"
-        type="button"
-        data-copy={discord}
-        data-copy-success={pageText.contact.copySuccess}
-        data-copy-failure={pageText.contact.copyFailure}
-      >{pageText.contact.copyDiscord}</button>
+      <p class="sr-only" id="copy-result" role="status"></p>
+      <a class="btn btn-main btn-next" href={identity.discordProfile} target="_blank" rel="noopener noreferrer">{pageText.contact.openDiscord}</a>
     </div>
   </div>
 </section>
 
 <script>
-  document.querySelectorAll<HTMLButtonElement>('.copy').forEach((btn) => {
-    const original = btn.textContent;
-    btn.addEventListener('click', async () => {
-      const feedbackDuration = 1800;
-      try {
-        await navigator.clipboard.writeText(btn.dataset.copy ?? '');
-        btn.textContent = btn.dataset.copySuccess ?? original;
-      } catch {
-        btn.textContent = btn.dataset.copyFailure ?? original;
-      }
-      setTimeout(() => (btn.textContent = original), feedbackDuration);
+  const result = document.getElementById('copy-result');
+  // Every label is already in the button and only one shows, so it never changes size.
+  document.querySelectorAll<HTMLButtonElement>('.copy').forEach((button) => {
+    let reset = 0;
+    button.addEventListener('click', async () => {
+      const isCopied = await navigator.clipboard.writeText(button.dataset.copy ?? '').then(() => true, () => false);
+      button.dataset.state = isCopied ? 'copied' : 'failed';
+      if (result) result.textContent = button.children[isCopied ? 1 : 2].textContent;
+      clearTimeout(reset);
+      reset = window.setTimeout(() => {
+        delete button.dataset.state;
+        if (result) result.textContent = '';
+      }, 1800);
     });
   });
 </script>

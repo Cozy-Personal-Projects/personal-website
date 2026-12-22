@@ -13,15 +13,13 @@
 .intro h1 { margin-bottom: 26px; font-size: clamp(3.1rem, 7.2vw, 6.2rem); letter-spacing: -0.04em; line-height: 0.95; }
 .intro p { font-size: clamp(1.08rem, 1.5vw, 1.25rem); line-height: 1.55; text-wrap: pretty; }
 .intro p + p { margin-top: 12px; }
-.camp { position: relative; display: flex; align-items: flex-end; align-self: end; gap: 26px; padding-bottom: 58px; }
-/* The ground runs straight into the next section, so it needs no divider. */
-.hero + .section::before { display: none; }
+.camp { position: relative; display: flex; align-items: flex-end; align-self: end; gap: 26px; padding-bottom: 98px; }
 
 /* ---------- backdrop ---------- */
 .night { position: absolute; inset: 0; pointer-events: none; }
 .night svg { position: absolute; left: 50%; width: max(2560px, 100%); transform: translateX(-50%); }
 .night-stars { top: 0; fill: #ffe9c4; }
-.night-land { bottom: -1px; height: 420px; }
+.night-land { bottom: -1px; height: 460px; }
 .night-stars { animation: twinkle 3.4s ease-in-out infinite alternate; }
 .night-stars:nth-of-type(2) { animation-duration: 4.7s; animation-delay: -2s; }
 .night-stars:nth-of-type(3) { animation-duration: 2.6s; animation-delay: -1.1s; }
@@ -42,8 +40,9 @@
 }
 .ridge-far { fill: #232338; }
 .ridge-near { fill: #1b1a29; }
-.ground-edge { fill: #2c1c13; }
-.ground { fill: var(--bg); }
+.ground { fill: var(--soil-1); }
+/* The last step between the grass and the dirt. Roots grow in front of it. */
+.ground-top { fill: #292215; }
 
 @media (max-width: 1080px) {
   .hero-inner { grid-template-columns: minmax(0, 1fr); align-content: space-between; }
@@ -59,5 +58,5 @@
   .shooting-star { display: none; }
   .night-stars { clip-path: inset(0 0 calc(100% - 92px) 0); }
   .intro h1 { margin-bottom: 18px; }
-  .camp { flex-direction: column; align-items: center; gap: 18px; padding-bottom: 34px; }
+  .camp { flex-direction: column; align-items: center; gap: 18px; padding-bottom: 94px; }
 }

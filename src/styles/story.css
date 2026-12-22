@@ -1,5 +1,5 @@
 /* A page about one project, at /stuff/… */
-.story { padding: 130px var(--pad) 90px; background: linear-gradient(var(--sky-top), var(--bg) 460px); }
+.story { padding: 130px var(--pad) 180px; background: linear-gradient(var(--sky-top), var(--soil-1) 460px, #100b0a); }
 .story-head { display: grid; justify-items: start; gap: 14px; }
 .story-head h1 { max-width: 16ch; margin-top: 22px; font-size: clamp(2.5rem, 6vw, 4.6rem); letter-spacing: -0.035em; line-height: 1; text-wrap: balance; }
 .story-text { display: grid; gap: 16px; max-width: 58ch; margin: 30px 0 72px; font-size: 1.15rem; text-wrap: pretty; }
@@ -13,10 +13,9 @@
 /* The image's own point of interest is moved to the middle of the frame. */
 .closeup img { position: absolute; left: 50%; top: 50%; max-width: none; height: auto; }
 .closeups figcaption { padding: 11px 4px 13px; font: 500 1.1rem/1.3 var(--hand); }
-.story-next { display: grid; justify-items: start; gap: 6px; width: fit-content; margin-top: 110px; }
-.story-next > span { color: var(--accent); font: 500 1.1rem/1.3 var(--hand); }
-.story-next strong { font: 600 clamp(1.7rem, 4vw, 2.6rem)/1.1 var(--head); letter-spacing: -0.02em; }
-.story-next:hover strong { text-decoration: underline 3px var(--accent); text-underline-offset: 7px; }
+.story-next { display: grid; justify-items: start; gap: 4px; width: fit-content; margin-top: 110px; padding: 20px 60px 22px 28px; text-align: left; }
+.story-next > span { color: #ffc583; }
+.story-next strong { font: 600 clamp(1.4rem, 3.4vw, 2.1rem)/1.1 var(--head); letter-spacing: -0.02em; }
 
 @media (max-width: 700px) {
   .story { padding-top: 100px; }

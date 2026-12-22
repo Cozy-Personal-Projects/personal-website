@@ -7,7 +7,14 @@ const char = 'M3 9.6 12 8.2 19 9.5 33 7.6 45 9.3 58 8.2 71 9.6 88 7.7 103 9.2 11
 <template id="burning-stick">
   <span class="stick" aria-hidden="true">
     <span class="stick-glow"></span>
-    <span class="flames"><i></i><i></i><i></i><i></i></span>
+    <svg class="stick-fire" viewBox="0 0 30 38">
+      <path d="M8 37 3 28 7 14 13 28z" fill="#e8420a" />
+      <path d="M22 37 17.5 30 23 19 26.5 30z" fill="#f9620a" />
+      <path d="M14.5 37 6.5 27 14 3.5 22.5 27z" fill="#fd8d01" />
+      <path d="M14.5 37 9.5 29 15.5 13 20 29z" fill="#febb01" />
+      <path d="M14.5 37 11.8 31.5 14.2 21.5 17.4 31.5z" fill="#ffe35c" />
+    </svg>
+    <span class="stick-sparks"><i></i><i></i><i></i></span>
     <svg class="stick-char" viewBox="0 0 260 22" preserveAspectRatio="none">
       <path d={char} fill="#261713" />
       <path d="M12 8.2 19 9.5 33 7.6 45 9.3 58 8.2 71 9.6 88 7.7 103 9.2 117 7.8 134 9.4 149 8.3 166 9.5 181 7.9 198 8.6 226 8 241 9.4 257 8 256 11 230 10.6 204 11.6 170 11 140 12 110 10.8 80 12 50 11 20 11.8z" fill="#3d2720" />

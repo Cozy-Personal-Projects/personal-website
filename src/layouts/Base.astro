@@ -1,13 +1,22 @@
 ---
-import { identity } from '../config/site';
+import { identity, pageText } from '../config/site';
+import headingFont from '../assets/fonts/bricolage-grotesque-latin.woff2?url';
+import bodyFont from '../assets/fonts/hanken-grotesk-latin.woff2?url';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   description: string;
+  /** Picture shown when the page is shared. */
+  preview?: { src: string; width: number; height: number; alt: string };
+  /** Keeps the page out of search results. */
+  hidden?: boolean;
 }
 
-const { title, description } = Astro.props;
+const {
+  title, description, hidden = false,
+  preview = { src: '/link-preview.jpg', width: 1200, height: 630, alt: pageText.previewAlt },
+} = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
@@ -17,14 +26,28 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
-    <meta property="og:url" content={canonicalUrl} />
+    {hidden ? <meta name="robots" content="noindex" /> : (
+      <>
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:url" content={canonicalUrl} />
+      </>
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={identity.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(preview.src, Astro.site)} />
+    <meta property="og:image:width" content={String(preview.width)} />
+    <meta property="og:image:height" content={String(preview.height)} />
+    <meta property="og:image:alt" content={preview.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0f1422" />
+    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.png" />
   </head>
   <body>
+    <a class="skip-link" href="#content">{pageText.navigation.skip}</a>
     <slot />
   </body>
 </html>

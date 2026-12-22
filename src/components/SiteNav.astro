@@ -24,9 +24,13 @@ import { identity, pageText } from '../config/site';
   const readingLineMaxOffset = 220;
   let scrollFrame = 0;
 
-  // Clear over the sky at the very top, solid once the page moves underneath it.
+  const sky = document.querySelector<HTMLElement>('.hero');
+
+  // Clear over the sky at the very top, solid once the page moves underneath it, and earthy once
+  // you're below ground.
   function updateTopbar() {
     topbar?.classList.toggle('is-scrolled', window.scrollY > 12);
+    if (sky && topbar) topbar.classList.toggle('is-underground', sky.getBoundingClientRect().bottom < topbar.offsetHeight + 60);
   }
 
   function setActiveNavSection(sectionId: string) {
