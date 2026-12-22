@@ -25,19 +25,21 @@ import { pageText } from '../config/site';
 
 <script>
   const dlg = document.getElementById('lightbox') as HTMLDialogElement;
-  const thumbs = Array.from(document.querySelectorAll<HTMLButtonElement>('.thumb'));
+  const navButtons = dlg.querySelectorAll<HTMLButtonElement>('.lb-nav');
+  let thumbs: HTMLButtonElement[] = [];
   const fg = dlg.querySelector('.lb-img') as HTMLImageElement;
   const cap = dlg.querySelector('.lb-cap') as HTMLElement;
   let cur = 0;
   let loadToken = 0;
-  const fullImages = new Map<number, HTMLImageElement>();
+  const fullImages = new Map<string, HTMLImageElement>();
 
-  function loadFull(i: number) {
-    let image = fullImages.get(i);
+  // Full-size images only load once someone opens them.
+  function loadFull(src: string) {
+    let image = fullImages.get(src);
     if (!image) {
       image = new Image();
-      image.src = thumbs[i].dataset.src ?? '';
-      fullImages.set(i, image);
+      image.src = src;
+      fullImages.set(src, image);
     }
     return image;
   }
@@ -59,7 +61,7 @@ import { pageText } from '../config/site';
       .replace('{total}', String(thumbs.length));
 
     const token = ++loadToken;
-    const full = loadFull(cur);
+    const full = loadFull(fullSrc);
     const swap = () => {
       if (token === loadToken) fg.src = fullSrc;
     };
@@ -67,28 +69,13 @@ import { pageText } from '../config/site';
     else full.addEventListener('load', swap, { once: true });
   }
 
-  const grid = document.getElementById('projects-grid');
-  if (grid && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      let index = 0;
-      const prefetch = () => {
-        if (index >= thumbs.length) return;
-        const image = loadFull(index++);
-        if (image.complete) prefetch();
-        else {
-          image.addEventListener('load', prefetch, { once: true });
-          image.addEventListener('error', prefetch, { once: true });
-        }
-      };
-      prefetch();
-    }, { rootMargin: '200px' });
-    observer.observe(grid);
-  }
-  thumbs.forEach((t, i) =>
-    t.addEventListener('click', () => {
-      show(i);
+  document.querySelectorAll<HTMLButtonElement>('.thumb').forEach((thumb) =>
+    thumb.addEventListener('click', () => {
+      // Only step through what the current filter shows.
+      thumbs = Array.from(document.querySelectorAll<HTMLButtonElement>('.thumb')).filter((t) => !t.closest('[hidden]'));
+      show(thumbs.indexOf(thumb));
+      // With a single image there's nowhere to go.
+      navButtons.forEach((button) => (button.hidden = thumbs.length < 2));
       dlg.showModal();
       document.body.classList.add('lb-open');
     })
@@ -101,6 +88,7 @@ import { pageText } from '../config/site';
     if (e.target === dlg) dlg.close();
   });
   dlg.addEventListener('keydown', (e) => {
+    if (thumbs.length < 2) return;
     if (e.key === 'ArrowLeft') show(cur - 1);
     if (e.key === 'ArrowRight') show(cur + 1);
   });

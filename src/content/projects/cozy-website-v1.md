@@ -4,5 +4,8 @@ kind: 'Web design'
 year: 2025
 image: ../../assets/projects/cozy-website-v1.webp
 note: 'The first version of my own site.'
-order: 1
+order: 8
+group: screens
+look: window
+width: 7
 ---

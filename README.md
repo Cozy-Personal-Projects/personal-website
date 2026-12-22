@@ -7,7 +7,8 @@ The copy, contact details, and artwork belong to Cozy. If you reuse the project,
 ## What you'll find
 
 - A night-time campfire scene that burns higher or lower with Cozy's Discord status
-- A searchable project gallery and pop-up image viewer
+- A project gallery with simple filters, where each project is shown as a real object (cans, a map, stickers, a photo print)
+- Longer story pages for some projects, and a pop-up image viewer
 - About and contact sections
 - A Discord status note with current activity and Spotify progress
 - Responsive styling, with content kept separate from the design
@@ -37,7 +38,8 @@ Run the tests with `npm test` and the type check with `npm run check`.
 ## Make it your own
 
 - `src/config/site.ts` holds the name, contact details, and the words on the page.
-- `src/content/projects/` has one Markdown file per project. To add one, put its image in `src/assets/projects/`, copy an existing file, and change the details. `order` sets its place in the gallery.
+- `src/content/projects/` has one Markdown file per project. To add one, put its image in `src/assets/projects/`, copy an existing file, and change the details. `order` sets its place in the gallery, `look` what it's shown as, and `group` its filter.
+- `src/content/stories/` has one Markdown file per story page. The file name becomes the address, such as `/stuff/morning-soda`.
 - `src/styles/tokens.css` holds the shared colors, fonts, and sizes. Each part of the page has its own stylesheet next to it.
 - `src/components/` has one file per part of the page.
 

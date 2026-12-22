@@ -85,12 +85,15 @@ export const pageText = {
   projects: {
     title: 'Stuff I\'ve made',
     description: 'Projects I did for myself, for friends and for commissions over the years.',
-    searchLabel: 'Search projects',
-    searchPlaceholder: 'Search by name, type or year',
-    emptyMessage: 'No projects match that search.',
-    showMore: 'Show more projects',
-    showFewer: 'Show fewer projects',
-    moreComingSoon: 'More projects coming soon',
+    filterLabel: 'Filter projects',
+    filters: {
+      all: 'everything',
+      screens: 'screens',
+      print: 'maps, labels & print',
+      logos: 'logos',
+    },
+    filterCount: 'Showing {count} projects',
+    readStory: 'more about it',
     viewImage: 'Open {title}',
     previewImage: 'Preview of {title}',
     lightboxCaption: '{title} ({current}/{total})',
@@ -98,6 +101,11 @@ export const pageText = {
     previousImage: 'Previous image',
     nextImage: 'Next image',
     closeImage: 'Close',
+  },
+  story: {
+    back: 'back to everything',
+    closeups: 'up close',
+    next: 'next one',
   },
   contact: {
     title: 'Got a cool project idea?',

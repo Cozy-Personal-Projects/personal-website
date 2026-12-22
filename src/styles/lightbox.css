@@ -30,6 +30,7 @@ body.lb-open { overflow: hidden; }
   border: 0; border-radius: 50%; background: var(--accent); color: var(--ink); cursor: pointer;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); transition: background 0.15s, transform 0.15s;
 }
+.lb-nav[hidden] { display: none; }
 .lb-close svg, .lb-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.6; }
 .lb-close:hover, .lb-nav:hover { background: #ffa04a; transform: scale(1.07); }
 .lb-close:active, .lb-nav:active { transform: scale(0.95); }

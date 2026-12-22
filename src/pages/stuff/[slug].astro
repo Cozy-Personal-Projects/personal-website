@@ -1,0 +1,79 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, getEntries, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import ProjectArt from '../../components/ProjectArt.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import SiteNav from '../../components/SiteNav.astro';
+import { identity, pageText } from '../../config/site';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const stories = (await getCollection('stories')).sort((a, b) => a.data.order - b.data.order);
+  return stories.map((story, i) => ({
+    params: { slug: story.id },
+    props: { story, next: stories[(i + 1) % stories.length] },
+  }));
+}
+
+const { story, next } = Astro.props;
+const { title, description } = story.data;
+const { Content } = await render(story);
+const projects = await getEntries(story.data.projects);
+// Keeps the 4:3 frame filled when the point to look at is close to the image's edge.
+const keepInside = (point: number, half: number) => Math.min(100 - half, Math.max(half, point));
+const closeups = await Promise.all(story.data.closeups.map(async ({ project, x, y, zoom, caption }) => {
+  const { image } = (await getEntry(project)).data;
+  return {
+    image, zoom, caption,
+    x: keepInside(x, 50 / zoom),
+    y: keepInside(y, (37.5 / zoom) * (image.width / image.height)),
+  };
+}));
+const kinds = [...new Set(projects.map(({ data }) => `${data.kind}, ${data.year}`))].join(' / ');
+---
+<Base title={`${title} | ${identity.name}`} description={description}>
+  <SiteNav />
+
+  <main class="story">
+    <article class="wrap">
+      <header class="story-head">
+        <a class="story-link" href="/#designs"><span aria-hidden="true">&larr;</span> {pageText.story.back}</a>
+        <h1>{title}</h1>
+        <p class="meta">{kinds}</p>
+      </header>
+      <div class="story-text"><Content /></div>
+      <div class="story-art">
+        {projects.map(({ data }, i) => <ProjectArt project={data} eager={i === 0} sizes="(max-width: 1000px) 90vw, 940px" />)}
+      </div>
+      {closeups.length > 0 && (
+        <section class="closeups">
+          <h2>{pageText.story.closeups}</h2>
+          <div>
+            {closeups.map(({ image, x, y, zoom, caption }) => (
+              <figure>
+                <span class="closeup">
+                  <Image
+                    src={image} alt="" loading="lazy" widths={[800, 1600, 2400].filter((width) => width < image.width).concat(Math.min(image.width, 2880))}
+                    sizes={`(max-width: 700px) ${Math.round(zoom * 90)}vw, ${Math.round(zoom * 500)}px`}
+                    style={`width:${zoom * 100}%;transform:translate(-${x}%,-${y}%)`}
+                  />
+                </span>
+                <figcaption>{caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+      <a class="story-next" href={`/stuff/${next.id}/`}>
+        <span>{pageText.story.next} <span aria-hidden="true">&rarr;</span></span>
+        <strong>{next.data.title}</strong>
+      </a>
+    </article>
+  </main>
+
+  <SiteFooter />
+  <Lightbox />
+</Base>

@@ -1,33 +1,23 @@
 ---
-import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { pageText } from '../config/site';
+import ProjectArt from './ProjectArt.astro';
 
 interface Props {
   project: CollectionEntry<'projects'>['data'];
-  index: number;
-  /** Hidden until "Show more" is pressed or a search matches. */
-  extra: boolean;
+  /** Address of the project's story page, if it has one. */
+  story?: string;
 }
 
-const { project, index, extra } = Astro.props;
-const { title, kind, year, image, note } = project;
-const thumbnail = {
-  src: image,
-  width: 960,
-  widths: [320, 640, 960],
-  sizes: '(max-width: 760px) 90vw, 340px',
-  loading: 'lazy' as const,
-};
+const { project, story } = Astro.props;
+const { title, kind, year, note, group, width } = project;
 ---
-<article class:list={['card', { 'project-card-extra': extra }]} data-project-card>
-  <button class={`thumb t${index % 6}`} type="button" data-src={image.src} data-width={image.width} data-height={image.height} data-title={title} aria-label={pageText.projects.viewImage.replace('{title}', title)}>
-    <Image class="bg" {...thumbnail} alt="" aria-hidden="true" />
-    <Image class="fg" {...thumbnail} alt={pageText.projects.previewImage.replace('{title}', title)} />
-  </button>
-  <div class="card-body">
+<article class="piece" style={`--span:${width}`} data-group={group}>
+  <ProjectArt project={project} sizes={`(max-width: 700px) 90vw, (max-width: 1000px) 45vw, ${Math.round((width / 12) * 1100)}px`} />
+  <div class="piece-text">
     <h3>{title}</h3>
     <p class="meta">{kind}, {year}</p>
-    <p>{note}</p>
+    <p class="muted">{note}</p>
+    {story && <a class="story-link" href={story} aria-label={`${pageText.projects.readStory}: ${title}`}>{pageText.projects.readStory} <span aria-hidden="true">&rarr;</span></a>}
   </div>
 </article>

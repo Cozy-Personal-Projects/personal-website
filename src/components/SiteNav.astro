@@ -3,11 +3,11 @@ import { Image } from 'astro:assets';
 import { identity, pageText } from '../config/site';
 ---
 <header class="nav">
-  <a class="logo" href="#top" aria-label={`${identity.name}, home`}><Image src="/cozy-navbar.webp" alt="" width={180} height={36} loading="eager" /></a>
+  <a class="logo" href="/#top" aria-label={`${identity.name}, home`}><Image src="/cozy-navbar.webp" alt="" width={180} height={36} loading="eager" /></a>
   <nav class="links" aria-label={pageText.navigation.ariaLabel}>
-    <a href="#designs">{pageText.navigation.designs}</a>
-    <a href="#about">{pageText.navigation.about}</a>
-    <a href="#contact">{pageText.navigation.contact}</a>
+    <a href="/#designs">{pageText.navigation.designs}</a>
+    <a href="/#about">{pageText.navigation.about}</a>
+    <a href="/#contact">{pageText.navigation.contact}</a>
   </nav>
 </header>
 
@@ -15,7 +15,7 @@ import { identity, pageText } from '../config/site';
   const topbar = document.querySelector<HTMLElement>('.nav');
   const navElement = document.querySelector<HTMLElement>('.links');
   if (!navElement) throw new Error('Main navigation is missing');
-  const navLinks = Array.from(navElement.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
+  const navLinks = Array.from(navElement.querySelectorAll<HTMLAnchorElement>('a'));
   const navSections = navLinks
     .map((link) => document.querySelector<HTMLElement>(link.hash))
     .filter((section): section is HTMLElement => section !== null);
