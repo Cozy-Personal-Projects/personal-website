@@ -1,9 +1,13 @@
-import { siteConfig } from '../../config/site';
+import { identity } from '../../config/site';
 
 export const prerender = false;
 
+const sharedCacheSeconds = 3;
+const iconCacheDuration = 6 * 60 * 60 * 1000;
+const missingIconCacheDuration = 5 * 60 * 1000;
+
 const cacheHeaders = {
-  'Cache-Control': `public, max-age=${siteConfig.behavior.statusCacheMaxAgeSeconds}, s-maxage=${siteConfig.behavior.statusCacheSharedMaxAgeSeconds}, stale-while-revalidate=${siteConfig.behavior.statusCacheStaleWhileRevalidateSeconds}`,
+  'Cache-Control': `public, max-age=2, s-maxage=${sharedCacheSeconds}, stale-while-revalidate=0`,
 };
 let localCache: { expiresAt: number; body: string } | null = null;
 const applicationIconCache = new Map<string, { expiresAt: number; url: string }>();
@@ -71,7 +75,7 @@ async function getDiscordApplicationIconUrl(applicationId?: string) {
       console.warn(`Discord application metadata returned ${response.status} for ${id}`);
       applicationIconCache.set(id, {
         url: '',
-        expiresAt: Date.now() + siteConfig.behavior.missingDiscordApplicationIconCacheDuration,
+        expiresAt: Date.now() + missingIconCacheDuration,
       });
       return '';
     }
@@ -80,7 +84,7 @@ async function getDiscordApplicationIconUrl(applicationId?: string) {
     if (application.id !== id || !application.icon || !/^(?:a_)?[a-f0-9]+$/i.test(application.icon)) {
       applicationIconCache.set(id, {
         url: '',
-        expiresAt: Date.now() + siteConfig.behavior.missingDiscordApplicationIconCacheDuration,
+        expiresAt: Date.now() + missingIconCacheDuration,
       });
       return '';
     }
@@ -89,14 +93,14 @@ async function getDiscordApplicationIconUrl(applicationId?: string) {
     const url = `https://cdn.discordapp.com/app-icons/${id}/${application.icon}.${extension}?size=128`;
     applicationIconCache.set(id, {
       url,
-      expiresAt: Date.now() + siteConfig.behavior.discordApplicationIconCacheDuration,
+      expiresAt: Date.now() + iconCacheDuration,
     });
     return url;
   } catch (error) {
     console.warn(`Discord application icon unavailable for ${id}`, error);
     applicationIconCache.set(id, {
       url: '',
-      expiresAt: Date.now() + siteConfig.behavior.missingDiscordApplicationIconCacheDuration,
+      expiresAt: Date.now() + missingIconCacheDuration,
     });
     return '';
   }
@@ -187,7 +191,7 @@ export async function normalizeLanyardData(data: LanyardData) {
 }
 
 async function getDiscordStatus() {
-  const response = await fetch(`https://api.lanyard.rest/v1/users/${siteConfig.identity.discordId}`);
+  const response = await fetch(`https://api.lanyard.rest/v1/users/${identity.discordId}`);
   if (!response.ok) throw new Error(`Lanyard returned ${response.status}`);
 
   const payload = await response.json() as { success?: boolean; data?: LanyardData };
@@ -241,12 +245,12 @@ export async function GET({ locals }: { locals: App.Locals }) {
 
   if (cache) {
     const cacheResponse = response.clone();
-    cacheResponse.headers.set('Cache-Control', `public, max-age=${siteConfig.behavior.statusCacheSharedMaxAgeSeconds}`);
+    cacheResponse.headers.set('Cache-Control', `public, max-age=${sharedCacheSeconds}`);
     const cachePromise = cache.put(cacheKey, cacheResponse);
     if (ctx) ctx.waitUntil(cachePromise);
     else await cachePromise;
   } else {
-    localCache = { body, expiresAt: Date.now() + siteConfig.behavior.discordCacheDuration };
+    localCache = { body, expiresAt: Date.now() + sharedCacheSeconds * 1000 };
   }
 
   return response;

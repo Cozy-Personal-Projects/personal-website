@@ -1,0 +1,95 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
+import Process from './Process.astro';
+import { pageText } from '../config/site';
+
+const initialVisibleProjects = 6;
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+<section class="section" id="designs">
+  <div class="wrap">
+    <div class="section-head projects-head">
+      <div class="projects-heading">
+        <h2>{pageText.projects.title}</h2>
+        <p>{pageText.projects.description}</p>
+      </div>
+      <div class="project-tools">
+        <label for="project-search">{pageText.projects.searchLabel}</label>
+        <input id="project-search" type="search" maxlength={80} placeholder={pageText.projects.searchPlaceholder} autocomplete="off" />
+      </div>
+    </div>
+    <div class="grid projects-grid" id="projects-grid">
+      {projects.map((project, i) => (
+        <ProjectCard project={project.data} index={i} extra={i >= initialVisibleProjects} />
+      ))}
+    </div>
+    <p class="projects-empty" id="projects-empty" hidden>{pageText.projects.emptyMessage}</p>
+    <button
+      class="pill pill-ghost projects-more"
+      id="projects-more"
+      type="button"
+      aria-controls="projects-grid"
+      aria-expanded="false"
+      data-show-more={pageText.projects.showMore}
+      data-show-fewer={pageText.projects.showFewer}
+      data-more-coming-soon={pageText.projects.moreComingSoon}
+    >
+      {pageText.projects.showMore}
+    </button>
+
+    <Process />
+  </div>
+</section>
+
+<script>
+  const projectSearch = document.getElementById('project-search') as HTMLInputElement;
+  const projectsGrid = document.getElementById('projects-grid') as HTMLElement;
+  const projectCards = Array.from(document.querySelectorAll<HTMLElement>('[data-project-card]'));
+  const projectImages = Array.from(document.querySelectorAll<HTMLImageElement>('.projects-grid .fg'));
+  const extraProjectCards = projectCards.filter((card) => card.classList.contains('project-card-extra'));
+  const projectsEmpty = document.getElementById('projects-empty') as HTMLElement;
+  const projectsMore = document.getElementById('projects-more') as HTMLButtonElement;
+
+  projectImages.forEach((image) => {
+    const card = image.closest<HTMLElement>('[data-project-card]');
+    const revealImage = () => card?.classList.add('is-ready');
+    if (image.complete && image.naturalWidth > 0) {
+      revealImage();
+    } else {
+      image.addEventListener('load', revealImage, { once: true });
+      image.addEventListener('error', revealImage, { once: true });
+    }
+  });
+
+  function updateProjectResults() {
+    const query = projectSearch.value.trim().replace(/\s+/g, ' ').slice(0, projectSearch.maxLength).toLocaleLowerCase();
+    const isSearching = query.length > 0;
+    let visibleCount = 0;
+
+    projectsGrid.classList.toggle('is-searching', isSearching);
+    projectCards.forEach((card) => {
+      const searchableText = card.textContent?.toLocaleLowerCase() ?? '';
+      const matches = !isSearching || searchableText.includes(query);
+      card.hidden = !matches;
+      if (matches) visibleCount += 1;
+    });
+
+    projectsEmpty.hidden = visibleCount > 0;
+    projectsMore.hidden = isSearching;
+    projectsMore.disabled = extraProjectCards.length === 0;
+    if (extraProjectCards.length === 0) {
+      projectsMore.textContent = projectsMore.dataset.moreComingSoon ?? '';
+    }
+  }
+
+  projectSearch.addEventListener('input', updateProjectResults);
+  projectsMore.addEventListener('click', () => {
+    const isExpanded = projectsGrid.classList.toggle('is-expanded');
+    projectsMore.setAttribute('aria-expanded', String(isExpanded));
+    projectsMore.textContent = isExpanded
+      ? projectsMore.dataset.showFewer ?? ''
+      : projectsMore.dataset.showMore ?? '';
+  });
+  updateProjectResults();
+</script>

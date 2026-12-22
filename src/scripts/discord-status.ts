@@ -1,0 +1,395 @@
+type DiscordActivity = {
+  source: string;
+  name: string;
+  type: number;
+  details: string;
+  state: string;
+  url: string;
+  image: string;
+  smallImage: string;
+  imageText: string;
+  smallImageText: string;
+  emoji: string;
+  emojiImage: string;
+  timestamps: { start: number | null; end: number | null };
+  partySize: number[];
+  buttons: { label: string; url: string }[];
+};
+type DiscordStatus = { status: string; activities: DiscordActivity[] } | null;
+const statusCard = document.querySelector<HTMLElement>('.status-card');
+if (!statusCard?.dataset.ui) throw new Error('Discord widget configuration is missing');
+const gameIconStroke = 1.5;
+const statusUi = JSON.parse(statusCard.dataset.ui) as {
+  labels: Record<string, string>;
+  activityKinds: Record<number, string>;
+  progressValueText: string;
+  progressLabel: string;
+  unknownActivityKind: string;
+  partyCount: string;
+  remainingTime: string;
+  elapsedTime: string;
+  openStream: string;
+  onDiscord: string;
+  noActivity: string;
+  unavailableStatus: string;
+  unavailableActivity: string;
+};
+const discordStatus = document.getElementById('discord-status') as HTMLElement | null;
+const discordStatusIcon = document.getElementById('discord-status-icon') as HTMLElement | null;
+const discordActivities = document.getElementById('discord-activities') as HTMLElement | null;
+const statusLabels = statusUi.labels;
+const activityLabels = statusUi.activityKinds;
+const statusRefreshInterval = 60_000;
+const songTransitionRefreshInterval = 3000;
+const songTransitionRetries = 4;
+const formatUiText = (template: string, values: Record<string, string>) =>
+  Object.entries(values).reduce((text, [key, value]) => text.replace(`{${key}}`, value), template);
+
+function appendText(parent: HTMLElement, className: string, value: string) {
+  if (!value) return;
+  const element = document.createElement('p');
+  element.className = className;
+  element.textContent = value;
+  parent.append(element);
+}
+
+function formatProgressTimestamp(milliseconds: number) {
+  const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const paddedSeconds = String(seconds).padStart(2, '0');
+  return hours > 0
+    ? `${hours}:${String(minutes).padStart(2, '0')}:${paddedSeconds}`
+    : `${minutes}:${paddedSeconds}`;
+}
+
+function updateActivityProgressBars() {
+  if (!discordActivities || document.visibilityState === 'hidden') return;
+  discordActivities.querySelectorAll<HTMLElement>('.activity-progress').forEach((progress) => {
+    const start = Number(progress.dataset.start);
+    const end = Number(progress.dataset.end);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return;
+
+    const duration = end - start;
+    const elapsed = Math.min(duration, Math.max(0, Date.now() - start));
+    const value = (elapsed / duration) * 100;
+    const percentage = Math.floor(value);
+    const fill = progress.firstElementChild as HTMLElement | null;
+    if (fill) fill.style.width = `${value}%`;
+    const currentTime = formatProgressTimestamp(elapsed);
+    const totalTime = formatProgressTimestamp(duration);
+    const currentLabel = progress.parentElement?.querySelector<HTMLElement>('.activity-progress-current');
+    const totalLabel = progress.parentElement?.querySelector<HTMLElement>('.activity-progress-total');
+    if (currentLabel) currentLabel.textContent = currentTime;
+    if (totalLabel) totalLabel.textContent = totalTime;
+    progress.setAttribute('aria-valuenow', String(percentage));
+    progress.setAttribute('aria-valuetext', formatUiText(statusUi.progressValueText, {
+      current: currentTime,
+      total: totalTime,
+      percent: String(percentage),
+    }));
+  });
+}
+
+function createGameFallbackIcon() {
+  const namespace = 'http://www.w3.org/2000/svg';
+  const icon = document.createElementNS(namespace, 'svg');
+  icon.classList.add('activity-game-fallback');
+  icon.setAttribute('viewBox', '0 0 32 28');
+  icon.setAttribute('fill', 'none');
+  icon.setAttribute('stroke', 'currentColor');
+  icon.setAttribute('stroke-width', String(gameIconStroke));
+  icon.setAttribute('stroke-linecap', 'round');
+  icon.setAttribute('stroke-linejoin', 'round');
+  icon.setAttribute('aria-hidden', 'true');
+
+  const controller = document.createElementNS(namespace, 'path');
+  controller.setAttribute('d', 'M8 3h16a6.5 6.5 0 0 1 6.3 5.2l1.2 10.1a3.5 3.5 0 0 1-5.6 3L22 17h-12l-5.9 4.3a3.5 3.5 0 0 1-5.6-3L1.7 8.2A6.5 6.5 0 0 1 8 3Z');
+  icon.append(controller);
+
+  const dpad = document.createElementNS(namespace, 'path');
+  dpad.setAttribute('d', 'M8 9.5v6m-3-3h6');
+  icon.append(dpad);
+
+  for (const [cx, cy] of [[22, 10.5], [25, 15]]) {
+    const button = document.createElementNS(namespace, 'circle');
+    button.setAttribute('cx', String(cx));
+    button.setAttribute('cy', String(cy));
+    button.setAttribute('r', '0.8');
+    icon.append(button);
+  }
+
+  return icon;
+}
+
+function appendActivity(activity: DiscordActivity) {
+  if (!discordActivities) return;
+  const item = document.createElement('article');
+  item.className = 'activity-item';
+
+  const art = document.createElement('div');
+  art.className = 'activity-art';
+  const isGameActivity = activity.type === 0;
+  const artImage = activity.image || (activity.type === 4 ? '' : activity.emojiImage);
+  art.hidden = !artImage && !isGameActivity;
+  item.classList.toggle('no-art', art.hidden);
+  if (!artImage && isGameActivity) art.append(createGameFallbackIcon());
+  if (artImage) {
+    const image = document.createElement('img');
+    image.src = artImage;
+    image.alt = '';
+    image.loading = 'lazy';
+    if (activity.imageText || activity.emojiImage) image.title = activity.imageText || activity.emoji;
+    image.addEventListener('error', () => {
+      if (isGameActivity) {
+        art.replaceChildren(createGameFallbackIcon());
+      } else {
+        art.hidden = true;
+        item.classList.add('no-art');
+      }
+    }, { once: true });
+    art.append(image);
+    if (activity.smallImage && activity.smallImage !== activity.image) {
+      const smallImage = document.createElement('img');
+      smallImage.className = 'activity-art-small';
+      smallImage.src = activity.smallImage;
+      smallImage.alt = '';
+      smallImage.loading = 'lazy';
+      if (activity.smallImageText) smallImage.title = activity.smallImageText;
+      smallImage.addEventListener('error', () => smallImage.remove(), { once: true });
+      art.append(smallImage);
+    }
+  }
+
+  const copy = document.createElement('div');
+  copy.className = 'activity-copy';
+  const heading = document.createElement('div');
+  heading.className = 'activity-heading';
+  const kind = document.createElement('span');
+  kind.className = 'activity-kind';
+  kind.textContent = activityLabels[activity.type] ?? statusUi.unknownActivityKind;
+  const name = document.createElement('strong');
+  name.className = 'activity-name';
+  name.textContent = activity.type === 4
+    ? `${activity.emoji && !activity.emojiImage ? `${activity.emoji} ` : ''}${activity.state || activity.details || activity.name}`
+    : activity.name;
+  if (activity.type === 4 && activity.emojiImage) {
+    const emojiImage = document.createElement('img');
+    emojiImage.className = 'activity-emoji';
+    emojiImage.src = activity.emojiImage;
+    emojiImage.alt = '';
+    emojiImage.setAttribute('aria-hidden', 'true');
+    heading.append(emojiImage);
+  }
+  heading.append(kind, name);
+  copy.append(heading);
+
+  if (activity.type !== 4) {
+    appendText(copy, `activity-detail${activity.source === 'spotify' ? ' activity-artist' : ''}`, activity.details);
+    appendText(copy, `activity-detail${activity.source === 'spotify' ? ' activity-album' : ''}`, activity.state);
+  } else {
+    appendText(copy, 'activity-detail', activity.details);
+  }
+
+  const metadata: string[] = [];
+  if (activity.partySize.length >= 2 && activity.partySize[1] > 0) {
+    metadata.push(formatUiText(statusUi.partyCount, {
+      current: String(activity.partySize[0]),
+      total: String(activity.partySize[1]),
+    }));
+  }
+  const start = activity.timestamps.start;
+  const end = activity.timestamps.end;
+  const now = Date.now();
+  const hasProgress = typeof start === 'number' && typeof end === 'number' && end > start;
+  const formatDuration = (milliseconds: number, roundUp = false) => {
+    const minutes = Math.max(0, Math[roundUp ? 'ceil' : 'floor'](milliseconds / 60000));
+    if (minutes === 0) return '<1m';
+    return minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`;
+  };
+  if (!hasProgress && typeof end === 'number' && end > now) {
+    metadata.push(formatUiText(statusUi.remainingTime, { duration: formatDuration(end - now, true) }));
+  } else if (!hasProgress && typeof start === 'number' && start <= now) {
+    metadata.push(formatUiText(statusUi.elapsedTime, { duration: formatDuration(now - start) }));
+  }
+  const buttonLinks: HTMLAnchorElement[] = [];
+  activity.buttons.forEach((button) => {
+    if (!button.url) {
+      metadata.push(button.label);
+      return;
+    }
+    try {
+      const buttonUrl = new URL(button.url);
+      if (buttonUrl.protocol !== 'https:') throw new Error('Unsupported activity button URL protocol');
+      const link = document.createElement('a');
+      link.className = 'activity-link';
+      link.href = buttonUrl.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = button.label;
+      buttonLinks.push(link);
+    } catch {
+      console.warn('Ignoring invalid Discord activity button URL');
+    }
+  });
+
+  if (metadata.length) {
+    const meta = document.createElement('p');
+    meta.className = 'activity-meta';
+    meta.textContent = metadata.join(' · ');
+    copy.append(meta);
+  }
+  buttonLinks.forEach((link) => copy.append(link));
+
+  if (activity.type === 1 && activity.url) {
+    try {
+      const streamUrl = new URL(activity.url);
+      if (streamUrl.protocol === 'https:') {
+        const link = document.createElement('a');
+        link.className = 'activity-meta activity-link';
+        link.href = streamUrl.href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = statusUi.openStream;
+        copy.append(link);
+      }
+    } catch {
+      console.warn('Ignoring invalid Discord stream URL');
+    }
+  }
+
+  if (hasProgress) {
+    const timeline = document.createElement('div');
+    timeline.className = 'activity-timeline';
+    const progress = document.createElement('div');
+    progress.className = 'activity-progress';
+    progress.setAttribute('role', 'progressbar');
+    progress.setAttribute('aria-label', formatUiText(statusUi.progressLabel, { name: activity.name }));
+    progress.setAttribute('aria-valuemin', '0');
+    progress.setAttribute('aria-valuemax', '100');
+    progress.dataset.start = String(start);
+    progress.dataset.end = String(end);
+    const fill = document.createElement('span');
+    fill.className = 'activity-progress-fill';
+    progress.append(fill);
+    const timestamps = document.createElement('div');
+    timestamps.className = 'activity-progress-times';
+    const currentLabel = document.createElement('span');
+    currentLabel.className = 'activity-progress-current';
+    const totalLabel = document.createElement('span');
+    totalLabel.className = 'activity-progress-total';
+    timestamps.append(currentLabel, totalLabel);
+    timeline.append(progress, timestamps);
+    copy.append(timeline);
+  }
+
+  if (art.hidden) item.append(copy);
+  else item.append(art, copy);
+  discordActivities.append(item);
+  updateActivityProgressBars();
+}
+
+let lastRenderedPresence: string | null = null;
+function renderDiscordStatus(presence: DiscordStatus) {
+  if (!presence) throw new Error('Discord presence is unavailable');
+  const presenceKey = JSON.stringify(presence);
+  if (presenceKey === lastRenderedPresence) return;
+  lastRenderedPresence = presenceKey;
+  const status = statusLabels[presence.status] ? presence.status : 'offline';
+  if (discordStatus) discordStatus.textContent = statusLabels[status];
+  if (discordStatusIcon) {
+    discordStatusIcon.setAttribute('aria-label', formatUiText(statusUi.onDiscord, { status: statusLabels[status] }));
+    discordStatusIcon.querySelectorAll<SVGElement>('[data-status-icon]').forEach((icon) => {
+      icon.style.display = icon.dataset.statusIcon === status ? '' : 'none';
+    });
+  }
+  if (discordActivities) {
+    discordActivities.replaceChildren();
+    if (presence.activities.length) {
+      presence.activities.forEach(appendActivity);
+    } else {
+      const empty = document.createElement('p');
+      empty.className = 'discord-activity';
+      empty.textContent = statusUi.noActivity;
+      discordActivities.append(empty);
+    }
+  }
+}
+
+let statusRequest: Promise<void> | null = null;
+let hasRenderedStatus = false;
+let lastPresence: DiscordStatus = null;
+let statusRefreshTimer = 0;
+let transitionTrackKey = '';
+let transitionRetriesRemaining = 0;
+
+function scheduleStatusUpdate(presence: DiscordStatus) {
+  window.clearTimeout(statusRefreshTimer);
+  let delay = statusRefreshInterval;
+  const spotify = presence?.activities.find((activity) =>
+    activity.source === 'spotify' && typeof activity.timestamps.end === 'number',
+  );
+
+  if (spotify && typeof spotify.timestamps.end === 'number') {
+    const trackKey = `${spotify.name}\u0000${spotify.details}\u0000${spotify.timestamps.start ?? ''}`;
+    if (trackKey !== transitionTrackKey) {
+      transitionTrackKey = trackKey;
+      transitionRetriesRemaining = songTransitionRetries;
+    }
+
+    const timeUntilEnd = spotify.timestamps.end - Date.now();
+    if (timeUntilEnd > 0) {
+      delay = Math.min(delay, timeUntilEnd + 500);
+    } else if (transitionRetriesRemaining > 0) {
+      delay = songTransitionRefreshInterval;
+      transitionRetriesRemaining -= 1;
+    }
+  } else {
+    transitionTrackKey = '';
+    transitionRetriesRemaining = 0;
+  }
+
+  statusRefreshTimer = window.setTimeout(updateStatus, Math.max(0, delay));
+}
+
+function updateStatus() {
+  if (document.visibilityState === 'hidden' || statusRequest) return;
+  window.clearTimeout(statusRefreshTimer);
+  statusRequest = fetch('/api/status')
+    .then((response) => {
+      if (!response.ok) throw new Error(`Status endpoint returned ${response.status}`);
+      return response.json() as Promise<{ discord: DiscordStatus }>;
+    })
+    .then((data) => {
+      renderDiscordStatus(data.discord);
+      lastPresence = data.discord;
+      hasRenderedStatus = true;
+    })
+    .catch((error: unknown) => {
+      console.error('Discord status update failed', error);
+      if (!hasRenderedStatus) {
+        if (discordStatus) discordStatus.textContent = statusUi.unavailableStatus;
+      }
+      if (!hasRenderedStatus && discordActivities) {
+        const errorMessage = document.createElement('p');
+        errorMessage.className = 'discord-activity';
+        errorMessage.textContent = statusUi.unavailableActivity;
+        discordActivities.replaceChildren(errorMessage);
+      }
+    })
+    .finally(() => {
+      statusRequest = null;
+      updateActivityProgressBars();
+      scheduleStatusUpdate(lastPresence);
+    });
+}
+
+updateStatus();
+window.setInterval(updateActivityProgressBars, 1000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    updateStatus();
+  }
+  updateActivityProgressBars();
+});

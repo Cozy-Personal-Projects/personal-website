@@ -1,0 +1,47 @@
+.aurora {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  isolation: isolate; background: var(--bg);
+}
+/* Broad glows and drifting color fields keep the background soft without obscuring content. */
+.aurora::before {
+  content: ''; position: absolute; inset: -18%;
+  background:
+    radial-gradient(ellipse 82% 72% at 24% 18%, rgba(181, 82, 35, 0.085), transparent 88%),
+    radial-gradient(ellipse 76% 78% at 80% 42%, rgba(157, 65, 29, 0.07), transparent 88%),
+    radial-gradient(ellipse 84% 66% at 42% 88%, rgba(127, 52, 32, 0.06), transparent 88%),
+    linear-gradient(155deg, #15100c 0%, #0d0b09 48%, #100c09 100%);
+  filter: blur(100px) saturate(100%); transform: translate3d(0, 0, 0);
+  animation: aurora-drift 24s linear infinite alternate;
+}
+.aurora::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(145deg, rgba(255, 235, 209, 0.018), transparent 42%, rgba(255, 157, 79, 0.012));
+  backdrop-filter: blur(var(--effect-aurora-backdrop-blur)) saturate(var(--effect-theme-veil-backdrop-saturation));
+  -webkit-backdrop-filter: blur(var(--effect-aurora-backdrop-blur)) saturate(var(--effect-theme-veil-backdrop-saturation));
+}
+.aurora i {
+  position: absolute; display: block; width: min(120vw, 1600px); height: min(100vh, 1000px);
+  border-radius: 50%; opacity: 0.62; filter: blur(96px);
+  will-change: transform;
+}
+.aurora i:nth-child(1) {
+  top: -38%; left: -30%;
+  background: radial-gradient(ellipse at center, rgba(255, 117, 48, 0.1), transparent 70%);
+  animation: aurora-orb-drift 18s linear infinite alternate;
+}
+.aurora i:nth-child(2) {
+  top: -4%; right: -46%;
+  background: radial-gradient(ellipse at center, rgba(197, 78, 43, 0.078), transparent 70%);
+  animation: aurora-orb-reverse var(--motion-aurora-orb-secondary-duration) linear infinite alternate;
+  animation-delay: -12s;
+}
+.aurora i:nth-child(3) {
+  bottom: -50%; left: 8%;
+  background: radial-gradient(ellipse at center, rgba(222, 143, 69, 0.068), transparent 70%);
+  animation: aurora-orb-drift var(--motion-aurora-orb-secondary-duration) linear infinite alternate;
+  animation-delay: -20s;
+}
+@keyframes aurora-drift { to { transform: translate3d(7%, -5%, 0) scale(1.08); } }
+@keyframes aurora-orb-drift { to { transform: translate3d(18%, 12%, 0) scale(1.08); } }
+@keyframes aurora-orb-reverse { to { transform: translate3d(-18%, 14%, 0) scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .aurora::before, .aurora i { animation: none; } }

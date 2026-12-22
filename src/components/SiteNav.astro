@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import { identity, pageText } from '../config/site';
+---
+<header class="nav">
+  <a class="logo" href="#top" aria-label={`${identity.name}, home`}><Image src="/cozy-navbar.webp" alt="" width={180} height={36} loading="eager" /></a>
+  <nav class="links" aria-label={pageText.navigation.ariaLabel}>
+    <a href="#top" aria-current="page">{pageText.navigation.home}</a>
+    <a href="#about">{pageText.navigation.about}</a>
+    <a href="#designs">{pageText.navigation.designs}</a>
+    <a href="#contact">{pageText.navigation.contact}</a>
+  </nav>
+</header>
+
+<script>
+  const navElement = document.querySelector<HTMLElement>('.links');
+  if (!navElement) throw new Error('Main navigation is missing');
+  const navLinks = Array.from(navElement.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
+  const navSections = navLinks
+    .map((link) => document.querySelector<HTMLElement>(link.hash))
+    .filter((section): section is HTMLElement => section !== null);
+  const pageBottomThreshold = 8;
+  const readingLineRatio = 0.28;
+  const readingLineMaxOffset = 220;
+  let scrollFrame = 0;
+
+  function setActiveNavSection(sectionId: string) {
+    navLinks.forEach((link) => {
+      if (link.hash === sectionId) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  function updateActiveNavSection() {
+    const atPageBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - pageBottomThreshold;
+    if (atPageBottom) {
+      const contactSection = document.querySelector<HTMLElement>('#contact');
+      if (contactSection) {
+        setActiveNavSection('#contact');
+        return;
+      }
+    }
+
+    const readingLine = window.scrollY + Math.min(window.innerHeight * readingLineRatio, readingLineMaxOffset);
+    let activeSection = navSections[0];
+
+    navSections.forEach((section) => {
+      if (section.offsetTop <= readingLine) activeSection = section;
+    });
+
+    setActiveNavSection(`#${activeSection.id}`);
+  }
+
+  navLinks.forEach((link) => {
+    link.addEventListener('click', () => {
+      setActiveNavSection(link.hash);
+    });
+  });
+
+  window.addEventListener('scroll', () => {
+    window.cancelAnimationFrame(scrollFrame);
+    scrollFrame = window.requestAnimationFrame(updateActiveNavSection);
+  }, { passive: true });
+  window.addEventListener('resize', updateActiveNavSection);
+  updateActiveNavSection();
+</script>

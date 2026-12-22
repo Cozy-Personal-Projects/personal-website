@@ -1,0 +1,36 @@
+.nav {
+  position: fixed; inset: 0 0 auto 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;   gap: 24px;
+  padding: 14px var(--pad);
+  background: rgba(13, 11, 9, 0.55);
+  backdrop-filter: blur(var(--effect-nav-backdrop-blur));
+  -webkit-backdrop-filter: blur(var(--effect-nav-backdrop-blur));
+}
+/* Faded divider used beneath the fixed navigation. */
+ .nav::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-nav-divider) 12%, var(--color-nav-divider) 88%, transparent);
+  pointer-events: none;
+}
+.logo { display: flex; align-items: center; transition: transform 0.15s; }
+.logo:active { transform: scale(0.97); }
+.logo img { height: 36px; width: auto; display: block; }
+.links { display: flex; gap: clamp(18px, 3vw, 38px); font-size: 0.95rem; color: var(--muted); }
+.links a {
+  position: relative; padding: 8px 0; transition: color var(--motion-navigation-hover-duration) ease;
+}
+.links a::after {
+  content: ''; position: absolute; left: 50%; right: 50%; bottom: -1px; height: 2px;
+  border-radius: 20px;
+  background: linear-gradient(90deg, transparent 0%, var(--color-nav-link-accent) 30%, var(--color-nav-link-accent) 70%, transparent 100%);
+  box-shadow: none;
+  transition: left var(--motion-navigation-underline-duration) ease, right var(--motion-navigation-underline-duration) ease;
+}
+.links a:hover { color: var(--text); }
+.links a[aria-current="page"] { color: var(--text); }
+.links a[aria-current="page"]::after { left: 0; right: 0; }
+
+@media (max-width: 760px) {
+  .links { display: none; }
+  .logo img { height: 26px; }
+}

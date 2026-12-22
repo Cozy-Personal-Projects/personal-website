@@ -10,7 +10,7 @@ The copy, contact details, and artwork belong to Cozy. If you reuse the project,
 - A searchable project gallery and fullscreen image viewer
 - About, project-process, and contact sections
 - A Discord status card with current activity and Spotify progress
-- Responsive styling, with content and design settings in one file
+- Responsive styling, with content kept separate from the design
 
 ## Technology
 
@@ -36,7 +36,12 @@ Run the tests with `npm test` and the type check with `npm run check`.
 
 ## Make it your own
 
-`src/config/site.ts` holds the name, copy, projects, colors, fonts, spacing, and animation timing. Put new project images in `src/assets/projects/` and add matching entries to the projects list in that file. Astro builds smaller versions for the gallery and keeps the originals for the fullscreen viewer.
+- `src/config/site.ts` holds the name, contact details, and the words on the page.
+- `src/content/projects/` has one Markdown file per project. To add one, put its image in `src/assets/projects/`, copy an existing file, and change the details. `order` sets its place in the gallery.
+- `src/styles/tokens.css` holds the shared colors, fonts, and sizes. Each part of the page has its own stylesheet next to it.
+- `src/components/` has one file per part of the page.
+
+Astro builds smaller versions of project images for the gallery and keeps the originals for the fullscreen viewer.
 
 The status card reads the public [Lanyard API](https://lanyard.rest/) with the Discord account ID from the config. No bot token is needed. Change the ID to show another account.
 

@@ -1,0 +1,99 @@
+---
+import { Image } from 'astro:assets';
+import { pageText } from '../config/site';
+---
+<dialog
+  class="lightbox"
+  id="lightbox"
+  aria-label={pageText.projects.lightboxLabel}
+  data-caption-format={pageText.projects.lightboxCaption}
+>
+  <Image class="lb-bg" src="/favicon.png" alt="" aria-hidden="true" width={1} height={1} />
+  <Image class="lb-img" src="/favicon.png" alt="" width={1} height={1} />
+  <div class="lb-bar">
+    <span class="lb-cap"></span>
+    <button class="lb-close" type="button">{pageText.projects.closeImage}</button>
+  </div>
+  <button class="lb-nav lb-prev" type="button" aria-label={pageText.projects.previousImage}>&lsaquo;</button>
+  <button class="lb-nav lb-next" type="button" aria-label={pageText.projects.nextImage}>&rsaquo;</button>
+</dialog>
+
+<script>
+  const dlg = document.getElementById('lightbox') as HTMLDialogElement;
+  const thumbs = Array.from(document.querySelectorAll<HTMLButtonElement>('.thumb'));
+  const bg = dlg.querySelector('.lb-bg') as HTMLImageElement;
+  const fg = dlg.querySelector('.lb-img') as HTMLImageElement;
+  const cap = dlg.querySelector('.lb-cap') as HTMLElement;
+  let cur = 0;
+  let loadToken = 0;
+  const fullImages = new Map<number, HTMLImageElement>();
+
+  function loadFull(i: number) {
+    let image = fullImages.get(i);
+    if (!image) {
+      image = new Image();
+      image.src = thumbs[i].dataset.src ?? '';
+      fullImages.set(i, image);
+    }
+    return image;
+  }
+
+  function show(i: number) {
+    cur = (i + thumbs.length) % thumbs.length;
+    const t = thumbs[cur];
+    const preview = t.querySelector<HTMLImageElement>('.fg');
+    const fullSrc = t.dataset.src ?? '';
+    bg.src = fg.src = preview?.currentSrc || preview?.src || fullSrc;
+    fg.alt = t.dataset.title ?? '';
+    cap.textContent = (dlg.dataset.captionFormat ?? '')
+      .replace('{title}', t.dataset.title ?? '')
+      .replace('{current}', String(cur + 1))
+      .replace('{total}', String(thumbs.length));
+
+    const token = ++loadToken;
+    const full = loadFull(cur);
+    const swap = () => {
+      if (token === loadToken) bg.src = fg.src = fullSrc;
+    };
+    if (full.complete && full.naturalWidth > 0) swap();
+    else full.addEventListener('load', swap, { once: true });
+  }
+
+  const grid = document.getElementById('projects-grid');
+  if (grid && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      let index = 0;
+      const prefetch = () => {
+        if (index >= thumbs.length) return;
+        const image = loadFull(index++);
+        if (image.complete) prefetch();
+        else {
+          image.addEventListener('load', prefetch, { once: true });
+          image.addEventListener('error', prefetch, { once: true });
+        }
+      };
+      prefetch();
+    }, { rootMargin: '200px' });
+    observer.observe(grid);
+  }
+  thumbs.forEach((t, i) =>
+    t.addEventListener('click', () => {
+      show(i);
+      dlg.showModal();
+      document.body.classList.add('lb-open');
+    })
+  );
+  dlg.addEventListener('close', () => document.body.classList.remove('lb-open'));
+  dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
+  dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(cur - 1));
+  dlg.querySelector('.lb-next')!.addEventListener('click', () => show(cur + 1));
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg || e.target === bg) dlg.close();
+  });
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(cur - 1);
+    if (e.key === 'ArrowRight') show(cur + 1);
+  });
+</script>

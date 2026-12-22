@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { pageText } from '../config/site';
+
+interface Props {
+  project: CollectionEntry<'projects'>['data'];
+  index: number;
+  /** Hidden until "Show more" is pressed or a search matches. */
+  extra: boolean;
+}
+
+const { project, index, extra } = Astro.props;
+const { title, kind, year, image, note } = project;
+const thumbnail = {
+  src: image,
+  width: 960,
+  widths: [320, 640, 960],
+  sizes: '(max-width: 760px) 90vw, 340px',
+  loading: 'lazy' as const,
+};
+---
+<article class:list={['card', { 'project-card-extra': extra }]} data-project-card>
+  <button class={`thumb t${index % 6}`} type="button" data-src={image.src} data-title={title} aria-label={pageText.projects.viewImage.replace('{title}', title)}>
+    <Image class="bg" {...thumbnail} alt="" aria-hidden="true" />
+    <Image class="fg" {...thumbnail} alt={pageText.projects.previewImage.replace('{title}', title)} />
+  </button>
+  <div class="card-body">
+    <h3>{title}</h3>
+    <p class="meta">{kind}, {year}</p>
+    <p>{note}</p>
+  </div>
+</article>
