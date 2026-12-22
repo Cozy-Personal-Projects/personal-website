@@ -7,6 +7,7 @@ import ProjectArt from '../../components/ProjectArt.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import SiteNav from '../../components/SiteNav.astro';
 import { identity, pageText } from '../../config/site';
+import { discordEmbed } from '../../utils/discord-embed';
 
 export const prerender = true;
 
@@ -39,9 +40,23 @@ const { src } = await getImage({ src: cover.image, width: coverWidth, format: 'j
 const preview = {
   src, width: coverWidth, height: Math.round((coverWidth * cover.image.height) / cover.image.width), alt: cover.title,
 };
+const fullUrl = (path: string) => new URL(path, Astro.site).href;
+const embed = discordEmbed({
+  pictures: await Promise.all(projects.map(async ({ data }) => ({
+    url: fullUrl((await getImage({ src: data.image, width: Math.min(1200, data.image.width), format: 'jpg' })).src),
+    description: data.title,
+  }))),
+  title,
+  url: fullUrl(`/stuff/${story.id}/`),
+  text: description,
+  buttons: [
+    { label: pageText.discordCard.readStory, url: fullUrl(`/stuff/${story.id}/`), emoji: '🔥' },
+    { label: pageText.discordCard.seeEverything, url: fullUrl('/#designs') },
+  ],
+});
 const kinds = [...new Set(projects.map(({ data }) => `${data.kind}, ${data.year}`))].join(' / ');
 ---
-<Base title={`${title} | ${identity.name}`} description={description} preview={preview}>
+<Base title={`${title} | ${identity.name}`} description={description} preview={preview} embed={embed}>
   <SiteNav />
 
   <main class="story" id="content" tabindex="-1">

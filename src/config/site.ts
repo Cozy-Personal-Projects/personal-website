@@ -16,6 +16,17 @@ export const pageText = {
   pageTitle: 'Cozy | Creative student from Romania',
   pageDescription: 'I\'m Cozy, a creative student from Romania. I sometimes make designs, game maps, games and other things I find interesting. Take a look at what I\'ve made.',
   previewAlt: 'A campfire in the woods at night, next to the words hey, i\'m cozy.',
+  // The card Discord shows when someone shares a link to the site.
+  discordCard: {
+    title: 'cozyhq.me',
+    text: 'logos, game maps, roblox stuff, drink labels, or whatever i thought of at 3 am.',
+    // File names from src/content/projects.
+    projects: ['risk-game-map', 'morning-soda', 'roblox-home-redesign'],
+    seeProjects: 'see what i\'ve made',
+    discord: 'my discord',
+    readStory: 'read about it',
+    seeEverything: 'everything else',
+  },
   navigation: {
     skip: 'skip to the content',
     ariaLabel: 'Main',

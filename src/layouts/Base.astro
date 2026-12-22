@@ -1,5 +1,6 @@
 ---
 import { identity, pageText } from '../config/site';
+import { embedJson, type DiscordEmbed } from '../utils/discord-embed';
 import headingFont from '../assets/fonts/bricolage-grotesque-latin.woff2?url';
 import bodyFont from '../assets/fonts/hanken-grotesk-latin.woff2?url';
 import '../styles/global.css';
@@ -9,12 +10,14 @@ interface Props {
   description: string;
   /** Picture shown when the page is shared. */
   preview?: { src: string; width: number; height: number; alt: string };
+  /** The card Discord shows for the page. Other apps use the tags below. */
+  embed?: DiscordEmbed;
   /** Keeps the page out of search results. */
   hidden?: boolean;
 }
 
 const {
-  title, description, hidden = false,
+  title, description, embed, hidden = false,
   preview = { src: '/link-preview.jpg', width: 1200, height: 630, alt: pageText.previewAlt },
 } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
@@ -42,6 +45,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image:alt" content={preview.alt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0f1422" />
+    {embed && <script is:inline id="discord:component-embed" type="application/json" set:html={embedJson(embed)} />}
     <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.png" />

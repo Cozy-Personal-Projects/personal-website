@@ -12,6 +12,7 @@ The copy, contact details, and artwork belong to Cozy. If you reuse the project,
 - A page that digs down from the night sky through darker and darker soil, with things buried along the way
 - A short about section, a contact postcard and a custom 404 page
 - A preview picture for shared links (`public/link-preview.jpg`), and the project itself on story pages
+- Custom Discord cards for shared links, made with Components V2 (`src/utils/discord-embed.ts`)
 - A Discord status note with current activity and Spotify progress
 - Responsive styling, with content kept separate from the design
 
