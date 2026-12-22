@@ -2,6 +2,7 @@
 // The sheet of paper on the sign: uneven edges, creases and stains, and singed on the side that
 // faces the fire.
 import { seeded } from '../utils/seeded';
+import Folds from './Folds.astro';
 
 const { random } = seeded(77);
 
@@ -33,5 +34,5 @@ const outline = (inset: number) => `polygon(${edge.map(({ x, y, dx, dy, wear, bu
 <span class="paper" aria-hidden="true">
   <i class="paper-char" style={`clip-path:${outline(0)}`}></i>
   <i class="paper-scorch" style={`clip-path:${outline(2.4)}`}></i>
-  <i class="paper-sheet" style={`clip-path:${outline(5)}`}></i>
+  <i class="paper-sheet" style={`clip-path:${outline(5)}`}><Folds columns={[0.52]} rows={[0.47]} seed={8} wear={1.7} /></i>
 </span>

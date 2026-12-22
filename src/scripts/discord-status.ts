@@ -201,7 +201,9 @@ function createActivity(activity: DiscordActivity) {
     emojiImage.src = activity.emojiImage;
     emojiImage.alt = '';
     emojiImage.setAttribute('aria-hidden', 'true');
-    heading.append(emojiImage);
+    emojiImage.addEventListener('error', () => emojiImage.remove(), { once: true });
+    // Part of the text, so long statuses wrap around it like they do on Discord.
+    name.prepend(emojiImage);
   }
   heading.append(kind, name);
   copy.append(heading);

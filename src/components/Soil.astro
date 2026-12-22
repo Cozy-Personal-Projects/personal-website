@@ -63,3 +63,11 @@ const glints = Array.from({ length: glintCount }, () => ({
   ))}
   <slot />
 </div>
+
+<script>
+  // Nothing underground needs to move while it's out of view.
+  const observer = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
+    target.classList.toggle('is-offscreen', !isIntersecting);
+  }));
+  document.querySelectorAll('.soil').forEach((soil) => observer.observe(soil));
+</script>

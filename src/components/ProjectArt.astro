@@ -3,6 +3,7 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { pageText } from '../config/site';
+import Folds from './Folds.astro';
 
 interface Props {
   project: CollectionEntry<'projects'>['data'];
@@ -35,6 +36,8 @@ const picture = {
     [0, 1, 2, 3].map((can) => (
       <span class="can"><span class="can-label"><Image class="fg" {...picture} alt="" style={`left:${can * -100}%`} /></span></span>
     ))
+  ) : look === 'map' ? (
+    <span class="map-sheet"><Image class="fg" {...picture} /><Folds columns={[0.25, 0.5, 0.75]} rows={[0.5]} seed={19} /></span>
   ) : (
     <>
       {look === 'window' && <span class="window-bar"><i></i><i></i><i></i></span>}

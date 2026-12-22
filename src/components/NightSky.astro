@@ -58,17 +58,24 @@ const clumps = [
   [1010, 1, 0, 58], [1165, 6, 118, 168], [1345, 2, 32, 82], [1530, 1, 0, 46], [1905, 2, 28, 72], [2025, 5, 88, 178],
   [2205, 1, 0, 104], [2300, 3, 56, 150], [2490, 6, 112, 232],
 ];
-const nearTrees = clumps.flatMap(([center, count, spread, tallest]) => {
+const nearTrees = clumps.map(([center, count, spread, tallest]) => {
   const trees = Array.from({ length: count }, (_, i) => ({
     // The first tree is the big one, the rest crowd around it unevenly.
     x: Math.round(center + (i === 0 ? between(-0.3, 0.3) : between(0.25, 1) * (i % 2 ? 1 : -1)) * spread),
     height: tallest * (i === 0 ? 1 : between(0.34, 0.86)),
   }));
   // Taller trees stand further back and a little lighter, so neighbours stay readable.
-  return trees
+  // Tall trees lean only a little in the wind.
+  const gust = `--lean:0.9deg;--gust:${((center / 2560) * 4 - 7.5).toFixed(2)}s`;
+  return { gust, trees: trees
     .sort((one, other) => other.height - one.height)
-    .map(({ x, height }, i) => ({ d: pine(x, height), fill: ['#10121b', '#0c0e15', '#090b11', '#0e1018', '#0a0c12', '#07090e'][i] }));
+    .map(({ x, height }, i) => ({ d: pine(x, height), fill: ['#10121b', '#0c0e15', '#090b11', '#0e1018', '#0a0c12', '#07090e'][i] })) };
 });
+
+const fireflies = Array.from({ length: 8 }, (_, i) => ({
+  place: `left:${(i * 12.5 + between(0, 9)).toFixed(1)}%;bottom:${Math.round(between(96, 200))}px`,
+  time: `animation-duration:${between(12, 19).toFixed(1)}s,${between(4.5, 8).toFixed(1)}s;animation-delay:${between(-19, 0).toFixed(1)}s,${between(-8, 0).toFixed(1)}s`,
+}));
 ---
 <div class="night" aria-hidden="true">
   {starLayers.map((layer) => (
@@ -86,11 +93,14 @@ const nearTrees = clumps.flatMap(([center, count, spread, tallest]) => {
     <path class="ridge-far" d="M0 190 170 120 300 172 470 74 640 168 790 112 930 176 1120 58 1290 150 1420 104 1600 184 1790 82 1960 160 2110 108 2290 178 2440 92 2560 150V420H0z" />
     <path class="ridge-near" d="M0 240 210 196 390 244 600 178 820 240 1060 200 1300 250 1540 206 1760 248 2010 188 2230 238 2420 200 2560 232V420H0z" />
     <path d={treeline} fill="#151621" />
-    {nearTrees.map((tree) => <path d={tree.d} fill={tree.fill} />)}
+    {nearTrees.map(({ gust, trees }) => (
+      <g class="sway" style={gust}>{trees.map((tree) => <path d={tree.d} fill={tree.fill} />)}</g>
+    ))}
     <path class="ground" d="M0 330H2560V460H0z" />
     <path class="ground-top" d="M0 330H2560V452L2400 446 2170 457 1950 447 1760 455 1530 446 1320 456 1130 447 900 457 700 446 500 455 280 445 120 454 0 449z" />
   </svg>
   {/* Anything that grows in the dirt, tucked under the grass. */}
   <slot />
   <Grass />
+  {fireflies.map(({ place, time }) => <span class="firefly" style={`${place};${time}`}></span>)}
 </div>

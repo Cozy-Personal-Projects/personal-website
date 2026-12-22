@@ -39,17 +39,20 @@ const tuft = (x: number, y: number, size: number) => {
   }).join('');
 };
 // Loose groups along the hilltop and a few on the lawn, with plenty of empty grass between them.
-let skyline = '';
+const gust = (x: number) => `--gust:${((x / 2560) * 4 - 7.5 + between(-0.15, 0.15)).toFixed(2)}s`;
+// Phones only see the middle of the canvas.
+const sway = (x: number) => (Math.abs(x - 1280) > 350 ? 'sway is-wide-only' : 'sway');
+const skyline: { d: string; x: number }[] = [];
 for (let x = 30; x < 2560; x += between(70, 210)) {
-  skyline += tuft(x, heightOn(front, x) + 3, between(12, 19));
-  if (random() < 0.5) skyline += tuft(x + between(15, 24), heightOn(front, x + 20) + 3, between(8, 12));
+  skyline.push({ x, d: tuft(x, heightOn(front, x) + 3, between(12, 19)) });
+  if (random() < 0.5) skyline.push({ x, d: tuft(x + between(15, 24), heightOn(front, x + 20) + 3, between(8, 12)) });
 }
-let lawnTufts = '';
-for (let x = 90; x < 2560; x += between(120, 260)) lawnTufts += tuft(x, between(318, 356), between(10, 15));
+const lawnTufts: { d: string; x: number }[] = [];
+for (let x = 90; x < 2560; x += between(120, 260)) lawnTufts.push({ x, d: tuft(x, between(318, 356), between(10, 15)) });
 ---
 <svg class="night-land grass" viewBox="0 0 2560 460" width="2560" height="460" preserveAspectRatio="none">
   <path d={`M${line(back)} 2560 340 0 340z`} fill="#1f2c1b" />
-  <path d={skyline} fill="#2b3b24" />
+  <g fill="#2b3b24">{skyline.map(({ x, d }) => <path class={sway(x)} style={gust(x)} d={d} />)}</g>
   {layers.map(({ edge, fill }) => <path d={`M${line(front)} ${line([...edge].reverse())}z`} fill={fill} />)}
-  <path d={lawnTufts} fill="#384b2d" />
+  <g fill="#384b2d">{lawnTufts.map(({ x, d }) => <path class={sway(x)} style={gust(x)} d={d} />)}</g>
 </svg>

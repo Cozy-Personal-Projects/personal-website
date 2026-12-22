@@ -19,6 +19,10 @@
 .notes div:nth-child(2) { background: #ffb560; transform: rotate(1.2deg) translateY(8px); }
 .notes div:nth-child(3) { background: #f3dfb8; transform: rotate(-0.7deg) translateY(-3px); }
 .notes div:nth-child(4) { background: #ffc58a; transform: rotate(2deg) translateY(5px); }
+/* They lift up when you touch them, like paper that's only stuck at the top. */
+.notes div { transform-origin: 50% 0; transition: rotate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.6); }
+.notes div:hover { rotate: 2.4deg; }
+.notes div:nth-child(even):hover { rotate: -2.4deg; }
 .notes dt { font: 600 0.95rem/1.3 var(--body); }
 .notes dd { margin: 6px 0 0; font: 500 1.3rem/1.25 var(--hand); }
 

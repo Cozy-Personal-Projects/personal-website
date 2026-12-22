@@ -1,0 +1,73 @@
+/* Small movements in the scenery. Everything here stops when it's off screen, and for people who
+   prefer less motion (see base.css). */
+.soil.is-offscreen * { animation-play-state: paused; }
+/* Even paused animations cost a little, so these are taken out completely. */
+.soil.is-offscreen .buried { display: none; }
+
+/* ---------- wind ---------- */
+/* Gusts cross the page from left to right: every plant starts a little after the one before it. */
+.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: wind 7.5s ease-in-out infinite; animation-delay: var(--gust, 0s); }
+@keyframes wind {
+  0%, 78%, 100% { transform: skewX(0); }
+  10% { transform: skewX(calc(var(--lean, 15deg) * -1)); }
+  19% { transform: skewX(calc(var(--lean, 15deg) * -0.5)); }
+  28% { transform: skewX(calc(var(--lean, 15deg) * -0.85)); }
+  44% { transform: skewX(calc(var(--lean, 15deg) * 0.3)); }
+  58% { transform: skewX(calc(var(--lean, 15deg) * -0.15)); }
+}
+
+/* Phones skip the grass that's off the sides of the screen, and the trees, which are the heaviest
+   part and mostly hidden behind the sign there. */
+@media (max-width: 660px) {
+  .sway.is-wide-only, .night-land:not(.grass) .sway { animation: none; }
+  .firefly:nth-of-type(even) { display: none; }
+}
+
+/* ---------- fireflies ---------- */
+.firefly {
+  position: absolute; width: 4px; height: 4px; opacity: 0; background: #e3ec7c; box-shadow: 0 0 9px 3px rgba(205, 222, 92, 0.3);
+  animation: firefly-drift 15s ease-in-out infinite alternate, firefly-glow 5s ease-in-out infinite;
+}
+@keyframes firefly-drift {
+  from { transform: translate(0, 0) rotate(45deg); }
+  30% { transform: translate(34px, -26px) rotate(45deg); }
+  60% { transform: translate(72px, 6px) rotate(45deg); }
+  to { transform: translate(112px, -34px) rotate(45deg); }
+}
+@keyframes firefly-glow { 0%, 35%, 100% { opacity: 0; } 55%, 75% { opacity: 0.85; } }
+
+/* ---------- things in the dirt ---------- */
+/* `--ahead` starts a part further up the body. */
+.worm-body { stroke-dashoffset: var(--ahead, 0px); animation: worm-body var(--crawl) linear infinite; }
+@keyframes worm-body { from { stroke-dashoffset: var(--ahead, 0px); } to { stroke-dashoffset: calc(var(--ahead, 0px) - 100px); } }
+
+.amber { overflow: visible; }
+.sparkle { fill: #fff0b8; transform: scale(0); animation: sparkle 5.5s ease-in-out infinite; }
+@keyframes sparkle {
+  0%, 16%, 100% { transform: scale(0) rotate(-45deg); }
+  8% { transform: scale(1) rotate(0); }
+}
+/* Light running over the crystal's faces. */
+.gleam { fill: #ffd27a; opacity: 0; animation: gleam 6s ease-in-out infinite; }
+@keyframes gleam { 0%, 30%, 100% { opacity: 0; } 14% { opacity: 0.6; } }
+.mote { fill: #ffb347; opacity: 0; animation: mote 6s ease-out infinite; }
+@keyframes mote {
+  from { opacity: 0; transform: translate(0, 0); }
+  20% { opacity: 0.9; }
+  to { opacity: 0; transform: translate(9px, -78px); }
+}
+
+/* Someone's still playing. */
+.pawn, .die { transform-box: fill-box; transform-origin: 50% 100%; }
+.pawn { animation: hop 9s ease-in-out infinite; }
+@keyframes hop {
+  0%, 82%, 100% { transform: none; }
+  85% { transform: scale(1.08, 0.88); }
+  89% { transform: translateY(-13px) rotate(9deg); }
+  93% { transform: scale(1.06, 0.92); }
+  96% { transform: none; }
+}
+.die { animation: rock 9s ease-in-out infinite; }
+@keyframes rock { 0%, 91%, 100% { transform: none; } 93% { transform: rotate(-7deg); } 96% { transform: rotate(4deg); } }
+.pad-button { animation: pad-button 4.8s steps(1) infinite; }
+@keyframes pad-button { 0%, 8%, 100% { opacity: 1; } 4% { opacity: 0.35; } }
