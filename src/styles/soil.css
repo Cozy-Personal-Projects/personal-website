@@ -27,10 +27,9 @@
 .soil-glints + .soil-glints { animation-duration: 6.1s; animation-delay: -3s; }
 
 /* They fade in from the soil, so they don't start with a hard edge under the grass. */
-.roots {
-  bottom: -272px; height: 300px; fill: #3a2617; pointer-events: none;
-  mask-image: linear-gradient(transparent 22px, #000 72px);
-}
+.root-zone { position: absolute; inset: 0; }
+.roots, .crumbs { bottom: -272px; height: 300px; pointer-events: none; }
+.roots { fill: #3a2617; mask-image: linear-gradient(transparent 22px, #000 72px); }
 .roots .lit { fill: #4a3220; }
 
 /* Room for the roots. */
@@ -58,7 +57,7 @@
   .soil-stones > svg:nth-child(3n), .soil-stones > svg:nth-child(3n + 1) { display: none; }
   .soil-edge { height: 72px; }
   /* Shorter, so they stop before the heading. */
-  .roots { bottom: -200px; height: 230px; }
+  .roots, .crumbs { bottom: -200px; height: 230px; }
   .worm { top: 72px; width: 136px; }
   .game { top: 10px; right: 5%; width: 82px; }
   .controller { display: none; }

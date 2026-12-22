@@ -7,8 +7,9 @@ const { between } = seeded(23);
 type Point = [number, number];
 const shape = (points: Point[]) => `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' ')}z`;
 
-let roots = '';
+let shade = '';
 let lit = '';
+let tips: Point[] = [];
 // A root is a handful of straight pieces that bend one way, then the other, and end in a point.
 const grow = (x: number, y: number, angle: number, length: number, width: number, branches: number) => {
   const pieces = length > 170 ? 4 : length > 85 ? 3 : 2;
@@ -35,7 +36,8 @@ const grow = (x: number, y: number, angle: number, length: number, width: number
     const out = Math.sign(turns[i - 1] - turns[i]) || 1;
     grow(spine[i][0], spine[i][1], out * between(0.55, 0.9), length * between(0.3, 0.5), width * (1 - i / pieces) ** 0.75 * 0.68, branches > 2 && i === 1 ? 1 : 0);
   }
-  roots += shape([...left, ...right.reverse()]);
+  tips.push(spine[pieces]);
+  shade += shape([...left, ...right.reverse()]);
   lit += shape([...left, ...[...spine].reverse()]);
 };
 
@@ -48,8 +50,55 @@ const placed: [number, number, number, number, number][] = [
   [1935, 66, 8, 0.4, 0], [2040, 200, 22, -0.25, 3], [2118, 88, 10, 0.45, 1], [2270, 52, 7, -0.2, 0], [2345, 148, 16, 0.3, 2],
   [2478, 230, 26, -0.3, 3], [2530, 84, 9, 0.35, 0],
 ];
-placed.forEach(([x, length, width, lean, branches]) => grow(x, 10, lean, length, width * 1.55, branches));
+const roots = placed.map(([x, length, width, lean, branches]) => {
+  [shade, lit, tips] = ['', '', []];
+  grow(x, 10, lean, length, width * 1.55, branches);
+  return { shade, lit, tips, time: `animation-delay:${between(-0.12, 0).toFixed(2)}s` };
+});
+
+// Dirt that comes loose at the tips: a bit now and then, and more when the roots shake.
+const crumb = ([x, y]: Point, time: string) => ({
+  x: (x + between(-5, 5)).toFixed(1), y: (y - between(2, 16)).toFixed(1), size: between(2.6, 5.2).toFixed(1),
+  // Phones only see the middle of the canvas.
+  class: Math.abs(x - 1280) > 350 ? 'is-wide-only' : undefined,
+  style: `--fall:${Math.round(between(46, 96))}px;--aside:${Math.round(between(-9, 9))}px;${time}`,
+});
+const loose = roots.flatMap(({ tips: ends }) => ends.filter((_, i) => i % 2 === 0).map((tip) => {
+  const seconds = between(5, 13);
+  return crumb(tip, `animation-duration:${seconds.toFixed(1)}s;animation-delay:${(-seconds * between(0, 1)).toFixed(1)}s`);
+}));
+const shaken = roots.flatMap(({ tips: ends }) => ends.flatMap((tip) => [0, 1].map(() => crumb(tip, `animation-delay:${between(0, 0.3).toFixed(2)}s`))));
 ---
-<svg class="roots" viewBox="0 0 2560 300" width="2560" height="300" preserveAspectRatio="none">
-  <path d={roots} /><path class="lit" d={lit} />
-</svg>
+<div class="root-zone" id="roots">
+  <svg class="roots" viewBox="0 0 2560 300" width="2560" height="300" preserveAspectRatio="none">
+    {roots.map((root) => <g class="root" style={root.time}><path d={root.shade} /><path class="lit" d={root.lit} /></g>)}
+  </svg>
+  {[loose, shaken].map((crumbs, i) => (
+    <svg class={i ? 'crumbs crumbs-shaken' : 'crumbs'} viewBox="0 0 2560 300" width="2560" height="300" preserveAspectRatio="none">
+      {crumbs.map(({ x, y, size, style, class: name }) => <rect class={name} {...{ x, y, style }} width={size} height={size} />)}
+    </svg>
+  ))}
+</div>
+
+<script>
+  // Scrolling past shakes the roots a little. Each shake dies down on its own before the next one.
+  const roots = document.getElementById('roots');
+  const shakeDuration = 950;
+  const fastEnough = 14;
+  let lastScroll = window.scrollY;
+  let isShaking = false;
+
+  window.addEventListener('scroll', () => {
+    const distance = Math.abs(window.scrollY - lastScroll);
+    lastScroll = window.scrollY;
+    if (!roots || isShaking || distance < fastEnough) return;
+    const ground = roots.getBoundingClientRect().bottom;
+    if (ground < -280 || ground > window.innerHeight) return;
+    isShaking = true;
+    roots.classList.add('is-shaken');
+    setTimeout(() => {
+      roots.classList.remove('is-shaken');
+      isShaking = false;
+    }, shakeDuration);
+  }, { passive: true });
+</script>

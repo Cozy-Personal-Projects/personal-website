@@ -34,8 +34,13 @@ const stones = Array.from({ length: stoneCount }, (_, i) => {
   const outline = points.map((point) => point.map((n) => n.toFixed(1)).join(' '));
   // The lit top of the stone: its upper corners, closed off through the middle.
   const top = points.filter(([, y]) => y < 0).map((point) => point.map((n) => n.toFixed(1)).join(' '));
-  return { x: x.toFixed(1), y: (((i + between(0.1, 0.9)) / stoneCount) * 97).toFixed(1), outline: `M${outline.join(' ')}z`, top: top.length > 1 ? `M${top.join(' ')} ${(size * 0.2).toFixed(1)} ${(size * -0.1).toFixed(1)}z` : '' };
+  return { isBig, x: x.toFixed(1), y: (((i + between(0.1, 0.9)) / stoneCount) * 97).toFixed(1), outline: `M${outline.join(' ')}z`, top: top.length > 1 ? `M${top.join(' ')} ${(size * 0.2).toFixed(1)} ${(size * -0.1).toFixed(1)}z` : '' };
 });
+
+// Stones further forward move faster while scrolling: some pebbles stay put, some drift a little,
+// and the big ones drift the most.
+const pebbles = stones.filter(({ isBig }) => !isBig);
+const stoneLayers = [pebbles.filter((_, i) => i % 2 === 0), pebbles.filter((_, i) => i % 2 === 1), stones.filter(({ isBig }) => isBig)];
 
 const glints = Array.from({ length: glintCount }, () => ({
   x: between(2, 98).toFixed(1), y: between(5, 95).toFixed(1), size: between(2, 4.5).toFixed(1), opacity: between(0.3, 0.9).toFixed(2),
@@ -49,11 +54,13 @@ const glints = Array.from({ length: glintCount }, () => ({
       <path class="soil-top" d={edge(74, 9)} />
     </svg>
   )}
-  <svg class="soil-stones" width="100%" height="100%">
-    {stones.map((stone) => (
-      <svg x={`${stone.x}%`} y={`${stone.y}%`} overflow="visible"><path d={stone.outline} /><path class="lit" d={stone.top} /></svg>
-    ))}
-  </svg>
+  {stoneLayers.map((layer, i) => (
+    <svg class={`soil-stones drift-${i}`} width="100%" height="100%">
+      {layer.map((stone) => (
+        <svg x={`${stone.x}%`} y={`${stone.y}%`} overflow="visible"><path d={stone.outline} /><path class="lit" d={stone.top} /></svg>
+      ))}
+    </svg>
+  ))}
   {glintCount > 0 && [0, 1].map((half) => (
     <svg class="soil-glints" width="100%" height="100%">
       {glints.filter((_, i) => i % 2 === half).map((glint) => (

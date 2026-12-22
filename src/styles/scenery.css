@@ -20,7 +20,8 @@
    part and mostly hidden behind the sign there. */
 @media (max-width: 660px) {
   .sway.is-wide-only, .night-land:not(.grass) .sway { animation: none; }
-  .firefly:nth-of-type(even) { display: none; }
+  .firefly:nth-of-type(even), .wanderer.is-extra, .crumbs .is-wide-only { display: none; }
+  .soil .drift-1 { animation: none; }
 }
 
 /* ---------- fireflies ---------- */
@@ -36,7 +37,60 @@
 }
 @keyframes firefly-glow { 0%, 35%, 100% { opacity: 0; } 55%, 75% { opacity: 0.85; } }
 
+/* ---------- the sky ---------- */
+.wanderer { position: absolute; width: var(--size); height: var(--size); background: #ffe9c4; opacity: 0; animation: wander 8s ease-in-out infinite; }
+/* Pops up, glimmers, then goes out with a small puff. */
+@keyframes wander {
+  0% { opacity: 0; transform: rotate(45deg) scale(0); }
+  7% { opacity: 1; transform: rotate(45deg) scale(1.5); }
+  12% { opacity: 0.85; transform: rotate(45deg) scale(1); }
+  45% { opacity: 0.4; transform: rotate(45deg) scale(1); }
+  80% { opacity: 0.95; transform: rotate(45deg) scale(1); }
+  90%, 100% { opacity: 0; transform: rotate(135deg) scale(2.6); }
+}
+.night .constellation { left: auto; width: 176px; height: 130px; transform: none; opacity: 0; fill: #ffe9c4; animation: constellation 60s linear var(--turn) infinite; }
+.constellation path { fill: none; stroke: #ffe9c4; stroke-width: 1; opacity: 0.38; stroke-dasharray: 1; stroke-dashoffset: 1; animation: connect 60s ease-in-out var(--turn) infinite; }
+@keyframes constellation { 0%, 27%, 100% { opacity: 0; } 4%, 21% { opacity: 0.9; } }
+@keyframes connect { 0%, 4% { stroke-dashoffset: 1; } 13%, 28% { stroke-dashoffset: 0; } 28.1%, 100% { stroke-dashoffset: 1; } }
+@media (max-width: 1080px) { .constellation { display: none; } }
+@media (max-width: 1699px) { .constellation.is-arrow { display: none; } }
+
+.hero.is-offscreen :is(.wanderer, .constellation, .crumbs) { display: none; }
+
 /* ---------- things in the dirt ---------- */
+/* Moves with the scroll itself, so it needs no script. Browsers that can't do it keep them still. */
+@supports (animation-timeline: view()) {
+  .soil { view-timeline: --soil; }
+  .drift-1, .drift-2 { --rate: 0.035; animation: drift linear both; animation-timeline: --soil; }
+  .drift-2 { --rate: 0.085; }
+  @keyframes drift {
+    from { transform: translateY(calc((100% + 100vh) * var(--rate))); }
+    to { transform: translateY(calc((100% + 100vh) * var(--rate) * -1)); }
+  }
+}
+
+.crumbs { fill: #6e4c32; }
+.crumbs rect { opacity: 0; animation: crumble 8s ease-in infinite; }
+@keyframes crumble {
+  0%, 74% { opacity: 0; transform: none; }
+  77% { opacity: 1; }
+  92% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(var(--aside), var(--fall)); }
+}
+.crumbs-shaken { display: none; }
+.is-shaken .crumbs-shaken { display: block; }
+.crumbs-shaken rect { animation: crumble-now 0.62s ease-in both; }
+@keyframes crumble-now { from { opacity: 0; transform: none; } 15% { opacity: 1; } 75% { opacity: 0.8; } to { opacity: 0; transform: translate(var(--aside), var(--fall)); } }
+.root { transform-box: fill-box; transform-origin: 50% 0; }
+.is-shaken .root { animation: shake 0.95s ease-out both; }
+@keyframes shake {
+  0%, 100% { transform: none; }
+  12% { transform: skewX(3.4deg); }
+  26% { transform: skewX(-2.8deg); }
+  40% { transform: skewX(2deg); }
+  55% { transform: skewX(-1.3deg); }
+  72% { transform: skewX(0.7deg); }
+}
 /* `--ahead` starts a part further up the body. */
 .worm-body { stroke-dashoffset: var(--ahead, 0px); animation: worm-body var(--crawl) linear infinite; }
 @keyframes worm-body { from { stroke-dashoffset: var(--ahead, 0px); } to { stroke-dashoffset: calc(var(--ahead, 0px) - 100px); } }

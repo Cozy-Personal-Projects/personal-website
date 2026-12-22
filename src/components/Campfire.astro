@@ -31,6 +31,7 @@ import { pageText } from '../config/site';
   if (scene) {
     new IntersectionObserver(([entry]) => {
       scene.classList.toggle('is-offscreen', !entry.isIntersecting);
-    }).observe(scene);
+      // The roots hang a bit below the scene.
+    }, { rootMargin: '300px 0px' }).observe(scene);
   }
 </script>

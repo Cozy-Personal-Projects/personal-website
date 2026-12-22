@@ -15,6 +15,24 @@ const stars = Array.from({ length: 110 }, () => ({
 // Each layer twinkles at its own pace. Fading whole layers keeps the animation cheap.
 const starLayers = Array.from({ length: 6 }, (_, layer) => stars.filter((_, i) => i % 6 === layer));
 
+// A few stars burn out and turn up somewhere else. The script below picks the new spot.
+const wanderers = Array.from({ length: 16 }, () => {
+  const seconds = between(5, 11);
+  return `left:${between(60, 98).toFixed(1)}%;top:${between(3, 40).toFixed(1)}%;--size:${between(3, 5.5).toFixed(1)}px;animation-duration:${seconds.toFixed(1)}s;animation-delay:${(-seconds * between(0, 1)).toFixed(1)}s`;
+});
+
+// Constellations take turns (the last one shares its turn with the first): stars as [x, y], and which ones are connected. They stay on the side
+// without text. The last one only fits on very wide screens.
+const constellations = [
+  { name: 'dipper', place: 'left:63%;top:12%', stars: [[4, 22], [40, 12], [70, 28], [100, 42], [106, 80], [158, 86], [166, 48]], lines: [[0, 1, 2, 3, 4, 5, 6, 3]] },
+  { name: 'campfire', place: 'left:80%;top:9%', stars: [[80, 4], [112, 46], [80, 78], [48, 46], [36, 104], [124, 122], [124, 104], [36, 122]], lines: [[0, 1, 2, 3, 0], [4, 5], [6, 7]] },
+  { name: 'queen', place: 'left:70%;top:20%', stars: [[4, 30], [44, 78], [82, 34], [126, 84], [166, 22]], lines: [[0, 1, 2, 3, 4]] },
+  { name: 'fox', place: 'left:84%;top:17%', stars: [[20, 4], [44, 38], [96, 38], [120, 4], [126, 62], [70, 116], [14, 62]], lines: [[0, 1, 2, 3, 4, 5, 6, 0]] },
+  { name: 'arrow', place: 'left:1.5%;top:24%', stars: [[6, 112], [58, 72], [150, 10], [106, 14], [140, 52]], lines: [[0, 1, 2], [3, 2, 4]] },
+].map(({ stars: points, lines, ...rest }) => ({
+  ...rest, points, line: lines.map((line) => `M${line.map((i) => points[i].join(' ')).join('L')}`),
+}));
+
 // A crooked pine: every branch layer has its own width and droop, and no two trees match.
 // They start below the lowest dip in the ground, so their bases stay buried.
 const pine = (x: number, height: number) => {
@@ -88,6 +106,13 @@ const fireflies = Array.from({ length: 8 }, (_, i) => ({
       ))}
     </svg>
   ))}
+  {wanderers.map((style, i) => <i class={i > 2 ? 'wanderer is-extra' : 'wanderer'} style={style}></i>)}
+  {constellations.map(({ name, place, points, line }, i) => (
+    <svg class={`constellation is-${name}`} viewBox="-6 -6 184 136" style={`${place};--turn:${i * 15}s`}>
+      {line.map((d) => <path d={d} pathLength="1" />)}
+      {points.map(([x, y], star) => <rect x="-2.4" y="-2.4" width={4.8} height={4.8} transform={`translate(${x} ${y}) rotate(45) scale(${star % 3 ? 0.85 : 1.25})`} />)}
+    </svg>
+  ))}
   <span class="shooting-star"></span>
   <svg class="night-land" viewBox="0 0 2560 460" width="2560" height="460" preserveAspectRatio="none">
     <path class="ridge-far" d="M0 190 170 120 300 172 470 74 640 168 790 112 930 176 1120 58 1290 150 1420 104 1600 184 1790 82 1960 160 2110 108 2290 178 2440 92 2560 150V420H0z" />
@@ -104,3 +129,35 @@ const fireflies = Array.from({ length: 8 }, (_, i) => ({
   <Grass />
   {fireflies.map(({ place, time }) => <span class="firefly" style={`${place};${time}`}></span>)}
 </div>
+
+<script>
+  const sky = document.querySelector<HTMLElement>('.night');
+  const text = document.querySelector<HTMLElement>('.intro');
+
+  // Anywhere in the sky that isn't behind the menu or the text. On phones that's only the thin
+  // strip between the two.
+  function findSpot(): [number, number] {
+    const bounds = sky!.getBoundingClientRect();
+    const words = text?.getBoundingClientRect();
+    const isPhone = bounds.width <= 660;
+    for (let tries = 0; tries < 20; tries += 1) {
+      const x = Math.random() * 0.98 * bounds.width;
+      const y = isPhone ? 52 + Math.random() * 22 : 68 + Math.random() * bounds.height * 0.4;
+      const isBehindText = words && x < words.right - bounds.left + 20 && x > words.left - bounds.left - 20
+        && y > words.top - bounds.top - (isPhone ? 0 : 20);
+      if (!isBehindText) return [x, y];
+    }
+    return [bounds.width * 0.9, isPhone ? 60 : 80];
+  }
+
+  const move = (star: HTMLElement) => {
+    const [x, y] = findSpot();
+    star.style.left = `${x}px`;
+    star.style.top = `${y}px`;
+  };
+  // Each star is invisible for a moment between rounds, which is when it moves.
+  sky?.addEventListener('animationiteration', ({ target }) => {
+    if (target instanceof HTMLElement && target.classList.contains('wanderer')) move(target);
+  });
+  sky?.querySelectorAll<HTMLElement>('.wanderer').forEach(move);
+</script>
