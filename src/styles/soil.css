@@ -22,8 +22,8 @@
 .soil-stones .lit { fill: var(--stone-lit); }
 /* Down here, specks of amber take over from the stars. */
 .soil-glints { fill: #ff9d2e; animation: twinkle 4.3s ease-in-out infinite alternate; }
-/* Keeps them off the footer links. */
-.soil-4 .soil-glints { height: 32%; }
+/* Keeps them above the name in the footer. */
+.soil-4 .soil-glints { height: 84px; }
 .soil-glints + .soil-glints { animation-duration: 6.1s; animation-delay: -3s; }
 
 /* They fade in from the soil, so they don't start with a hard edge under the grass. */

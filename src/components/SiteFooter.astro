@@ -1,33 +1,46 @@
 ---
 import { Image } from 'astro:assets';
 import Soil from './Soil.astro';
+import SoundToggle from './SoundToggle.astro';
 import { identity, pageText } from '../config/site';
+
+const { footer, navigation } = pageText;
+const outside = { target: '_blank', rel: 'noopener noreferrer' };
+const groups = [
+  { title: footer.hereTitle, links: [
+    { text: navigation.designs, href: '/#designs' },
+    { text: navigation.about, href: '/#about' },
+    { text: navigation.contact, href: '/#contact' },
+  ] },
+  { title: footer.elsewhereTitle, links: [
+    { text: footer.discord, href: identity.discordProfile, ...outside },
+    { text: footer.github, href: 'https://github.com/Cozy-Personal-Projects/personal-website', ...outside, 'aria-label': footer.githubLink },
+    { text: footer.email, href: `mailto:${identity.email}` },
+  ] },
+];
 ---
 <footer class="footer">
-  <Soil depth={4} stones={10} glints={12} />
+  <Soil depth={4} stones={34} glints={18} />
   <div class="footer-inner">
-    <span class="foot-brand">
-      <Image src="/favicon.png" alt="" width={18} height={18} />
-      <span>{identity.name}</span>
-      <span class="footer-year">{new Date().getFullYear()}</span>
-    </span>
-    <nav class="footer-links" aria-label={pageText.footer.linksLabel}>
-      <a
-        class="footer-github"
-        href="https://github.com/Cozy-Personal-Projects/personal-website"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={pageText.footer.githubLink}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.74.08-.74 1.2.09 1.83 1.23 1.83 1.23 1.07 1.83 2.8 1.3 3.49.99.11-.78.42-1.3.76-1.6-2.67-.3-5.48-1.34-5.48-5.95 0-1.31.47-2.38 1.23-3.22-.12-.3-.53-1.52.12-3.17 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.17.77.84 1.23 1.91 1.23 3.22 0 4.62-2.82 5.65-5.5 5.95.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z" />
-        </svg>
-        {pageText.footer.github}
-      </a>
-      <a class="btn btn-small" href="#top">
-        {pageText.footer.backToTop}
+    <div class="foot-brand">
+      <p class="foot-name"><Image src="/favicon.png" alt="" width={64} height={64} loading="lazy" />{footer.name}</p>
+      <p class="foot-line">{footer.line}</p>
+    </div>
+    <nav class="footer-links" aria-label={footer.linksLabel}>
+      {groups.map(({ title, links }) => (
+        <div>
+          <p>{title}</p>
+          <ul>{links.map(({ text, ...link }) => <li><a {...link}>{text}</a></li>)}</ul>
+        </div>
+      ))}
+    </nav>
+    <div class="footer-end">
+      <a class="btn" href="#top">
+        {footer.backToTop}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4M5 11l7-7 7 7" /></svg>
       </a>
-    </nav>
+      <SoundToggle />
+      <span class="footer-year">{identity.name}, {new Date().getFullYear()}</span>
+    </div>
   </div>
 </footer>

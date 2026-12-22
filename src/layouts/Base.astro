@@ -46,6 +46,8 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0f1422" />
     {embed && <script is:inline id="discord:component-embed" type="application/json" set:html={embedJson(embed)} />}
+    {/* Before anything shows, so the sound button never flips after loading. */}
+    <script is:inline>try { if (localStorage.getItem('sounds') === 'off') document.documentElement.dataset.sounds = 'off'; } catch {}</script>
     <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.png" />
@@ -53,5 +55,6 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
   <body>
     <a class="skip-link" href="#content">{pageText.navigation.skip}</a>
     <slot />
+    <script>import '../scripts/interaction-sounds';</script>
   </body>
 </html>

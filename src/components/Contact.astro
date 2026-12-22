@@ -42,11 +42,14 @@ const { discordName: discord, email } = identity;
 </section>
 
 <script>
+  import { play } from '../scripts/sounds';
+
   const result = document.getElementById('copy-result');
   // Every label is already in the button and only one shows, so it never changes size.
   document.querySelectorAll<HTMLButtonElement>('.copy').forEach((button) => {
     let reset = 0;
     button.addEventListener('click', async () => {
+      play('tape');
       const isCopied = await navigator.clipboard.writeText(button.dataset.copy ?? '').then(() => true, () => false);
       button.dataset.state = isCopied ? 'copied' : 'failed';
       if (result) result.textContent = button.children[isCopied ? 1 : 2].textContent;

@@ -16,11 +16,14 @@ import { pageText } from '../config/site';
 </div>
 
 <script>
+  import { play } from '../scripts/sounds';
+
   const fire = document.getElementById('fire') as HTMLButtonElement;
   const flareDuration = 2600;
   let flareTimer = 0;
 
   fire.addEventListener('click', () => {
+    play('log');
     window.clearTimeout(flareTimer);
     fire.classList.add('is-flaring');
     flareTimer = window.setTimeout(() => fire.classList.remove('is-flaring'), flareDuration);

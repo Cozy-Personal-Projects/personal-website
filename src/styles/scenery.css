@@ -69,6 +69,10 @@
   }
 }
 
+/* Clicking something buried. */
+.is-poked { animation: poked 0.45s ease-out; }
+@keyframes poked { 0%, 100% { rotate: none; scale: none; } 20% { rotate: 5deg; scale: 1.06; } 50% { rotate: -3deg; } 75% { rotate: 1.5deg; } }
+
 .crumbs { fill: #6e4c32; }
 .crumbs rect { opacity: 0; animation: crumble 8s ease-in infinite; }
 @keyframes crumble {
@@ -79,10 +83,10 @@
 }
 .crumbs-shaken { display: none; }
 .is-shaken .crumbs-shaken { display: block; }
-.crumbs-shaken rect { animation: crumble-now 0.62s ease-in both; }
+.crumbs-shaken rect { animation: crumble-now 0.62s ease-in calc(var(--wait, 0s) + var(--late)) both; }
 @keyframes crumble-now { from { opacity: 0; transform: none; } 15% { opacity: 1; } 75% { opacity: 0.8; } to { opacity: 0; transform: translate(var(--aside), var(--fall)); } }
 .root { transform-box: fill-box; transform-origin: 50% 0; }
-.is-shaken .root { animation: shake 0.95s ease-out both; }
+.is-shaken .root { animation: shake 0.6s ease-out var(--wait, 0s) both; }
 @keyframes shake {
   0%, 100% { transform: none; }
   12% { transform: skewX(3.4deg); }

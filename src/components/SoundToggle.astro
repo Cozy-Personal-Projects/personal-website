@@ -1,0 +1,15 @@
+---
+// Turns the sounds off and on. What it shows depends on `data-sounds` on the page itself.
+import { pageText } from '../config/site';
+interface Props { class?: string; textClass?: string }
+const { class: extra = '', textClass = '' } = Astro.props;
+---
+<button class={`sound-toggle ${extra}`} type="button">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path class="speaker" d="M3 9.5 7.5 9 13 4.5V19.5L7.5 15 3 14.5z" />
+    <path class="sound-on" d="M16.5 9 18 12l-1.5 3M19.5 6l2.5 6-2.5 6" />
+    <path class="sound-off" d="m16.5 9.5 5 5M21.5 9.5l-5 5" />
+  </svg>
+  <span class={`sound-on ${textClass}`}>{pageText.sounds.on}</span>
+  <span class={`sound-off ${textClass}`}>{pageText.sounds.off}</span>
+</button>

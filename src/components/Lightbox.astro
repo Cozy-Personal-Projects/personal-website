@@ -24,6 +24,8 @@ import { pageText } from '../config/site';
 </dialog>
 
 <script>
+  import { play } from '../scripts/sounds';
+
   const dlg = document.getElementById('lightbox') as HTMLDialogElement;
   const navButtons = dlg.querySelectorAll<HTMLButtonElement>('.lb-nav');
   let thumbs: HTMLButtonElement[] = [];
@@ -45,6 +47,7 @@ import { pageText } from '../config/site';
   }
 
   function show(i: number) {
+    play('paper');
     cur = (i + thumbs.length) % thumbs.length;
     const t = thumbs[cur];
     const preview = t.querySelector<HTMLImageElement>('.fg');
@@ -80,7 +83,10 @@ import { pageText } from '../config/site';
       document.body.classList.add('lb-open');
     })
   );
-  dlg.addEventListener('close', () => document.body.classList.remove('lb-open'));
+  dlg.addEventListener('close', () => {
+    document.body.classList.remove('lb-open');
+    play('paperDown');
+  });
   dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
   dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(cur - 1));
   dlg.querySelector('.lb-next')!.addEventListener('click', () => show(cur + 1));

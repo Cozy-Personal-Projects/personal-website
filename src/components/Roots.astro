@@ -53,7 +53,7 @@ const placed: [number, number, number, number, number][] = [
 const roots = placed.map(([x, length, width, lean, branches]) => {
   [shade, lit, tips] = ['', '', []];
   grow(x, 10, lean, length, width * 1.55, branches);
-  return { shade, lit, tips, time: `animation-delay:${between(-0.12, 0).toFixed(2)}s` };
+  return { shade, lit, tips };
 });
 
 // Dirt that comes loose at the tips: a bit now and then, and more when the roots shake.
@@ -67,26 +67,47 @@ const loose = roots.flatMap(({ tips: ends }) => ends.filter((_, i) => i % 2 === 
   const seconds = between(5, 13);
   return crumb(tip, `animation-duration:${seconds.toFixed(1)}s;animation-delay:${(-seconds * between(0, 1)).toFixed(1)}s`);
 }));
-const shaken = roots.flatMap(({ tips: ends }) => ends.flatMap((tip) => [0, 1].map(() => crumb(tip, `animation-delay:${between(0, 0.3).toFixed(2)}s`))));
+// Grouped by root, so the dirt falls when its own root shakes.
+const shaken = roots.map(({ tips: ends }) => ends.flatMap((tip) => [0, 1].map(() => crumb(tip, `--late:${between(0.04, 0.24).toFixed(2)}s`))));
 ---
 <div class="root-zone" id="roots">
   <svg class="roots" viewBox="0 0 2560 300" width="2560" height="300" preserveAspectRatio="none">
-    {roots.map((root) => <g class="root" style={root.time}><path d={root.shade} /><path class="lit" d={root.lit} /></g>)}
+    {roots.map((root) => <g class="root"><path d={root.shade} /><path class="lit" d={root.lit} /></g>)}
   </svg>
-  {[loose, shaken].map((crumbs, i) => (
+  {[[loose], shaken].map((groups, i) => (
     <svg class={i ? 'crumbs crumbs-shaken' : 'crumbs'} viewBox="0 0 2560 300" width="2560" height="300" preserveAspectRatio="none">
-      {crumbs.map(({ x, y, size, style, class: name }) => <rect class={name} {...{ x, y, style }} width={size} height={size} />)}
+      {groups.map((crumbs) => (
+        <g>{crumbs.map(({ x, y, size, style, class: name }) => <rect class={name} {...{ x, y, style }} width={size} height={size} />)}</g>
+      ))}
     </svg>
   ))}
 </div>
 
 <script>
-  // Scrolling past shakes the roots a little. Each shake dies down on its own before the next one.
+  import { play } from '../scripts/sounds';
+
+  // Scrolling past shakes the roots one after another, in a new order every time. It all dies down
+  // on its own before the next shake.
   const roots = document.getElementById('roots');
-  const shakeDuration = 950;
+  const each = Array.from(document.querySelectorAll<SVGElement>('.root'));
+  const dirt = document.querySelectorAll<SVGElement>('.crumbs-shaken > g');
+  const spread = 550;
+  const shakeDuration = 1450;
   const fastEnough = 14;
   let lastScroll = window.scrollY;
   let isShaking = false;
+
+  // Only counts the roots on screen, so it's just as quick on a phone.
+  function shuffle() {
+    const visible = each.map((root, i) => ({ i, box: root.getBoundingClientRect(), order: Math.random() }))
+      .filter(({ box }) => box.right > 0 && box.left < window.innerWidth)
+      .sort((a, b) => a.order - b.order);
+    visible.forEach(({ i }, turn) => {
+      const wait = `${Math.round(((turn + Math.random() * 0.6) / visible.length) * spread)}ms`;
+      each[i].style.setProperty('--wait', wait);
+      dirt[i].style.setProperty('--wait', wait);
+    });
+  }
 
   window.addEventListener('scroll', () => {
     const distance = Math.abs(window.scrollY - lastScroll);
@@ -95,7 +116,9 @@ const shaken = roots.flatMap(({ tips: ends }) => ends.flatMap((tip) => [0, 1].ma
     const ground = roots.getBoundingClientRect().bottom;
     if (ground < -280 || ground > window.innerHeight) return;
     isShaking = true;
+    shuffle();
     roots.classList.add('is-shaken');
+    play('crumble');
     setTimeout(() => {
       roots.classList.remove('is-shaken');
       isShaking = false;

@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import SoundToggle from './SoundToggle.astro';
 import { identity, pageText } from '../config/site';
 ---
 <header class="nav">
@@ -9,6 +10,7 @@ import { identity, pageText } from '../config/site';
     <a href="/#about">{pageText.navigation.about}</a>
     <a href="/#contact">{pageText.navigation.contact}</a>
   </nav>
+  <SoundToggle class="nav-sound" textClass="sr-only" />
 </header>
 
 <script>
