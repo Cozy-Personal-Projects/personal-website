@@ -1,10 +1,11 @@
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 
-// Set `site` to your real URL once you deploy (e.g. https://cozy.pages.dev)
+// The public address, used for canonical and share links
 export default defineConfig({
-  site: 'https://personal-website.cozyhq.workers.dev',
+  site: 'https://cozyhq.me',
   output: 'server',
+  session: false,
   adapter: cloudflare({ imageService: 'compile' }),
   compressHTML: true,
 });

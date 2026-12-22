@@ -2,6 +2,7 @@
 import { siteConfig } from '../config/site';
 
 const { title, description, themeStyle = siteConfig.themeStyle, language = siteConfig.identity.language } = Astro.props;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
 <html lang={language} style={themeStyle}>
@@ -10,6 +11,8 @@ const { title, description, themeStyle = siteConfig.themeStyle, language = siteC
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta name="theme-color" content={siteConfig.design.colors.background} />

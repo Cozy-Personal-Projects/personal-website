@@ -196,7 +196,10 @@ async function getDiscordStatus() {
 }
 
 export async function GET({ locals }: { locals: App.Locals }) {
-  const cache = typeof caches !== 'undefined' ? caches.default : undefined;
+  // `caches.default` only exists on Cloudflare, so the standard types don't know about it.
+  const cache = typeof caches !== 'undefined'
+    ? (caches as CacheStorage & { default?: Cache }).default
+    : undefined;
   const ctx = (locals as App.Locals & {
     cfContext?: { waitUntil: (promise: Promise<unknown>) => void };
   }).cfContext;
