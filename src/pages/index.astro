@@ -1,6 +1,4 @@
 ---
-import { getImage } from 'astro:assets';
-import { getEntries } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import SiteNav from '../components/SiteNav.astro';
 import Hero from '../components/Hero.astro';
@@ -16,16 +14,11 @@ export const prerender = true;
 
 const { discordCard } = pageText;
 const fullUrl = (path: string) => new URL(path, Astro.site).href;
-const shownProjects = await getEntries(discordCard.projects.map((id) => ({ collection: 'projects' as const, id })));
 const embed = discordEmbed({
   pictures: [{ url: fullUrl('/link-preview.jpg'), description: pageText.previewAlt }],
   title: discordCard.title,
   url: fullUrl('/'),
   text: discordCard.text,
-  more: await Promise.all(shownProjects.map(async ({ data }) => ({
-    url: fullUrl((await getImage({ src: data.image, width: Math.min(960, data.image.width), format: 'jpg' })).src),
-    description: data.title,
-  }))),
   buttons: [
     { label: discordCard.seeProjects, url: fullUrl('/#designs'), emoji: '🔥' },
     { label: discordCard.discord, url: identity.discordProfile },

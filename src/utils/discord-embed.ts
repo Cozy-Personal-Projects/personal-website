@@ -10,29 +10,21 @@ interface Card {
   title: string;
   url: string;
   text: string;
-  /** A second set of pictures, under a line. */
-  more?: Picture[];
   buttons: LinkButton[];
 }
 
-const type = { row: 1, button: 2, text: 10, gallery: 12, separator: 14, container: 17 };
+const type = { row: 1, button: 2, text: 10, gallery: 12, container: 17 };
 const linkStyle = 5;
 const accentColor = 0xff8a1f;
 
-const gallery = (pictures: Picture[]) => ({
-  type: type.gallery,
-  items: pictures.map(({ url, description }) => ({ media: { url }, description })),
-});
-
-export function discordEmbed({ pictures, title, url, text, more = [], buttons }: Card) {
+export function discordEmbed({ pictures, title, url, text, buttons }: Card) {
   return {
     component: {
       type: type.container,
       accent_color: accentColor,
       components: [
-        gallery(pictures),
+        { type: type.gallery, items: pictures.map(({ url: source, description }) => ({ media: { url: source }, description })) },
         { type: type.text, content: `## [${title}](${url})\n${text}` },
-        ...(more.length > 0 ? [{ type: type.separator }, gallery(more)] : []),
         {
           type: type.row,
           components: buttons.map(({ label, url: target, emoji }) => ({

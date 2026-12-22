@@ -20,8 +20,6 @@ export const pageText = {
   discordCard: {
     title: 'cozyhq.me',
     text: 'logos, game maps, roblox stuff, drink labels, or whatever i thought of at 3 am.',
-    // File names from src/content/projects.
-    projects: ['risk-game-map', 'morning-soda', 'roblox-home-redesign'],
     seeProjects: 'see what i\'ve made',
     discord: 'my discord',
     readStory: 'read about it',
