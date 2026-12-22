@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import Campfire from '../components/Campfire.astro';
+import NightSky from '../components/NightSky.astro';
+import SiteNav from '../components/SiteNav.astro';
+import WornPaper from '../components/WornPaper.astro';
+import { pageText } from '../config/site';
+
+export const prerender = true;
+
+const { notFound } = pageText;
+---
+<Base title={notFound.pageTitle} description={notFound.text}>
+  <SiteNav />
+  <main>
+    <section class="hero lost" data-fire="offline">
+      <NightSky />
+      <div class="hero-inner">
+        <div class="intro">
+          <h1>{notFound.title}</h1>
+          <p>{notFound.text}</p>
+          <div class="cta-row"><a class="pill pill-light" href="/">{notFound.action}</a></div>
+        </div>
+        <div class="camp">
+          <div class="status-card">
+            <span class="planks" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div class="note">
+              <WornPaper />
+              <strong>{notFound.sign}</strong>
+              <span>{notFound.signText}</span>
+            </div>
+          </div>
+          <Campfire />
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

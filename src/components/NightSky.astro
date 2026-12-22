@@ -18,33 +18,60 @@ const stars = Array.from({ length: 110 }, () => ({
 // Each layer twinkles at its own pace. Fading whole layers keeps the animation cheap.
 const starLayers = Array.from({ length: 6 }, (_, layer) => stars.filter((_, i) => i % 6 === layer));
 
-// Pines start below the lowest dip in the ground, so their bases stay buried.
-const pine = (x: number, height: number, spread: number) => {
-  const tier = (top: number, bottom: number, half: number) =>
-    `M${x} ${Math.round(304 - height * top)}l${Math.round(half * spread)} ${Math.round(height * (top - bottom))}h${-Math.round(half * spread * 2)}z`;
-  return tier(1, 0.58, height * 0.15) + tier(0.76, 0.3, height * 0.21) + tier(0.5, 0, height * 0.27);
-};
-// Plants a row from left to right, leaving a gap after every tree so none of them touch.
-// They're small in the clearing around the fire.
-const plantRow = (sizes: [number, number], clearingSizes: [number, number], gaps: [number, number], shades: string[]) => {
-  const row: { d: string; fill: string }[] = [];
-  let edge = between(-40, 0);
-  while (edge < 2560) {
-    const inClearing = edge > 1400 && edge < 2010;
-    const height = between(...(inClearing ? clearingSizes : sizes));
-    const spread = between(0.82, 1.12);
-    const half = height * 0.27 * spread;
-    // Never the same shade twice in a row.
-    const options = shades.filter((shade) => shade !== row.at(-1)?.fill);
-    row.push({ d: pine(Math.round(edge + half), height, spread), fill: options[Math.floor(random() * options.length)] });
-    edge += half * 2 + between(...gaps);
+// A crooked pine: every branch layer has its own width and droop, and no two trees match.
+// They start below the lowest dip in the ground, so their bases stay buried.
+const pine = (x: number, height: number) => {
+  const layers = Math.max(3, Math.round(height / 34 + between(0, 1.4)));
+  const width = height * between(0.29, 0.42);
+  const lean = height * between(-0.035, 0.035);
+  const base = 306;
+  const left: string[] = [];
+  const right: string[] = [];
+  for (let i = 1; i <= layers; i += 1) {
+    const down = (i - between(0, 0.25)) / layers;
+    const y = base - height * (1 - down);
+    const middle = x + lean * (1 - down);
+    const reach = width * down ** 0.85;
+    const notch = i === layers ? 1 : between(0.5, 0.68);
+    const point = (direction: number) => {
+      const tip = reach * between(0.8, 1.15) * direction;
+      return [
+        `${(middle + tip).toFixed(1)} ${(y + between(-2, 3)).toFixed(1)}`,
+        `${(middle + tip * notch).toFixed(1)} ${(y - height * between(0.015, 0.04)).toFixed(1)}`,
+      ];
+    };
+    left.push(...point(-1));
+    right.push(...point(1));
   }
-  return row;
+  return `M${(x + lean).toFixed(1)} ${(base - height).toFixed(1)}L${right.join(' ')} ${x + width} 312 ${x - width} 312 ${left.reverse().join(' ')}z`;
 };
-const pines = [
-  ...plantRow([58, 104], [26, 44], [14, 70], ['#1f2136', '#23243a', '#1c1f31']),
-  ...plantRow([84, 186], [34, 66], [10, 64], ['#0f111b', '#141624', '#11151d', '#171827']),
+
+// The far treeline: packed tight and rolling up and down, so it reads as one distant forest.
+let treeline = '';
+for (let x = -10; x < 2570; x += between(9, 32)) {
+  const roll = Math.sin(x / 173) * 13 + Math.sin(x / 67 + 2) * 8;
+  const clearing = Math.max(0, 1 - Math.abs(x - 1730) / 330) * 34;
+  treeline += pine(Math.round(x), Math.max(20, 62 + roll - clearing + between(-13, 15)));
+}
+
+// Closer trees grow in clumps with gaps in between, placed by hand: where, how many, how far apart
+// they spread, and the tallest one. They keep low around the fire at 1730.
+const clumps = [
+  [40, 6, 120, 226], [262, 2, 36, 128], [415, 1, 0, 84], [585, 5, 98, 184], [742, 1, 0, 70], [905, 3, 56, 142],
+  [1010, 1, 0, 58], [1165, 6, 118, 168], [1345, 2, 32, 82], [1530, 1, 0, 46], [1905, 2, 28, 72], [2025, 5, 88, 178],
+  [2205, 1, 0, 104], [2300, 3, 56, 150], [2490, 6, 112, 232],
 ];
+const nearTrees = clumps.flatMap(([center, count, spread, tallest]) => {
+  const trees = Array.from({ length: count }, (_, i) => ({
+    // The first tree is the big one, the rest crowd around it unevenly.
+    x: Math.round(center + (i === 0 ? between(-0.3, 0.3) : between(0.25, 1) * (i % 2 ? 1 : -1)) * spread),
+    height: tallest * (i === 0 ? 1 : between(0.34, 0.86)),
+  }));
+  // Taller trees stand further back and a little lighter, so neighbours stay readable.
+  return trees
+    .sort((one, other) => other.height - one.height)
+    .map(({ x, height }, i) => ({ d: pine(x, height), fill: ['#10121b', '#0c0e15', '#090b11', '#0e1018', '#0a0c12', '#07090e'][i] }));
+});
 ---
 <div class="night" aria-hidden="true">
   {starLayers.map((layer) => (
@@ -61,7 +88,8 @@ const pines = [
   <svg class="night-land" viewBox="0 0 2560 420" width="2560" height="420" preserveAspectRatio="none">
     <path class="ridge-far" d="M0 190 170 120 300 172 470 74 640 168 790 112 930 176 1120 58 1290 150 1420 104 1600 184 1790 82 1960 160 2110 108 2290 178 2440 92 2560 150V420H0z" />
     <path class="ridge-near" d="M0 240 210 196 390 244 600 178 820 240 1060 200 1300 250 1540 206 1760 248 2010 188 2230 238 2420 200 2560 232V420H0z" />
-    {pines.map((tree) => <path d={tree.d} fill={tree.fill} />)}
+    <path d={treeline} fill="#151621" />
+    {nearTrees.map((tree) => <path d={tree.d} fill={tree.fill} />)}
     <path class="ground-edge" d="M0 276 240 288 430 272 700 290 980 274 1240 290 1500 278 1780 292 2060 276 2300 290 2560 274V420H0z" />
     <path class="ground" d="M0 300 300 318 620 302 940 322 1260 306 1600 324 1960 306 2280 322 2560 304V420H0z" />
   </svg>

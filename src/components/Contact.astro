@@ -1,44 +1,28 @@
 ---
-import { faq, identity, pageText } from '../config/site';
+import { Image } from 'astro:assets';
+import { identity, pageText } from '../config/site';
 
 const { discordName: discord, email } = identity;
 ---
 <section class="section" id="contact">
-  <div class="wrap contact">
-    <div>
+  <div class="wrap postcard">
+    <div class="postcard-message">
       <h2>{pageText.contact.title}</h2>
-      <p class="muted">{pageText.contact.lead}</p>
-      <ul class="contact-list">
-        <li><span>{pageText.contact.discordLabel}</span> @{discord}</li>
-        <li><span>{pageText.contact.emailLabel}</span> <a href={`mailto:${email}`}>{email}</a></li>
-      </ul>
-      <div class="cta-row">
-        <button
-          class="pill copy"
-          type="button"
-          data-copy={discord}
-          data-copy-success={pageText.contact.copySuccess}
-          data-copy-failure={pageText.contact.copyFailure}
-        >{pageText.contact.copyDiscord}</button>
-        <a class="pill pill-ghost" href={`mailto:${email}`}>{pageText.contact.sendEmail}</a>
-      </div>
+      {pageText.contact.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
     </div>
-    <div class="faq">
-      <h3>{pageText.contact.faqTitle}</h3>
-      {faq.map((f) => (
-        <details>
-          <summary>
-            {f.question}
-            <span class="faq-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M5 12h14" />
-                <path class="faq-icon-vertical" d="M12 5v14" />
-              </svg>
-            </span>
-          </summary>
-          <p>{f.answer}</p>
-        </details>
-      ))}
+    <div class="postcard-address">
+      <span class="stamp" aria-hidden="true"><Image src="/favicon.png" alt="" width={64} height={64} loading="lazy" /></span>
+      <dl>
+        <div><dt>{pageText.contact.discordLabel}</dt><dd>@{discord}</dd></div>
+        <div><dt>{pageText.contact.emailLabel}</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>
+      </dl>
+      <button
+        class="pill copy"
+        type="button"
+        data-copy={discord}
+        data-copy-success={pageText.contact.copySuccess}
+        data-copy-failure={pageText.contact.copyFailure}
+      >{pageText.contact.copyDiscord}</button>
     </div>
   </div>
 </section>

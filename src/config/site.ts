@@ -9,8 +9,6 @@ export const identity = {
   discordProfile: 'https://discord.com/users/311167867297202186',
   email: 'cozyhqinquiries@gmail.com',
   language: 'en',
-  location: 'Romania',
-  studentStatus: '17, Student @ High school',
 };
 
 // Labels and site copy. Edit the matching section to change visible wording.
@@ -73,18 +71,24 @@ export const pageText = {
     } as Record<number, string>,
   },
   about: {
-    title: 'A bit about me',
-    tagline: 'Student and creative, based in Romania.',
+    title: 'a bit about me',
+    photoLabel: '{name}\'s avatar, a small campfire',
+    photoCaption: 'me, basically',
     paragraphs: [
-      'I like making things and seeing them come together fully, whether that\'s a design, a game map or a small project I thought of randomly while walking or at 3 in the morning.',
-      'Over the years I\'ve worked on UI/UX, logos, banners, game maps, card and board games, and even some games on Roblox. Some of it was for friends, some freelance work, and some just because I wanted to try learning something new.',
-      'When I\'m not working on something, you\'ll probably find me on Discord, playing games or studying electrical engineering. I\'m even thinking of trying game development one day.',
-      'I like learning new things and figuring out how stuff works. The best projects usually start with a random idea and get better as I work on them.',
+      'i like making things and seeing them come together, whether that\'s a design, a game map or some small project i thought of on a walk.',
+      'so far that\'s been ui, logos, banners, maps, card and board games, and even some games on roblox. some of it was for friends, some of it was freelance, and some i made just to learn something new.',
+    ],
+    // The sticky notes. Change these whenever they stop being true.
+    notes: [
+      { label: 'studying', text: 'electrical engineering' },
+      { label: 'want to try', text: 'game development, one day' },
+      { label: 'usually found', text: 'on discord, or playing something' },
+      { label: 'best ideas', text: 'on a walk, or at 3\u00a0am' },
     ],
   },
   projects: {
-    title: 'Stuff I\'ve made',
-    description: 'Projects I did for myself, for friends and for commissions over the years.',
+    title: 'stuff i\'ve made',
+    description: 'things i made for myself, for friends and for commissions over the years.',
     filterLabel: 'Filter projects',
     filters: {
       all: 'everything',
@@ -108,15 +112,24 @@ export const pageText = {
     next: 'next one',
   },
   contact: {
-    title: 'Got a cool project idea?',
-    lead: 'Message me on Discord for the fastest reply, or email if you prefer. Tell me what you\'re after and we\'ll go from there.',
-    discordLabel: 'Discord',
-    emailLabel: 'Email',
-    copyDiscord: 'Copy my Discord',
-    copySuccess: 'Copied!',
-    copyFailure: 'Copy failed, sorry',
-    sendEmail: 'Send an email',
-    faqTitle: 'Quick answers',
+    title: 'say hi',
+    paragraphs: [
+      'got an idea, a question, or just want to talk? discord is the fastest way to reach me, i\'m on there all the time. email works too, it just takes me a bit longer.',
+      'if it\'s about a project: i do the design part, not the code. tell me what you\'re after and we\'ll figure out the rest together.',
+    ],
+    discordLabel: 'discord',
+    emailLabel: 'email',
+    copyDiscord: 'copy my discord',
+    copySuccess: 'copied!',
+    copyFailure: 'couldn\'t copy, sorry',
+  },
+  notFound: {
+    pageTitle: 'Lost in the woods | Cozy',
+    title: 'you wandered off the path.',
+    text: 'there\'s nothing here but trees. the fire\'s back this way.',
+    action: 'back to the fire',
+    sign: '404',
+    signText: 'nobody camps here',
   },
   footer: {
     linksLabel: 'Footer links',
@@ -125,10 +138,3 @@ export const pageText = {
     backToTop: 'Back to top',
   },
 };
-
-export const faq = [
-  { question: 'How long does a project take?', answer: 'Small ones can take from a few days up to around 2 weeks, but bigger ones 2 to 4 weeks or more. We\'ll most likely agree on a deadline that works for both of us when we discuss the project.' },
-  { question: 'Why is Discord faster than email?', answer: 'I\'m on Discord all the time, so replies are quicker and it\'s easier to go back and forth. Email usually gets an answer within a day.' },
-  { question: 'What do you need to get started?', answer: 'Tell me what you\'re planning to build, send any brand guidelines you have, and share a few designs you like. Anything helps, even if it\'s just a rough sketch.' },
-  { question: 'Do you code the projects?', answer: 'Nope, I just do the design. Coding is a different skill, so I\'d hand the designs over to whoever builds it.' },
-];

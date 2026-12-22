@@ -4,13 +4,18 @@ import { identity, pageText } from '../config/site';
 ---
 <section class="section" id="about">
   <div class="wrap about">
-    <div class="about-side">
-      <Image class="pfp" src="/my-pfp.gif" alt={identity.name} width={140} height={140} loading="lazy" decoding="async" />
-      <h2>{pageText.about.title}</h2>
-      <p class="muted">{pageText.about.tagline}</p>
+    <div class="about-photo">
+      <Image src="/my-pfp.gif" alt={pageText.about.photoLabel.replace('{name}', identity.name)} width={199} height={199} loading="lazy" decoding="async" />
+      <span aria-hidden="true">{pageText.about.photoCaption}</span>
     </div>
     <div class="about-text">
+      <h2>{pageText.about.title}</h2>
       {pageText.about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
     </div>
+    <dl class="notes">
+      {pageText.about.notes.map(({ label, text }) => (
+        <div><dt>{label}</dt><dd>{text}</dd></div>
+      ))}
+    </dl>
   </div>
 </section>

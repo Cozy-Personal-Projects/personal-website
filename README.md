@@ -9,7 +9,7 @@ The copy, contact details, and artwork belong to Cozy. If you reuse the project,
 - A night-time campfire scene that burns higher or lower with Cozy's Discord status
 - A project gallery with simple filters, where each project is shown as a real object (cans, a map, stickers, a photo print)
 - Longer story pages for some projects, and a pop-up image viewer
-- About and contact sections
+- A short about section, a contact postcard and a custom 404 page
 - A Discord status note with current activity and Spotify progress
 - Responsive styling, with content kept separate from the design
 
