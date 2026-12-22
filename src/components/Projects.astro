@@ -1,7 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import ProjectCard from './ProjectCard.astro';
-import Process from './Process.astro';
 import { pageText } from '../config/site';
 
 const initialVisibleProjects = 6;
@@ -37,8 +36,6 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
     >
       {pageText.projects.showMore}
     </button>
-
-    <Process />
   </div>
 </section>
 

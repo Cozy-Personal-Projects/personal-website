@@ -18,7 +18,7 @@
 .footer a { display: inline-flex; align-items: center; gap: 8px; transition: color var(--motion-navigation-hover-duration); }
 .footer a:hover { color: var(--text); }
 .footer-github svg { width: 17px; height: 17px; fill: currentColor; }
-.footer-back-arrow { width: 16px; height: 16px; margin-left: 1px; animation: none; transform: rotate(180deg); }
+.footer-back-arrow { width: 16px; height: 16px; margin-left: 1px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; transform: rotate(180deg); }
 
 @media (max-width: 760px) {
   .footer-inner { align-items: flex-start; flex-direction: column; }

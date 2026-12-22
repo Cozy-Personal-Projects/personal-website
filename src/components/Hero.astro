@@ -1,121 +1,23 @@
 ---
+import Campfire from './Campfire.astro';
 import DiscordStatus from './DiscordStatus.astro';
-import { headlines, identity, pageText } from '../config/site';
+import NightSky from './NightSky.astro';
+import { identity, pageText } from '../config/site';
 ---
-  <section class="hero" id="top">
-    <div class="hero-inner">
-      <p class="kicker">
-        <span class="location-badge" aria-hidden="true">
-          <span class="location-flag"></span>
-          <span class="location-code">{identity.location}</span>
-        </span>
-        <span>{identity.studentStatus}</span>
-      </p>
-      <h1>
-      {pageText.hero.greetingPrefix} {identity.name}.
-        <span
-          class="h1-2"
-          id="rotating-headline"
-          data-headlines={JSON.stringify(headlines)}
-        >{headlines[0]}</span>
-      </h1>
-      <p class="lead">
-        {pageText.hero.lead}
-      </p>
+<section class="hero" id="top">
+  <NightSky />
+  <div class="hero-inner">
+    <div class="intro">
+      <h1>{pageText.hero.greeting}</h1>
+      {pageText.hero.intro.map((paragraph) => <p>{paragraph}</p>)}
       <div class="cta-row">
         <a class="pill pill-light" href="#designs">{pageText.hero.primaryAction}</a>
-        <a class="pill pill-ghost" href="#contact">{pageText.hero.secondaryAction}</a>
+        <a class="pill pill-ghost" href={identity.discordProfile} target="_blank" rel="noopener noreferrer">{pageText.hero.secondaryAction}</a>
       </div>
-
-      <div class="panel">
-        <div class="panel-field">
-          <span class="panel-label">{pageText.hero.discordLabel}</span>
-          <span class="panel-value">@{identity.discordName}</span>
-        </div>
-        <div class="panel-field panel-field-wide">
-          <span class="panel-label">{pageText.hero.replyTimeLabel}</span>
-          <span class="panel-value">{pageText.hero.replyTime}</span>
-        </div>
-        <a class="copy" href={identity.discordProfile} target="_blank" rel="noopener noreferrer">{pageText.hero.discordLink}</a>
-      </div>
-      <p class="scroll-hint">
-        <span>{pageText.hero.scrollHint}</span>
-        <svg class="scroll-arrow" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </p>
     </div>
-  <DiscordStatus />
+    <div class="camp">
+      <DiscordStatus />
+      <Campfire />
+    </div>
+  </div>
 </section>
-
-<script>
-  const headlineInterval = 4000;
-  const headlineWordStagger = 70;
-  // Matches --motion-headline-transition in tokens.css.
-  const headlineTransition = 350;
-  const rotatingHeadline = document.getElementById('rotating-headline');
-  const headlines = JSON.parse(rotatingHeadline?.dataset.headlines ?? '[]') as string[];
-  let headlineIndex = 0;
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (rotatingHeadline) {
-    const headlineElement = rotatingHeadline;
-    const measurementElement = document.createElement('span');
-    measurementElement.className = 'h1-2';
-    measurementElement.setAttribute('aria-hidden', 'true');
-    measurementElement.style.cssText = 'position:absolute;top:0;left:0;width:100%;min-height:0;height:auto;visibility:hidden;opacity:0;pointer-events:none;transition:none;transform:none;';
-    headlineElement.parentElement?.append(measurementElement);
-
-    function populateHeadline(element: HTMLElement, text: string, animate = false) {
-      element.replaceChildren();
-      const words = text.split(' ');
-      words.forEach((word, index) => {
-        const wordElement = document.createElement('span');
-        wordElement.className = 'headline-word';
-        wordElement.textContent = word;
-        if (animate) wordElement.style.setProperty('--word-delay', `${index * headlineWordStagger}ms`);
-        element.appendChild(wordElement);
-        if (index < words.length - 1) element.appendChild(document.createTextNode(' '));
-      });
-      if (animate) element.classList.add('is-entering');
-    }
-
-    function renderHeadline(text: string, animate = false) {
-      populateHeadline(headlineElement, text, animate);
-    }
-
-    function measureHeadlineHeight() {
-      if (!measurementElement.isConnected) return;
-      const width = headlineElement.getBoundingClientRect().width;
-      if (!width) return;
-      measurementElement.style.width = `${width}px`;
-      let maxHeight = 0;
-      headlines.forEach((text) => {
-        populateHeadline(measurementElement, text);
-        maxHeight = Math.max(maxHeight, measurementElement.getBoundingClientRect().height);
-      });
-      headlineElement.style.minHeight = `${maxHeight}px`;
-    }
-
-    renderHeadline(headlines[0]);
-    measureHeadlineHeight();
-    document.fonts.ready.then(measureHeadlineHeight);
-    let headlineResizeTimer = 0;
-    window.addEventListener('resize', () => {
-      window.clearTimeout(headlineResizeTimer);
-      headlineResizeTimer = window.setTimeout(measureHeadlineHeight, 100);
-    });
-
-    if (!reduceMotion) {
-      setInterval(() => {
-        headlineElement.classList.remove('is-entering');
-        headlineElement.classList.add('is-changing');
-        setTimeout(() => {
-          headlineIndex = (headlineIndex + 1) % headlines.length;
-          renderHeadline(headlines[headlineIndex], true);
-          headlineElement.classList.remove('is-changing');
-        }, headlineTransition);
-      }, headlineInterval);
-    }
-  }
-</script>

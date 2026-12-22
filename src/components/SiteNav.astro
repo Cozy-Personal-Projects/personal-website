@@ -5,14 +5,14 @@ import { identity, pageText } from '../config/site';
 <header class="nav">
   <a class="logo" href="#top" aria-label={`${identity.name}, home`}><Image src="/cozy-navbar.webp" alt="" width={180} height={36} loading="eager" /></a>
   <nav class="links" aria-label={pageText.navigation.ariaLabel}>
-    <a href="#top" aria-current="page">{pageText.navigation.home}</a>
-    <a href="#about">{pageText.navigation.about}</a>
     <a href="#designs">{pageText.navigation.designs}</a>
+    <a href="#about">{pageText.navigation.about}</a>
     <a href="#contact">{pageText.navigation.contact}</a>
   </nav>
 </header>
 
 <script>
+  const topbar = document.querySelector<HTMLElement>('.nav');
   const navElement = document.querySelector<HTMLElement>('.links');
   if (!navElement) throw new Error('Main navigation is missing');
   const navLinks = Array.from(navElement.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
@@ -24,10 +24,15 @@ import { identity, pageText } from '../config/site';
   const readingLineMaxOffset = 220;
   let scrollFrame = 0;
 
+  // Clear over the sky at the very top, solid once the page moves underneath it.
+  function updateTopbar() {
+    topbar?.classList.toggle('is-scrolled', window.scrollY > 12);
+  }
+
   function setActiveNavSection(sectionId: string) {
     navLinks.forEach((link) => {
       if (link.hash === sectionId) {
-        link.setAttribute('aria-current', 'page');
+        link.setAttribute('aria-current', 'location');
       } else {
         link.removeAttribute('aria-current');
       }
@@ -45,13 +50,14 @@ import { identity, pageText } from '../config/site';
     }
 
     const readingLine = window.scrollY + Math.min(window.innerHeight * readingLineRatio, readingLineMaxOffset);
-    let activeSection = navSections[0];
+    // Nothing is highlighted while the campfire is on screen.
+    let activeSection: HTMLElement | undefined;
 
     navSections.forEach((section) => {
       if (section.offsetTop <= readingLine) activeSection = section;
     });
 
-    setActiveNavSection(`#${activeSection.id}`);
+    setActiveNavSection(activeSection ? `#${activeSection.id}` : '');
   }
 
   navLinks.forEach((link) => {
@@ -61,9 +67,11 @@ import { identity, pageText } from '../config/site';
   });
 
   window.addEventListener('scroll', () => {
+    updateTopbar();
     window.cancelAnimationFrame(scrollFrame);
     scrollFrame = window.requestAnimationFrame(updateActiveNavSection);
   }, { passive: true });
   window.addEventListener('resize', updateActiveNavSection);
+  updateTopbar();
   updateActiveNavSection();
 </script>

@@ -1,0 +1,34 @@
+---
+import { pageText } from '../config/site';
+---
+<div class="campfire">
+  <span class="fire-glow" aria-hidden="true"></span>
+  <button class="fire" id="fire" type="button" aria-label={pageText.hero.fireLabel}>
+    <span class="log log-back"></span>
+    <span class="coals"><i></i><i></i><i></i></span>
+    <span class="flames"><i></i><i></i><i></i><i></i></span>
+    <span class="log log-front"></span>
+    <span class="sparks"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </button>
+  <p class="fire-hint" aria-hidden="true">{pageText.hero.fireHint}</p>
+</div>
+
+<script>
+  const fire = document.getElementById('fire') as HTMLButtonElement;
+  const flareDuration = 2600;
+  let flareTimer = 0;
+
+  fire.addEventListener('click', () => {
+    window.clearTimeout(flareTimer);
+    fire.classList.add('is-flaring');
+    flareTimer = window.setTimeout(() => fire.classList.remove('is-flaring'), flareDuration);
+  });
+
+  // No need to animate a scene nobody can see.
+  const scene = fire.closest('.hero');
+  if (scene) {
+    new IntersectionObserver(([entry]) => {
+      scene.classList.toggle('is-offscreen', !entry.isIntersecting);
+    }).observe(scene);
+  }
+</script>

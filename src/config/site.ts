@@ -19,21 +19,20 @@ export const pageText = {
   pageDescription: 'I\'m Cozy, a creative student from Romania. I sometimes make designs, game maps, games and other things I find interesting. Take a look at what I\'ve made.',
   navigation: {
     ariaLabel: 'Main',
-    home: 'Home',
-    about: 'About',
-    designs: 'Designs',
-    contact: 'Contact',
+    designs: 'stuff',
+    about: 'about',
+    contact: 'say hi',
   },
   hero: {
-    greetingPrefix: 'Hey, I\'m',
-    lead: 'I was born in Romania. I enjoy making designs, game maps, games and other random things I find interesting. Most of it is for friends, some of it is freelance work, and some of it is just personal projects.',
-    primaryAction: 'See what I\'ve made',
-    secondaryAction: 'Message me',
-    discordLabel: 'Find me on Discord',
-    replyTimeLabel: 'Reply time',
-    replyTime: 'Discord fast, email in a day',
-    discordLink: 'Open Discord profile',
-    scrollHint: 'scroll down for more information',
+    greeting: 'hey, i\'m cozy.',
+    intro: [
+      'i\'m 17 and i currently live in romania. i love designing and creating things: logos, game maps, roblox stuff, drink labels, or whatever i thought of at 3 am.',
+      'most of it is for friends, some of it is freelance, and some of it is just for me.',
+    ],
+    primaryAction: 'see what i\'ve made',
+    secondaryAction: 'my discord',
+    fireLabel: 'Throw a log on the fire',
+    fireHint: 'psst, click the fire',
   },
   status: {
     cardLabel: 'Discord status and activities',
@@ -42,7 +41,7 @@ export const pageText = {
     checkingDiscordLabel: 'Checking Discord status',
     unavailableStatus: 'Status unavailable',
     unavailableActivity: 'Discord activity is currently unavailable',
-    noActivity: 'No active Discord activity',
+    noActivity: 'Not playing anything right now.',
     progressValueText: '{current} of {total}, {percent}% complete',
     progressLabel: '{name} progress',
     unknownActivityKind: 'Activity',
@@ -56,6 +55,13 @@ export const pageText = {
       idle: 'Idle',
       dnd: 'Do Not Disturb',
       offline: 'Offline',
+    },
+    // What the note says about the fire, by Discord status.
+    fireLines: {
+      online: 'fire\'s going, come sit',
+      idle: 'fire\'s low, probably afk',
+      dnd: 'busy with something, fire\'s still on',
+      offline: 'just embers, probably asleep',
     },
     activityKinds: {
       0: 'Playing',
@@ -85,16 +91,13 @@ export const pageText = {
     showMore: 'Show more projects',
     showFewer: 'Show fewer projects',
     moreComingSoon: 'More projects coming soon',
-    viewImage: 'View {title} fullscreen',
+    viewImage: 'Open {title}',
     previewImage: 'Preview of {title}',
     lightboxCaption: '{title} ({current}/{total})',
     lightboxLabel: 'Image viewer',
     previousImage: 'Previous image',
     nextImage: 'Next image',
     closeImage: 'Close',
-  },
-  process: {
-    title: 'How a project usually goes, working with me',
   },
   contact: {
     title: 'Got a cool project idea?',
@@ -114,21 +117,6 @@ export const pageText = {
     backToTop: 'Back to top',
   },
 };
-
-// Lines the headline rotates through.
-export const headlines = [
-  'I create various designs.',
-  'I create Roblox games.',
-  'I study electrical engineering.',
-  'I talk on Discord when bored.',
-];
-
-export const processSteps = [
-  { title: 'Discover', text: 'We talk about what you want, who it\'s for and what it needs to do.' },
-  { title: 'Plan', text: 'I put together a simple plan so we both know where we\'re headed.' },
-  { title: 'Create', text: 'I make the thing, and you get to weigh in along the way.' },
-  { title: 'Deliver', text: 'Final tweaks, then I hand everything over ready to use.' },
-];
 
 export const faq = [
   { question: 'How long does a project take?', answer: 'Small ones can take from a few days up to around 2 weeks, but bigger ones 2 to 4 weeks or more. We\'ll most likely agree on a deadline that works for both of us when we discuss the project.' },

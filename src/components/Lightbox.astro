@@ -8,20 +8,24 @@ import { pageText } from '../config/site';
   aria-label={pageText.projects.lightboxLabel}
   data-caption-format={pageText.projects.lightboxCaption}
 >
-  <Image class="lb-bg" src="/favicon.png" alt="" aria-hidden="true" width={1} height={1} />
-  <Image class="lb-img" src="/favicon.png" alt="" width={1} height={1} />
-  <div class="lb-bar">
-    <span class="lb-cap"></span>
-    <button class="lb-close" type="button">{pageText.projects.closeImage}</button>
-  </div>
-  <button class="lb-nav lb-prev" type="button" aria-label={pageText.projects.previousImage}>&lsaquo;</button>
-  <button class="lb-nav lb-next" type="button" aria-label={pageText.projects.nextImage}>&rsaquo;</button>
+  <figure class="lb-frame">
+    <Image class="lb-img" src="/favicon.png" alt="" width={1} height={1} />
+    <figcaption class="lb-cap" aria-live="polite"></figcaption>
+    <button class="lb-close" type="button" aria-label={pageText.projects.closeImage}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg>
+    </button>
+  </figure>
+  <button class="lb-nav lb-prev" type="button" aria-label={pageText.projects.previousImage}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
+  </button>
+  <button class="lb-nav lb-next" type="button" aria-label={pageText.projects.nextImage}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+  </button>
 </dialog>
 
 <script>
   const dlg = document.getElementById('lightbox') as HTMLDialogElement;
   const thumbs = Array.from(document.querySelectorAll<HTMLButtonElement>('.thumb'));
-  const bg = dlg.querySelector('.lb-bg') as HTMLImageElement;
   const fg = dlg.querySelector('.lb-img') as HTMLImageElement;
   const cap = dlg.querySelector('.lb-cap') as HTMLElement;
   let cur = 0;
@@ -43,8 +47,12 @@ import { pageText } from '../config/site';
     const t = thumbs[cur];
     const preview = t.querySelector<HTMLImageElement>('.fg');
     const fullSrc = t.dataset.src ?? '';
-    bg.src = fg.src = preview?.currentSrc || preview?.src || fullSrc;
+    fg.src = preview?.currentSrc || preview?.src || fullSrc;
     fg.alt = t.dataset.title ?? '';
+    // Known up front, so the print doesn't change size once the full image arrives.
+    const width = Number(t.dataset.width);
+    fg.style.setProperty('--ratio', String(width / Number(t.dataset.height)));
+    fg.style.setProperty('--natural', String(width));
     cap.textContent = (dlg.dataset.captionFormat ?? '')
       .replace('{title}', t.dataset.title ?? '')
       .replace('{current}', String(cur + 1))
@@ -53,7 +61,7 @@ import { pageText } from '../config/site';
     const token = ++loadToken;
     const full = loadFull(cur);
     const swap = () => {
-      if (token === loadToken) bg.src = fg.src = fullSrc;
+      if (token === loadToken) fg.src = fullSrc;
     };
     if (full.complete && full.naturalWidth > 0) swap();
     else full.addEventListener('load', swap, { once: true });
@@ -90,7 +98,7 @@ import { pageText } from '../config/site';
   dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(cur - 1));
   dlg.querySelector('.lb-next')!.addEventListener('click', () => show(cur + 1));
   dlg.addEventListener('click', (e) => {
-    if (e.target === dlg || e.target === bg) dlg.close();
+    if (e.target === dlg) dlg.close();
   });
   dlg.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') show(cur - 1);

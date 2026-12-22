@@ -14,8 +14,27 @@
   src: url('../assets/fonts/hanken-grotesk-latin.woff2') format('woff2');
 }
 
+@font-face {
+  font-family: 'Shantell Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/shantell-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122;
+}
+
+@font-face {
+  font-family: 'Shantell Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/shantell-sans-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+/* The gutter keeps the page from shifting sideways when the image viewer locks scrolling. */
+html { scroll-behavior: smooth; scroll-padding-top: 90px; scrollbar-gutter: stable; }
 body {
   margin: 0;
   background: var(--bg);
@@ -41,8 +60,7 @@ main, .footer { position: relative; z-index: 1; }
   * { transition: none !important; animation: none !important; }
 }
 
-.section::before,
-.steps li::before {
+.section::before {
   content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px;
   background: linear-gradient(90deg, transparent, var(--line) 10%, var(--line) 90%, transparent);
   pointer-events: none;

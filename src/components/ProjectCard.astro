@@ -21,7 +21,7 @@ const thumbnail = {
 };
 ---
 <article class:list={['card', { 'project-card-extra': extra }]} data-project-card>
-  <button class={`thumb t${index % 6}`} type="button" data-src={image.src} data-title={title} aria-label={pageText.projects.viewImage.replace('{title}', title)}>
+  <button class={`thumb t${index % 6}`} type="button" data-src={image.src} data-width={image.width} data-height={image.height} data-title={title} aria-label={pageText.projects.viewImage.replace('{title}', title)}>
     <Image class="bg" {...thumbnail} alt="" aria-hidden="true" />
     <Image class="fg" {...thumbnail} alt={pageText.projects.previewImage.replace('{title}', title)} />
   </button>

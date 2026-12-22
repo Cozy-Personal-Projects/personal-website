@@ -21,6 +21,7 @@ if (!statusCard?.dataset.ui) throw new Error('Discord widget configuration is mi
 const gameIconStroke = 1.5;
 const statusUi = JSON.parse(statusCard.dataset.ui) as {
   labels: Record<string, string>;
+  fireLines: Record<string, string>;
   activityKinds: Record<number, string>;
   progressValueText: string;
   progressLabel: string;
@@ -35,6 +36,8 @@ const statusUi = JSON.parse(statusCard.dataset.ui) as {
   unavailableActivity: string;
 };
 const discordStatus = document.getElementById('discord-status') as HTMLElement | null;
+const fireLine = document.getElementById('fire-line');
+const campfireScene = statusCard.closest<HTMLElement>('.hero');
 const discordStatusIcon = document.getElementById('discord-status-icon') as HTMLElement | null;
 const discordActivities = document.getElementById('discord-activities') as HTMLElement | null;
 const statusLabels = statusUi.labels;
@@ -64,6 +67,25 @@ function formatProgressTimestamp(milliseconds: number) {
     : `${minutes}:${paddedSeconds}`;
 }
 
+// Moves the fire along the stick at the song's own pace. One animation spans the whole song, so
+// it never ticks; it's only corrected when it no longer matches, such as after a skip.
+const burns = new WeakMap<HTMLElement, Animation>();
+const canBurnSmoothly = 'registerProperty' in CSS
+  && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function syncBurn(progress: HTMLElement, elapsed: number, duration: number) {
+  progress.style.setProperty('--progress', String((elapsed / duration) * 100));
+  if (!canBurnSmoothly) return;
+  let burn = burns.get(progress);
+  if (!burn || burn.effect?.getTiming().duration !== duration) {
+    burn?.cancel();
+    burn = progress.animate({ '--progress': ['0', '100'] }, { duration, fill: 'both' });
+    burns.set(progress, burn);
+    burn.currentTime = elapsed;
+  } else if (Math.abs(Number(burn.currentTime) - elapsed) > 250) {
+    burn.currentTime = elapsed;
+  }
+}
+
 function updateActivityProgressBars() {
   if (!discordActivities || document.visibilityState === 'hidden') return;
   discordActivities.querySelectorAll<HTMLElement>('.activity-progress').forEach((progress) => {
@@ -75,8 +97,7 @@ function updateActivityProgressBars() {
     const elapsed = Math.min(duration, Math.max(0, Date.now() - start));
     const value = (elapsed / duration) * 100;
     const percentage = Math.floor(value);
-    const fill = progress.firstElementChild as HTMLElement | null;
-    if (fill) fill.style.width = `${value}%`;
+    syncBurn(progress, elapsed, duration);
     const currentTime = formatProgressTimestamp(elapsed);
     const totalTime = formatProgressTimestamp(duration);
     const currentLabel = progress.parentElement?.querySelector<HTMLElement>('.activity-progress-current');
@@ -123,10 +144,10 @@ function createGameFallbackIcon() {
   return icon;
 }
 
-function appendActivity(activity: DiscordActivity) {
-  if (!discordActivities) return;
+function createActivity(activity: DiscordActivity) {
   const item = document.createElement('article');
   item.className = 'activity-item';
+  item.dataset.kind = activity.type === 4 ? 'custom' : activity.source;
 
   const art = document.createElement('div');
   art.className = 'activity-art';
@@ -186,8 +207,10 @@ function appendActivity(activity: DiscordActivity) {
   copy.append(heading);
 
   if (activity.type !== 4) {
-    appendText(copy, `activity-detail${activity.source === 'spotify' ? ' activity-artist' : ''}`, activity.details);
-    appendText(copy, `activity-detail${activity.source === 'spotify' ? ' activity-album' : ''}`, activity.state);
+    appendText(copy, 'activity-detail', activity.details);
+    // Singles share their name with the album, so don't say it twice.
+    const isRepeatedAlbum = activity.source === 'spotify' && activity.state === activity.name;
+    if (!isRepeatedAlbum) appendText(copy, 'activity-detail', activity.state);
   } else {
     appendText(copy, 'activity-detail', activity.details);
   }
@@ -259,6 +282,9 @@ function appendActivity(activity: DiscordActivity) {
     }
   }
 
+  if (art.hidden) item.append(copy);
+  else item.append(art, copy);
+
   if (hasProgress) {
     const timeline = document.createElement('div');
     timeline.className = 'activity-timeline';
@@ -270,9 +296,8 @@ function appendActivity(activity: DiscordActivity) {
     progress.setAttribute('aria-valuemax', '100');
     progress.dataset.start = String(start);
     progress.dataset.end = String(end);
-    const fill = document.createElement('span');
-    fill.className = 'activity-progress-fill';
-    progress.append(fill);
+    const stick = document.querySelector<HTMLTemplateElement>('#burning-stick');
+    if (stick) progress.append(stick.content.cloneNode(true));
     const timestamps = document.createElement('div');
     timestamps.className = 'activity-progress-times';
     const currentLabel = document.createElement('span');
@@ -281,12 +306,38 @@ function appendActivity(activity: DiscordActivity) {
     totalLabel.className = 'activity-progress-total';
     timestamps.append(currentLabel, totalLabel);
     timeline.append(progress, timestamps);
-    copy.append(timeline);
+    item.append(timeline);
   }
 
-  if (art.hidden) item.append(copy);
-  else item.append(art, copy);
-  discordActivities.append(item);
+  return item;
+}
+
+// Songs keep their element when only the timing changes; the progress bar follows along.
+function activityKey(activity: DiscordActivity) {
+  const { start, end } = activity.timestamps;
+  const hasProgress = typeof start === 'number' && typeof end === 'number';
+  return JSON.stringify(hasProgress ? { ...activity, timestamps: null } : activity);
+}
+
+// Only touches what changed, so a new status doesn't restart the flames of a song that's still playing.
+function renderActivities(container: HTMLElement, activities: DiscordActivity[]) {
+  const previous = [...container.children] as HTMLElement[];
+  const next = activities.map((activity) => {
+    const key = activityKey(activity);
+    const index = previous.findIndex((element) => element.dataset.key === key);
+    const item = index >= 0 ? previous.splice(index, 1)[0] : createActivity(activity);
+    item.dataset.key = key;
+    const progress = item.querySelector<HTMLElement>('.activity-progress');
+    if (progress) {
+      progress.dataset.start = String(activity.timestamps.start);
+      progress.dataset.end = String(activity.timestamps.end);
+    }
+    return item;
+  });
+  previous.forEach((element) => element.remove());
+  next.forEach((item, index) => {
+    if (container.children[index] !== item) container.insertBefore(item, container.children[index] ?? null);
+  });
   updateActivityProgressBars();
 }
 
@@ -298,6 +349,9 @@ function renderDiscordStatus(presence: DiscordStatus) {
   lastRenderedPresence = presenceKey;
   const status = statusLabels[presence.status] ? presence.status : 'offline';
   if (discordStatus) discordStatus.textContent = statusLabels[status];
+  // The campfire burns higher or lower depending on this (see campfire.css).
+  if (campfireScene) campfireScene.dataset.fire = status;
+  if (fireLine) fireLine.textContent = statusUi.fireLines[status];
   if (discordStatusIcon) {
     discordStatusIcon.setAttribute('aria-label', formatUiText(statusUi.onDiscord, { status: statusLabels[status] }));
     discordStatusIcon.querySelectorAll<SVGElement>('[data-status-icon]').forEach((icon) => {
@@ -305,14 +359,13 @@ function renderDiscordStatus(presence: DiscordStatus) {
     });
   }
   if (discordActivities) {
-    discordActivities.replaceChildren();
     if (presence.activities.length) {
-      presence.activities.forEach(appendActivity);
+      renderActivities(discordActivities, presence.activities);
     } else {
       const empty = document.createElement('p');
       empty.className = 'discord-activity';
       empty.textContent = statusUi.noActivity;
-      discordActivities.append(empty);
+      discordActivities.replaceChildren(empty);
     }
   }
 }

@@ -12,13 +12,12 @@ import { pageText } from '../config/site';
 export const prerender = true;
 ---
 <Base title={pageText.pageTitle} description={pageText.pageDescription}>
-  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <SiteNav />
 
   <main>
     <Hero />
-    <About />
     <Projects />
+    <About />
     <Contact />
   </main>
 

@@ -1,36 +1,22 @@
 .nav {
   position: fixed; inset: 0 0 auto 0; z-index: 10;
-  display: flex; align-items: center; justify-content: space-between;   gap: 24px;
-  padding: 14px var(--pad);
-  background: rgba(13, 11, 9, 0.55);
-  backdrop-filter: blur(var(--effect-nav-backdrop-blur));
-  -webkit-backdrop-filter: blur(var(--effect-nav-backdrop-blur));
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 10px var(--pad); background: transparent; transition: background-color 0.3s;
 }
-/* Faded divider used beneath the fixed navigation. */
- .nav::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--color-nav-divider) 12%, var(--color-nav-divider) 88%, transparent);
-  pointer-events: none;
-}
-.logo { display: flex; align-items: center; transition: transform 0.15s; }
+.nav.is-scrolled { background: var(--sky-top); }
+.logo { display: flex; align-items: center; min-height: 44px; }
 .logo:active { transform: scale(0.97); }
-.logo img { height: 36px; width: auto; display: block; }
-.links { display: flex; gap: clamp(18px, 3vw, 38px); font-size: 0.95rem; color: var(--muted); }
-.links a {
-  position: relative; padding: 8px 0; transition: color var(--motion-navigation-hover-duration) ease;
-}
+.logo img { width: auto; height: 36px; }
+.links { display: flex; gap: clamp(6px, 2vw, 22px); margin-right: -10px; }
+.links a { position: relative; padding: 9px 10px; color: var(--text); font-weight: 500; }
+/* A small ember marks where you are. */
 .links a::after {
-  content: ''; position: absolute; left: 50%; right: 50%; bottom: -1px; height: 2px;
-  border-radius: 20px;
-  background: linear-gradient(90deg, transparent 0%, var(--color-nav-link-accent) 30%, var(--color-nav-link-accent) 70%, transparent 100%);
-  box-shadow: none;
-  transition: left var(--motion-navigation-underline-duration) ease, right var(--motion-navigation-underline-duration) ease;
+  content: ''; position: absolute; left: 50%; bottom: 2px; width: 6px; height: 6px; margin-left: -3px;
+  border-radius: 1px; background: var(--accent); transform: rotate(45deg) scale(0); transition: transform 0.2s;
 }
-.links a:hover { color: var(--text); }
-.links a[aria-current="page"] { color: var(--text); }
-.links a[aria-current="page"]::after { left: 0; right: 0; }
+.links a:hover { color: var(--accent); }
+.links a[aria-current]::after { transform: rotate(45deg) scale(1); }
 
 @media (max-width: 760px) {
-  .links { display: none; }
-  .logo img { height: 26px; }
+  .logo img { height: 28px; }
 }

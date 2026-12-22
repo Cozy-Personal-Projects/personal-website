@@ -1,80 +1,159 @@
+/* A paper note nailed to a wooden sign, next to the fire. */
 .status-card {
-  position: absolute; top: 22%; right: var(--pad); width: min(430px, 34vw);
-  min-height: 164px; padding: 16px 18px 18px; border: 1px solid var(--line); border-radius: 24px;
-  background: rgba(23, 19, 15, 0.68); backdrop-filter: blur(12px);
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.2);
+  --text: var(--ink); --muted: var(--ink-soft);
+  position: relative; flex: none; width: 318px; margin-bottom: 84px; padding: 15px 16px 17px;
+  color: var(--text); transform: rotate(-1.6deg);
 }
-.status-card-top { display: flex; align-items: center; }
-.status-presence { display: flex; align-items: center; justify-content: space-between; width: 100%; }
-.status-label { color: var(--muted); font-size: 0.9rem; letter-spacing: 0.06em; }
-.discord-presence-icon { display: inline-flex; order: 2; width: var(--dimension-status-icon); height: var(--dimension-status-icon); flex: 0 0 var(--dimension-status-icon); }
+/* The post */
+.status-card::after {
+  content: ''; position: absolute; z-index: -1; top: calc(100% - 20px); left: 50%; width: 20px; height: 112px; margin-left: -10px;
+  border-radius: 0 0 4px 4px; background: linear-gradient(90deg, #6a3527 62%, #55261e 0); transform: rotate(1.6deg); transform-origin: top;
+}
+.planks { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 3px; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35)); }
+.planks i {
+  flex: 1; border-radius: 5px 3px 4px 6px; background: linear-gradient(#874a37 0 3px, #743d2e 0 calc(100% - 5px), #5a2a21 0);
+}
+.planks i:nth-child(1) { margin: 0 4px 0 -3px; }
+.planks i:nth-child(2) { margin: 0 -5px 0 3px; border-radius: 3px 6px 5px 3px; }
+.planks i:nth-child(3) { margin: 0 2px 0 -5px; }
+
+.note { position: relative; padding: 22px 17px 24px; isolation: isolate; }
+.paper { position: absolute; z-index: -1; inset: 0; filter: drop-shadow(0 2px 2px rgba(20, 8, 4, 0.45)); }
+.paper i { position: absolute; inset: 0; }
+.paper-char { background: #22120d; }
+.paper-scorch { background: #94531f; }
+.paper-sheet {
+  background:
+    /* heat from the fire, strongest in the burned corner */
+    radial-gradient(circle at 100% 100%, rgba(92, 44, 14, 0.75) 24px, rgba(150, 84, 32, 0.3) 36px, transparent 58px),
+    linear-gradient(270deg, rgba(158, 92, 38, 0.3), transparent 15px),
+    linear-gradient(0deg, rgba(158, 92, 38, 0.2), transparent 13px),
+    radial-gradient(circle at 0 100%, rgba(140, 82, 34, 0.28), transparent 42px),
+    /* where it was once folded in four */
+    linear-gradient(90deg, transparent calc(52% - 5px), rgba(120, 84, 44, 0.13) 52%, rgba(255, 252, 240, 0.5) calc(52% + 1px), transparent calc(52% + 5px)),
+    linear-gradient(transparent calc(47% - 5px), rgba(120, 84, 44, 0.13) 47%, rgba(255, 252, 240, 0.5) calc(47% + 1px), transparent calc(47% + 5px)),
+    /* a mug stain and some blotches */
+    radial-gradient(circle at calc(100% - 42px) 34px, transparent 25px, rgba(133, 84, 40, 0.2) 26px 28px, rgba(133, 84, 40, 0.05) 29px, transparent 31px),
+    radial-gradient(60px 34px at 22% 88%, rgba(150, 104, 54, 0.13), transparent),
+    radial-gradient(80px 50px at 74% 60%, rgba(150, 104, 54, 0.1), transparent),
+    radial-gradient(70px 44px at 6% 12%, rgba(150, 104, 54, 0.16), transparent),
+    #efdfc2;
+}
+.note::before, .note::after {
+  content: ''; position: absolute; top: 8px; width: 8px; height: 8px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #b5aeb9 0 18%, #6b6470 45%); box-shadow: 0 1px 1px rgba(43, 29, 20, 0.45);
+}
+.note::before { left: 9px; }
+.note::after { right: 9px; }
+
+.status-presence { display: flex; align-items: center; gap: 8px; }
+.status-label { font-weight: 600; font-size: 0.95rem; }
+.fire-line { margin: 4px 0 13px; font: 500 1.16rem/1.3 var(--hand); }
+.fire-line:empty { display: none; }
+.discord-presence-icon { display: inline-flex; width: var(--dimension-status-icon); height: var(--dimension-status-icon); flex: 0 0 var(--dimension-status-icon); }
 .discord-presence-icon svg { display: block; width: 100%; height: 100%; }
 .discord-presence-icon svg[hidden] { display: none; }
-.discord-activities { display: grid; gap: 14px; margin-top: 8px; }
-.discord-activity { margin: 0; color: var(--muted); font-size: var(--type-status-activity); line-height: 1.4; }
+
+/* ---------- what's going on right now ---------- */
+.discord-activities { display: grid; gap: 15px; padding-top: 14px; border-top: 2px dashed rgba(43, 29, 20, 0.2); }
+.discord-activity { color: var(--muted); font-size: 0.95rem; line-height: 1.4; }
 .activity-item {
-  display: grid; grid-template-columns: var(--dimension-artwork) minmax(0, 1fr);
-  align-items: start; gap: 12px;
+  display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 0 15px;
   animation: activity-in 0.22s ease both;
 }
-@keyframes activity-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+@keyframes activity-in { from { opacity: 0; transform: translateY(4px); } }
 .activity-item.no-art { grid-template-columns: minmax(0, 1fr); }
+
+/* Artwork is stuck on like a small printed photo. */
 .activity-art {
-  position: relative; width: var(--dimension-artwork); height: var(--dimension-artwork); overflow: hidden;
-  border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+  position: relative; width: 78px; height: 78px; border: 4px solid #fffaf0; border-radius: 2px;
+  background: #e2cda8; box-shadow: 0 2px 5px rgba(43, 29, 20, 0.32); transform: rotate(-3deg);
+}
+.activity-item:nth-child(even) .activity-art { transform: rotate(2.5deg); }
+.activity-art::before {
+  content: ''; position: absolute; z-index: 1; top: -11px; left: 50%; width: 34px; height: 13px; margin-left: -17px;
+  background: rgba(255, 176, 84, 0.72); transform: rotate(-3deg);
 }
 .activity-art[hidden] { display: none; }
 .activity-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.activity-game-fallback {
-  position: absolute; top: 50%; left: 50%; width: 60px; height: 52px;
-  color: var(--muted); transform: translate(-50%, -50%);
+.activity-game-fallback { position: absolute; inset: 0; width: 46px; height: 40px; margin: auto; color: var(--muted); }
+.activity-art .activity-art-small {
+  position: absolute; right: -8px; bottom: -8px; width: 24px; height: 24px;
+  border: 2px solid #fffaf0; border-radius: 50%; background: #fffaf0;
 }
-.activity-art-small {
-  position: absolute; right: -2px; bottom: -2px; width: var(--dimension-activity-small-icon) !important; height: var(--dimension-activity-small-icon) !important;
-  border: 2px solid var(--surface); border-radius: 50%; background: var(--surface);
-}
-.activity-emoji { width: 18px; height: 18px; object-fit: contain; vertical-align: -4px; }
+
 .activity-copy { min-width: 0; overflow-wrap: anywhere; }
-.activity-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; line-height: 1.35; }
-.activity-kind { color: var(--muted); font-size: var(--type-status-activity); }
-.activity-name { font-size: var(--type-status-activity); font-weight: 600; }
-.activity-detail { margin-top: 2px; color: var(--muted); font-size: 0.86rem; line-height: 1.35; }
-.activity-artist { color: var(--muted); }
-.activity-album { color: #d3b99a; }
-.activity-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 5px; color: var(--muted); font-size: 0.76rem; }
-.activity-link { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
-.activity-timeline { margin-top: 14px; }
-.activity-progress { position: relative; display: block; width: 100%; min-width: 0; height: 4px; overflow: visible; border: 0; padding: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+.activity-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+.activity-kind { flex-basis: 100%; color: #94420c; font: 500 0.86rem/1.3 var(--hand); }
+.activity-name { font-size: 1.08rem; line-height: 1.2; }
+.activity-emoji { width: 20px; height: 20px; object-fit: contain; }
+.activity-detail { margin-top: 3px; color: var(--muted); font-size: 0.88rem; line-height: 1.3; }
+.activity-meta { margin-top: 3px; color: var(--muted); font-size: 0.8rem; }
+.activity-link { color: var(--text); font-size: 0.88rem; text-decoration: underline; text-underline-offset: 2px; }
+/* A custom status is something Cozy wrote, so it looks handwritten. */
+.activity-item[data-kind='custom'] .activity-kind { display: none; }
+.activity-item[data-kind='custom'] .activity-name { font: 500 1rem/1.35 var(--hand); }
+
+/* ---------- song progress: a stick that burns down as the song plays ---------- */
+/* Registered so the script can animate it smoothly. */
+@property --progress { syntax: '<number>'; inherits: true; initial-value: 0; }
+.activity-timeline { grid-column: 1 / -1; margin-top: 30px; }
+.activity-progress { position: relative; height: 22px; }
+.stick {
+  /* Where the fire is now. It stays just inside both ends, so the flame always has wood under it. */
+  --front: clamp(6px, var(--progress) * 1cqw, 100cqw - 6px);
+  position: absolute; inset: 0; isolation: isolate; container-type: inline-size;
+}
+.stick > * { position: absolute; }
+.stick > svg { inset: 0; width: 100%; height: 100%; }
+
+/* The burned part, cracked and thinner than the wood. Older parts turn to ash. */
+.stick-char, .stick-ash, .stick-embers { clip-path: inset(0 calc(100cqw - var(--front) - 4px) 0 0); }
+.stick-ash { mask-image: linear-gradient(90deg, #000 calc(var(--front) - 90px), transparent calc(var(--front) - 28px)); }
+.stick-embers {
+  fill: none; stroke: #ff6a14; stroke-width: 1.3;
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.16) calc(var(--front) - 95px), #000 calc(var(--front) - 12px));
+  animation: embers 1.9s ease-in-out infinite alternate;
+}
+@keyframes embers { from { opacity: 1; stroke: #ff8a1f; } to { opacity: 0.45; stroke: #d93a04; } }
+
+/* The burning edge: jagged and glowing, with the wood ahead of it already scorched. */
+.stick-rim, .stick-wood, .stick-scorch {
+  --cut: calc(var(--front) + var(--shift, 0px));
+  clip-path: polygon(
+    calc(var(--cut) + 3px) 0, 100% 0, 100% 100%, calc(var(--cut) - 1px) 100%, calc(var(--cut) + 2px) 80%, calc(var(--cut) - 2px) 70%,
+    calc(var(--cut) + 3px) 58%, calc(var(--cut) - 1px) 47%, calc(var(--cut) + 4px) 38%, calc(var(--cut) + 1px) 28%
+  );
+}
+.stick-rim { --shift: -5px; animation: rim 0.84s ease-in-out infinite alternate; }
+.stick-core { --shift: -2.5px; animation-duration: 0.63s; }
+@keyframes rim { from { opacity: 1; } to { opacity: 0.72; } }
+.stick-scorch { mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.92) var(--front), rgba(0, 0, 0, 0.5) calc(var(--front) + 12px), transparent calc(var(--front) + 38px)); }
+
+/* The campfire's own flames, shrunk down and rising from behind the stick. */
+/* These move with translate, because left would snap to whole pixels. */
+.stick .flames { left: 0; translate: var(--front); top: 11px; bottom: auto; font-size: 10px; transform: scale(0.1); transition: none; }
+.stick .flames i { position: absolute; display: block; border-radius: 7%; }
+.stick-glow {
+  left: 0; translate: var(--front); top: -30px; width: 92px; height: 68px; margin-left: -46px;
+  background: radial-gradient(closest-side, rgba(255, 138, 31, 0.42), transparent); animation: rim 1.26s ease-in-out infinite alternate;
+}
+/* Burned bits drop off just behind the flame. */
+.stick-crumbs { left: -5px; translate: var(--front); top: 16px; }
+.stick-crumbs i { position: absolute; width: 2.5px; height: 2.5px; background: #38211a; opacity: 0; animation: crumb 3.4s ease-in infinite; }
+.stick-crumbs i:nth-child(2) { left: -7px; background: #e04a08; animation-delay: -1.5s; animation-duration: 4.3s; }
+@keyframes crumb {
+  0%, 55% { opacity: 0; transform: rotate(45deg); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-3px, 15px) rotate(160deg); }
+}
 .activity-progress-times {
-  display: flex; justify-content: space-between; gap: 12px; margin-top: 5px;
-  color: var(--muted); font-size: 0.72rem; font-variant-numeric: tabular-nums; line-height: 1;
-}
-.activity-progress-fill {
-  position: relative; display: block; width: 0; max-width: 100%; height: 100%; overflow: visible;
-  border: 0; padding: 0; border-radius: inherit; clip-path: inset(-18px 0 0 round 2px);
-  background: var(--accent); box-shadow: none;
-}
-.activity-progress-fill::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px);
-  height: var(--dimension-wave-height); pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%2218%22%20viewBox%3D%220%200%20120%2018%22%3E%3Cpath%20d%3D%22M0%209%20C20%201%2040%201%2060%209%20S100%2017%20120%209%20L120%2026%20L0%2026%20Z%22%20fill%3D%22%23f2752b%22%20fill-opacity%3D%22.4%22%2F%3E%3Cpath%20d%3D%22M0%209%20C7%206%2013%206%2020%209%20S33%2012%2040%209%20S53%206%2060%209%20S73%2012%2080%209%20S93%206%20100%209%20S113%2012%20120%209%20L120%2026%20L0%2026%20Z%22%20fill%3D%22%23ffd09a%22%20fill-opacity%3D%22.52%22%2F%3E%3Cpath%20d%3D%22M0%209%20C10%203%2020%203%2030%209%20S50%2015%2060%209%20S80%203%2090%209%20S110%2015%20120%209%20L120%2026%20L0%2026%20Z%22%20fill%3D%22%23ff8a1f%22%2F%3E%3C%2Fsvg%3E");
-  background-size: 120px var(--dimension-wave-height); background-repeat: repeat-x;
-  animation: progress-waves 3s linear infinite;
-}
-@keyframes progress-waves {
-  from { background-position: 0 0; }
-  to { background-position: -120px 0; }
+  display: flex; justify-content: space-between; margin-top: 6px; padding-right: 20px;
+  color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; line-height: 1;
 }
 
-@media (max-width: 1340px) {
-  .status-card { position: static; width: 100%; max-width: 560px; margin: 0 0 var(--space-widget-bottom-margin); }
-}
-
-@media (max-width: 760px) {
-  .status-card {
-    position: static; width: auto; min-height: clamp(185px, calc(345px - 43.75vw), 205px); margin: 0 0 var(--space-widget-bottom-margin);
-  }
+@media (max-width: 1280px) { .status-card { width: 296px; } }
+@media (max-width: 660px) {
+  .status-card { width: min(100%, 330px); margin-bottom: 0; }
+  .status-card::after { display: none; }
 }
