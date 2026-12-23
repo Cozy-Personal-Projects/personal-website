@@ -43,7 +43,11 @@
 .log-front { z-index: 3; background: color-mix(in srgb, #743d2e calc(45% + var(--heat) * 55%), #2a1c18); transform: rotate(18.5deg); }
 
 /* Only there while it falls in and burns up. The script moves it. */
-.log-new { z-index: 2; left: 4em; bottom: 7em; width: 18em; height: 3.2em; background: #8a4a36; opacity: 0; }
+.log-new { z-index: 2; left: 4em; bottom: 7em; width: 18em; height: 3.2em; opacity: 0; }
+/* The two pieces it breaks into, and the fresh wood where it broke. */
+.log-new :is(b, u, s) { position: absolute; inset: 0; border-radius: inherit; }
+.log-new :is(b, s) { background: #8a4a36; }
+.log-new u { background: #e0a86c; opacity: 0; }
 
 /* A new diamond leaves the logs every 21 GIF frames (0.63s), leaning left and right in turn.
    It starts hidden behind the logs, swells for the first half of its life, then shrinks to a

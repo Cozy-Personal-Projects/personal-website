@@ -61,6 +61,7 @@ import { pageText } from '../config/site';
     bit.style.cssText = `width:${size}em;height:${size}em;margin:${-size / 2}em;background:${color}`;
     parent.append(bit);
     bit.animate(frames, { fill: 'backwards', ...timing }).finished.then(() => bit.remove(), () => bit.remove());
+    return bit;
   }
 
   function burst() {
@@ -121,7 +122,29 @@ import { pageText } from '../config/site';
     flash.animate({ opacity: [0, 1, 0.45, 0.8, 0.3, 0.5, 0], scale: [0.55, 1, 0.96, 1.08, 1, 1.05, 1.1], offset: [0, 0.07, 0.22, 0.34, 0.52, 0.66, 1] }, { duration: 1500 });
   }
 
-  // Tossed in from the side in an arc, spinning. It lands on the pile, bounces twice, and burns up.
+  /** Two pieces of a log that fit together, with a jagged break somewhere off the middle. */
+  function splitLog(log: HTMLElement) {
+    const middle = pick([between(30, 39), between(61, 70)]);
+    // Long splinters, across the log from top to bottom. Every other point sticks out.
+    const lean = pick([-1, 1]);
+    const jags = [0, 17, 36, 52, 71, 86, 100].map((y, i) => [middle + lean * (i % 2 ? between(2, 5.5) : between(-5.5, -1.5)), y]);
+    return [-1, 1].map((end) => {
+      const outside = end < 0 ? 0 : 100;
+      const points = (all: number[][]) => `polygon(${all.map(([x, y]) => `${x.toFixed(1)}% ${y}%`).join(', ')})`;
+      const piece = document.createElement('b');
+      piece.style.clipPath = points([[outside, 0], ...jags, [outside, 100]]);
+      piece.style.transformOrigin = `${(middle + outside) / 2}% 50%`;
+      // Fresh wood on the inside, which only shows once it's broken.
+      const inside = document.createElement('u');
+      inside.style.clipPath = points([...jags, ...jags.map(([x, y], i) => [x + end * (i % 2 ? 2.2 : 4), y]).reverse()]);
+      piece.append(inside);
+      log.append(piece);
+      return { end, piece, inside, isShort: Math.abs(middle - outside) < 50 };
+    });
+  }
+
+  // Tossed in from the side in an arc, spinning. It snaps in two on the pile, and both pieces
+  // bounce, settle with their broken ends in the fire, and burn up.
   function throwLog() {
     const side = pick([-1, 1]);
     const lying = side * between(3, 9);
@@ -131,27 +154,60 @@ import { pageText } from '../config/site';
     const log = newLog.cloneNode() as HTMLElement;
     log.removeAttribute('id');
     newLog.after(log);
+    const pieces = splitLog(log);
 
-    const frames: { at: number; x: number; y: number; turn: number; opacity?: number; size?: number }[] = [];
-    for (let t = 0; t <= 1; t += 0.1) {
-      frames.push({ at: flight * t, x: from.x * (1 - t), y: from.y + (rest - from.y) * t - 4 * arc * t * (1 - t), turn: from.turn + (lying - from.turn) * t, opacity: Math.min(1, t * 8) });
-    }
-    let [at, x] = [flight, 0];
-    [[250, 4.4, -6], [160, 1.4, 3]].forEach(([time, height, tilt]) => {
-      for (let t = 0.2; t <= 1.01; t += 0.2) {
-        frames.push({ at: at + time * t, x: x - side * 0.7 * t, y: rest - 4 * height * t * (1 - t), turn: lying + side * tilt * Math.sin(Math.PI * t) });
-      }
-      at += time;
-      x -= side * 0.7;
+    log.animate(Array.from({ length: 11 }, (_, i) => i / 10).map((t) => ({
+      opacity: Math.min(1, t * 8),
+      transform: `translate(${(from.x * (1 - t)).toFixed(2)}em, ${(from.y + (rest - from.y) * t - 4 * arc * t * (1 - t)).toFixed(2)}em) rotate(${(from.turn + (lying - from.turn) * t).toFixed(1)}deg)`,
+    })), { duration: flight, fill: 'forwards' });
+    // Whole until it lands. Without this you'd see a thin line where it's going to break.
+    const whole = document.createElement('s');
+    log.append(whole);
+    whole.animate({ opacity: [1, 1, 0, 0], offset: [0, 0.5, 0.5, 1] }, { duration: flight * 2, fill: 'forwards' });
+
+    const burning = pieces.map(({ end, piece, inside, isShort }) => {
+      // The short piece is lighter, so it's thrown higher and turns all the way around.
+      const bounces = isShort ? [[360, between(7, 9)], [170, 1.7]] : [[250, between(3.4, 4.4)], [150, 1.1]];
+      const spin = isShort ? end * 360 : 0;
+      const tilt = -end * (isShort ? between(17, 27) : between(5, 10)) - lying;
+      const apart = end * (isShort ? between(2.4, 3.6) : between(0.8, 1.6));
+      const frames = [{ at: 0, x: 0, y: 0, turn: 0, opacity: 1, size: 1 }];
+      let at = 0;
+      bounces.forEach(([time, height], i) => {
+        for (let step = 1; step <= 6; step += 1) {
+          const t = step / 6;
+          frames.push({
+            at: at + time * t, y: -4 * height * t * (1 - t), opacity: 1, size: 1,
+            x: apart * (i ? 0.8 + t * 0.2 : t * 0.8),
+            turn: i ? spin + tilt + end * 5 * Math.sin(Math.PI * t) : (spin + tilt) * t,
+          });
+        }
+        at += time;
+      });
+      const last = { x: apart, turn: spin + tilt };
+      const duration = at + between(850, 1050);
+      frames.push({ at: at + 380, y: 0.3, opacity: 1, size: 1, ...last }, { at: duration, y: 2.8, opacity: 0, size: 0.8, ...last });
+      const timing = { duration, delay: flight, fill: 'forwards' } as const;
+      // It starts to glow once it's in the fire, and ends up charred.
+      piece.animate({ backgroundColor: ['#8a4a36', '#d9621c', '#43211a'], offset: [0, 0.5, 1] }, timing);
+      inside.animate({ opacity: [1, 1, 0], offset: [0, 0.35, 0.8] }, timing);
+      return piece.animate(frames.map(({ at: time, x, y, turn, opacity, size }) => ({
+        offset: time / duration, opacity, transform: `translate(${x.toFixed(2)}em, ${y.toFixed(2)}em) rotate(${turn.toFixed(1)}deg) scale(${size})`,
+      })), timing).finished;
     });
-    const end = at + 900;
-    frames.push({ at: at + 380, x, y: rest + 0.3, turn: lying }, { at: end, x, y: rest + 2.6, turn: lying, opacity: 0, size: 0.86 });
-    log.animate(frames.map(({ at: time, x: left, y, turn, opacity = 1, size = 1 }) => ({
-      offset: time / end, opacity, transform: `translate(${left.toFixed(2)}em, ${y.toFixed(2)}em) rotate(${turn.toFixed(1)}deg) scale(${size})`,
-    })), { duration: end }).finished.then(() => log.remove(), () => log.remove());
-    // It starts to glow once it's in the fire, and ends up charred.
-    log.animate({ backgroundColor: ['#8a4a36', '#d9621c', '#43211a'], offset: [0, 0.45, 1] }, { duration: end - flight, delay: flight, fill: 'forwards' });
-    window.setTimeout(land, flight);
+    Promise.all(burning).then(() => log.remove(), () => log.remove());
+    window.setTimeout(() => {
+      land();
+      // Splinters from the break.
+      for (let i = 0; i < 7; i += 1) {
+        const [far, height, turn] = [between(-13, 13), between(7, 16), between(-400, 400)];
+        const splinter = fling(embers, between(1.4, 2.6), pick(['#f0b878', '#c9783a', '#743d2e']), [0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => ({
+          opacity: t < 0.8 ? 1 : (1 - t) / 0.2,
+          transform: `translate(${far * t}em, ${-3 - 4 * height * t * (1 - t) + 6 * t * t}em) rotate(${turn * t}deg)`,
+        })), { duration: between(520, 820) });
+        splinter.style.clipPath = 'polygon(0 44%, 70% 34%, 100% 52%, 30% 64%)';
+      }
+    }, flight);
   }
 
   fire.addEventListener('click', () => {
