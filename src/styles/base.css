@@ -38,6 +38,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 90px; scrollbar-gutter: stab
 /* Nothing to scroll or open there, so the empty gutter would only be a stripe. */
 html:has(.lost) { scrollbar-gutter: auto; }
 ::selection { background: var(--accent); color: var(--ink); }
+/* Only words can be selected. Pictures, scenery and things you click would just turn orange. */
+img, svg, button, .btn, .logo, .foot-name, .about-photo, [aria-hidden='true'] { -webkit-user-select: none; user-select: none; }
 body {
   margin: 0;
   background: var(--bg);

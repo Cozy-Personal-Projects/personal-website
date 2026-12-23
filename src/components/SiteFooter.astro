@@ -25,7 +25,7 @@ const groups = [
   <div class="footer-inner">
     <div class="foot-brand">
       <a class="foot-name" id="foot-name" href="#top" aria-label={`${footer.name}, ${footer.backToTop}`}>
-        <Image src="/favicon.png" alt="" width={64} height={64} loading="lazy" />
+        <Image src="/favicon.png" alt="" aria-hidden="true" width={64} height={64} loading="lazy" />
         <span class="foot-word" aria-hidden="true">
           <span class="foot-letters">{[...footer.name].map((letter, i, all) => <i style={`--i:${i};--in:${((all.length - 1) / 2 - i).toFixed(1)}`}>{letter}</i>)}</span>
           {/* A smile, drawn because the letters for one are either too flat or too closed. */}

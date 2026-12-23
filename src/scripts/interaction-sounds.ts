@@ -66,9 +66,15 @@ document.addEventListener('click', (event) => {
   } else {
     const thing = target.closest<HTMLElement>('[data-poke]') ?? findBuried(target, event);
     // Selecting text on the sign isn't a poke.
-    if (thing && !window.getSelection()?.toString()) poke(thing);
+    const isSelecting = thing?.dataset.poke === 'sign' && Boolean(window.getSelection()?.toString());
+    if (thing && !isSelecting) poke(thing);
     else if (!thing && meadow && target.matches(meadowParts) && event.clientY > meadow.getBoundingClientRect().top + 290) brush(event);
   }
+});
+
+// Pictures stay where they are when you drag them by accident. In the image viewer you still can.
+document.addEventListener('dragstart', (event) => {
+  if (event.target instanceof Element && !event.target.closest('dialog') && event.target.closest('img, svg, .btn, .logo, .foot-name')) event.preventDefault();
 });
 
 document.querySelectorAll('.notes > div').forEach((note) => note.addEventListener('pointerenter', (event) => {

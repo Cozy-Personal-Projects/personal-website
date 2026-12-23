@@ -4,7 +4,7 @@ import SoundToggle from './SoundToggle.astro';
 import { identity, pageText } from '../config/site';
 ---
 <header class="nav">
-  <a class="logo" href="/#top" aria-label={`${identity.name}, home`}><Image src="/cozy-navbar.webp" alt="" width={180} height={36} loading="eager" /></a>
+  <a class="logo" href="/#top" aria-label={`${identity.name}, home`}><Image src="/cozy-navbar.webp" alt="" aria-hidden="true" width={180} height={36} loading="eager" /></a>
   <nav class="links" aria-label={pageText.navigation.ariaLabel}>
     <a href="/#designs">{pageText.navigation.designs}</a>
     <a href="/#about">{pageText.navigation.about}</a>
