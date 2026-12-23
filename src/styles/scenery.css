@@ -55,7 +55,67 @@
 @media (max-width: 1080px) { .constellation { display: none; } }
 @media (max-width: 1699px) { .constellation.is-arrow { display: none; } }
 
-.hero.is-offscreen :is(.wanderer, .constellation, .crumbs) { display: none; }
+.hero.is-offscreen :is(.wanderer, .constellation, .crumbs, .plane, .bats, .moth) { display: none; }
+
+/* A plane, high up. It crosses one way, and comes back the other way a while later. */
+.plane { --climb: 20px; position: absolute; top: 78px; left: 0; width: 34px; height: 13.6px; opacity: 0; animation: plane 170s linear 16s infinite; }
+/* There's only a thin strip of sky above the text here. */
+@media (max-width: 1080px) { .plane { --climb: 5px; top: 62px; } }
+.night .plane svg, .night .bat svg { position: static; display: block; width: 100%; height: 100%; transform: none; }
+@keyframes plane {
+  0% { opacity: 1; transform: translate(-40px, var(--climb)); }
+  26% { opacity: 1; transform: translate(calc(100vw + 10px), calc(var(--climb) * -1)); }
+  26.1%, 50% { opacity: 0; transform: translate(calc(100vw + 10px), 0) scaleX(-1); }
+  50.1% { opacity: 1; transform: translate(calc(100vw + 10px), 0) scaleX(-1); }
+  76% { opacity: 1; transform: translate(-40px, var(--climb)) scaleX(-1); }
+  76.1%, 100% { opacity: 0; transform: translate(-40px, var(--climb)); }
+}
+/* A red light under the tail that comes and goes, and a white one that flashes twice. */
+.plane i { position: absolute; width: 3px; height: 3px; border-radius: 50%; opacity: 0; }
+.plane i:nth-of-type(1) { left: 2px; top: 1px; background: #ff5a3c; box-shadow: 0 0 6px 2px rgba(255, 90, 60, 0.45); animation: beacon 1.7s ease-in-out infinite; }
+.plane i:nth-of-type(2) { left: 14px; top: 9px; background: #fff4dc; box-shadow: 0 0 7px 2px rgba(255, 244, 220, 0.5); animation: strobe 1.7s linear infinite; }
+@keyframes beacon { 0%, 60%, 100% { opacity: 0.15; } 30% { opacity: 1; } }
+@keyframes strobe { 0%, 70%, 76%, 82%, 100% { opacity: 0; } 73%, 79% { opacity: 1; } }
+
+/* ---------- animals ---------- */
+/* Bats pass in front of the mountains. They swerve a lot, and never quite together. */
+.bats { position: absolute; bottom: 390px; left: 0; opacity: 0; animation: bats 64s linear 27s infinite; }
+@keyframes bats {
+  0% { opacity: 1; transform: translate(calc(100vw + 40px), 0); }
+  4% { transform: translate(72vw, -74px); }
+  7% { transform: translate(55vw, -22px); }
+  11% { transform: translate(28vw, -96px); }
+  15% { opacity: 1; transform: translate(-130px, -40px); }
+  15.1%, 100% { opacity: 0; transform: translate(-130px, 0); }
+}
+.bat { position: absolute; width: 30px; height: 14px; fill: #07080d; animation: bat 1.3s ease-in-out infinite alternate; }
+.bat:nth-child(2) { left: 46px; top: 24px; width: 23px; height: 11px; animation-duration: 1.7s; animation-delay: -0.6s; }
+.bat:nth-child(3) { left: 84px; top: -8px; width: 26px; height: 12px; animation-duration: 1.1s; animation-delay: -0.9s; }
+@keyframes bat { from { transform: translate(0, -9px); } to { transform: translate(12px, 13px); } }
+.night .bat svg { animation: flap 0.17s ease-in-out infinite alternate; }
+.night .bat:nth-child(2) svg { animation-duration: 0.14s; }
+@keyframes flap { from { transform: scaleY(1.15); } to { transform: scaleY(-0.45); } }
+
+.eyes { fill: #ffd27a; opacity: 0; transition: opacity 0.12s; }
+.eyes.is-open { opacity: 0.9; transition-duration: 0.9s; }
+.eyes path { transform-box: fill-box; transform-origin: 50% 50%; }
+.eyes.is-open path { animation: blink 4.6s linear infinite; }
+@keyframes blink {
+  0%, 38%, 42%, 46%, 80%, 100% { transform: none; }
+  40%, 44% { transform: scaleY(0.05); }
+  50%, 76% { transform: translateX(2.5px); }
+}
+
+/* Round and round the fire. Sideways and up and down take different times, so it never flies the
+   same circle twice. It keeps its distance while the fire is flaring, and leaves when it's out. */
+.moth { position: absolute; z-index: 1; left: 50%; bottom: 27em; pointer-events: none; transition: translate 0.7s ease-out, opacity 1s; animation: moth-across 2.9s ease-in-out infinite alternate; }
+.moth > div { animation: moth-up 1.9s ease-in-out infinite alternate; }
+.moth i { position: absolute; width: 0.72em; height: 0.72em; background: #ecd5a8; animation: flutter 0.13s linear infinite alternate; }
+@keyframes moth-across { from { transform: translateX(-11.5em); } to { transform: translateX(10.5em); } }
+@keyframes moth-up { from { transform: translateY(-4.5em); } to { transform: translateY(5.5em); } }
+@keyframes flutter { from { transform: rotate(45deg); } to { transform: rotate(45deg) scale(0.35, 1); } }
+.campfire:has(.is-flaring) .moth { translate: 5em -9em; }
+.hero[data-fire='offline'] .moth { opacity: 0; }
 
 /* ---------- things in the dirt ---------- */
 /* Moves with the scroll itself, so it needs no script. Browsers that can't do it keep them still. */

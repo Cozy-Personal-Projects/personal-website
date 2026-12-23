@@ -90,10 +90,15 @@ const nearTrees = clumps.map(([center, count, spread, tallest]) => {
   // Taller trees stand further back and a little lighter, so neighbours stay readable.
   // Tall trees lean only a little in the wind.
   const gust = `--lean:0.9deg;--gust:${((center / 2560) * 4 - 7.5).toFixed(2)}s`;
-  return { gust, trees: trees
+  return { gust, tallest: trees[0], trees: [...trees]
     .sort((one, other) => other.height - one.height)
     .map(({ x, height }, i) => ({ d: pine(x, height), fill: ['#10121b', '#0c0e15', '#090b11', '#0e1018', '#0a0c12', '#07090e'][i] })) };
 });
+
+// Something in the woods is watching the fire. It sits in one of the bigger trees, above the hill,
+// and the script below picks which.
+const lookouts = nearTrees.map(({ tallest }) => tallest).filter(({ height }) => height > 80)
+  .map(({ x, height }) => ({ x, y: Math.round(Math.min(252, 306 - height * 0.4)), room: Math.round(height * 0.2) - 10 }));
 
 const fireflies = Array.from({ length: 8 }, (_, i) => ({
   place: `left:${(i * 12.5 + between(0, 9)).toFixed(1)}%;bottom:${Math.round(between(96, 200))}px`,
@@ -119,6 +124,10 @@ const fireflies = Array.from({ length: 8 }, (_, i) => ({
     </svg>
   ))}
   <span class="shooting-star"></span>
+  <div class="plane">
+    <svg viewBox="0 0 40 16"><path d="M2 3H6L10 7.500H31L38 10 31 12H9L5 9z" fill="#5d6084" /><path d="M20 9.500 13 15H17L27 10z" fill="#454766" /></svg>
+    <i></i><i></i>
+  </div>
   <svg class="night-land" viewBox="0 0 2560 460" width="2560" height="460" preserveAspectRatio="none">
     <path class="ridge-far" d="M0 190 170 120 300 172 470 74 640 168 790 112 930 176 1120 58 1290 150 1420 104 1600 184 1790 82 1960 160 2110 108 2290 178 2440 92 2560 150V420H0z" />
     <path class="ridge-near" d="M0 240 210 196 390 244 600 178 820 240 1060 200 1300 250 1540 206 1760 248 2010 188 2230 238 2420 200 2560 232V420H0z" />
@@ -126,9 +135,13 @@ const fireflies = Array.from({ length: 8 }, (_, i) => ({
     {nearTrees.map(({ gust, trees }) => (
       <g class="sway" style={gust}>{trees.map((tree) => <path d={tree.d} fill={tree.fill} />)}</g>
     ))}
+    <g class="eyes" data-lookouts={JSON.stringify(lookouts)}><path d="M-6-3-2.500 0-6 3-9.500 0zM6-3 9.500 0 6 3 2.500 0z" /></g>
     <path class="ground" d="M0 330H2560V460H0z" />
     <path class="ground-top" d="M0 330H2560V452L2400 446 2170 457 1950 447 1760 455 1530 446 1320 456 1130 447 900 457 700 446 500 455 280 445 120 454 0 449z" />
   </svg>
+  <div class="bats">
+    {[0, 1, 2].map(() => <div class="bat"><svg viewBox="0 0 26 12"><path d="M13 3 14.500 1 15 4 19 1.500 26 5 21 5.500 19.500 9 16 7 13 11 10 7 6.500 9 5 5.500 0 5 7 1.500 11 4 11.500 1z" /></svg></div>)}
+  </div>
   {/* Anything that grows in the dirt, tucked under the grass. */}
   <slot />
   <Grass />
@@ -179,4 +192,55 @@ const fireflies = Array.from({ length: 8 }, (_, i) => ({
     move(star);
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) follow(star);
   });
+
+  // Two eyes open somewhere in the trees, look around for a while, and close again. They don't like
+  // it when the pointer gets close.
+  const eyes = document.querySelector<SVGGElement>('.eyes');
+  if (eyes && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const lookouts: { x: number; y: number; room: number }[] = JSON.parse(eyes.dataset.lookouts!);
+    const tooClose = 90;
+    let timer = 0;
+    let place: DOMRect | undefined;
+    const later = (run: () => void, least: number, most: number) => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(run, least + Math.random() * (most - least));
+    };
+    const close = () => {
+      place = undefined;
+      eyes.classList.remove('is-open');
+      later(open, 9000, 24000);
+    };
+    function open() {
+      const canvas = eyes!.ownerSVGElement!.getBoundingClientRect();
+      const scale = canvas.width / 2560;
+      const isPhone = window.innerWidth <= 660;
+      // Not behind the sign or the fire, where nobody would see them. Phones only show a few trees, so
+      // there the edges of the fire's box are fine.
+      const inTheWay = [['.status-card', 14], ['.fire', isPhone ? -65 : 0]].flatMap(([thing, margin]) => {
+        const box = document.querySelector(thing as string)?.getBoundingClientRect();
+        return box ? [{ box, margin: margin as number }] : [];
+      });
+      const visible = lookouts.filter((lookout) => {
+        const [x, y] = [canvas.left + lookout.x * scale, canvas.top + lookout.y];
+        return x > 20 && x < window.innerWidth - 20
+          && !inTheWay.some(({ box, margin }) => x > box.left - margin && x < box.right + margin && y > box.top && y < box.bottom);
+      });
+      const spot = visible[Math.floor(Math.random() * visible.length)];
+      if (!spot || canvas.bottom < 0) {
+        later(open, 9000, 24000);
+        return;
+      }
+      // On phones, one of the sign's posts stands in front of the middle of the tree.
+      const aside = isPhone ? Math.min(22, spot.room) : 0;
+      eyes!.setAttribute('transform', `translate(${spot.x + aside} ${spot.y})`);
+      eyes!.classList.add('is-open');
+      place = eyes!.getBoundingClientRect();
+      later(close, 7000, 13000);
+    }
+    window.addEventListener('scroll', () => { if (place) place = eyes.getBoundingClientRect(); }, { passive: true });
+    window.addEventListener('pointermove', ({ clientX, clientY }) => {
+      if (place && Math.hypot(clientX - place.x - place.width / 2, clientY - place.y - place.height / 2) < tooClose) close();
+    }, { passive: true });
+    later(open, 4000, 9000);
+  }
 </script>
