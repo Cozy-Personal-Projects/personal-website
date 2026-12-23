@@ -28,7 +28,7 @@ const groups = [
         <Image src="/favicon.png" alt="" width={64} height={64} loading="lazy" />
         <span class="foot-word" aria-hidden="true">
           <span class="foot-letters">{[...footer.name].map((letter, i, all) => <i style={`--i:${i};--in:${((all.length - 1) / 2 - i).toFixed(1)}`}>{letter}</i>)}</span>
-          <span class="foot-reaction">{[...footer.nameReaction].map((letter, i) => <i style={`--i:${i}`}>{letter}</i>)}</span>
+          <span class="foot-reaction">{[...footer.nameReaction].map((letter, i, all) => <i style={`--i:${all.length - 1 - i}`}>{letter}</i>)}</span>
         </span>
       </a>
       <p class="foot-line">{footer.line}</p>
