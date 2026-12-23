@@ -185,8 +185,7 @@ const fireflies = Array.from({ length: 8 }, (_, i) => ({
     return [bounds.width * 0.9, 70];
   }
 
-  const move = (star: HTMLElement) => {
-    const [x, y] = findSpot();
+  const putAt = (star: HTMLElement, [x, y]: [number, number]) => {
     star.style.left = `${x}px`;
     star.style.top = `${y}px`;
   };
@@ -200,15 +199,19 @@ const fireflies = Array.from({ length: 8 }, (_, i) => ({
     let wait = 3000;
     if (timing && typeof timing.duration === 'number' && typeof timing.progress === 'number') {
       const isHidden = timing.progress >= hiddenFrom;
-      if (isHidden) move(star);
+      if (isHidden) putAt(star, findSpot());
       wait = ((isHidden ? 1 : 0) + hiddenFrom + 0.03 - timing.progress) * timing.duration;
     }
     window.setTimeout(follow, wait, star);
   }
-  sky?.querySelectorAll<HTMLElement>('.wanderer').forEach((star) => {
-    move(star);
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) follow(star);
-  });
+  // After the first frame, so the page is drawn before anything gets measured. All the spots are
+  // picked before any star moves, because measuring in between would lay out the page every time.
+  window.requestAnimationFrame(() => window.setTimeout(() => {
+    const wanderers = [...sky?.querySelectorAll<HTMLElement>('.wanderer') ?? []];
+    const spots = wanderers.map(findSpot);
+    wanderers.forEach((star, i) => putAt(star, spots[i]));
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) wanderers.forEach(follow);
+  }));
 
   // Two eyes open somewhere in the trees, look around for a while, and close again. They don't like
   // it when the pointer gets close.

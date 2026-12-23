@@ -11,6 +11,8 @@
   --sky-middle: #1b1d33;
   --sky-low: #3b2a3a;
   --paper: #f3e6cf;
+  /* Dents and fibres, see scripts/make-paper.mjs. */
+  --paper-texture: url('../assets/textures/paper.webp');
   --ink: #2b1d14;
   --ink-soft: #6b5543;
   --pad: clamp(20px, 5vw, 68px);

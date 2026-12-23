@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import logo from '../assets/logo.webp';
 import SoundToggle from './SoundToggle.astro';
 import { identity, pageText } from '../config/site';
 import { seeded } from '../utils/seeded';
@@ -36,7 +37,7 @@ const strokes = links.map((_, link) => {
 });
 ---
 <header class="nav">
-  <a class="logo" href="/#top" aria-label={`${identity.name}, home`}><Image src="/cozy-navbar.webp" alt="" aria-hidden="true" width={180} height={36} loading="eager" /></a>
+  <a class="logo" href="/#top" aria-label={`${identity.name}, home`}><Image src={logo} alt="" aria-hidden="true" widths={[64, 128, 192, 246]} sizes="(max-width: 760px) 64px, 82px" loading="eager" /></a>
   <nav class="links" aria-label={navigation.ariaLabel}>
     {links.map(({ text, href }, i) => (
       <a href={href}>{text}<span class="stroke" aria-hidden="true"><svg viewBox={`0 0 100 ${takes * takeHeight}`} preserveAspectRatio="none"><path d={strokes[i]} /></svg></span></a>
@@ -110,6 +111,9 @@ const strokes = links.map((_, link) => {
     scrollFrame = window.requestAnimationFrame(updateActiveNavSection);
   }, { passive: true });
   window.addEventListener('resize', updateActiveNavSection);
-  updateTopbar();
-  updateActiveNavSection();
+  // After the first frame, so the page is drawn before anything gets measured.
+  window.requestAnimationFrame(() => window.setTimeout(() => {
+    updateTopbar();
+    updateActiveNavSection();
+  }));
 </script>

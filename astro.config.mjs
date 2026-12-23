@@ -8,4 +8,6 @@ export default defineConfig({
   session: false,
   adapter: cloudflare({ imageService: 'compile' }),
   compressHTML: true,
+  // The styles come with the page, so nothing has to wait for a second file before it's drawn.
+  build: { inlineStylesheets: 'always' },
 });

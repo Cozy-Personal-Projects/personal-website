@@ -5,6 +5,7 @@ import NightSky from '../components/NightSky.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SignPost from '../components/SignPost.astro';
 import WornPaper from '../components/WornPaper.astro';
+import paperTexture from '../assets/textures/paper.webp?url';
 import { pageText } from '../config/site';
 
 export const prerender = true;
@@ -12,6 +13,8 @@ export const prerender = true;
 const { notFound } = pageText;
 ---
 <Base title={notFound.pageTitle} description={notFound.text} hidden>
+  {/* The sign by the fire is the first big thing on a phone, and this is what it's made of. */}
+  <link slot="head" rel="preload" as="image" href={paperTexture} fetchpriority="high" />
   <SiteNav />
   <main id="content" tabindex="-1">
     <section class="hero lost" data-fire="offline">

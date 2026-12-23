@@ -451,6 +451,7 @@ function updateStatus() {
         if (discordStatus) discordStatus.textContent = statusUi.unavailableStatus;
         // There's no status to show an icon for.
         if (discordStatusIcon) discordStatusIcon.hidden = true;
+        if (fireLine) fireLine.textContent = '';
       }
       if (!hasRenderedStatus && discordActivities) {
         const errorMessage = document.createElement('p');

@@ -50,6 +50,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <script is:inline>try { if (localStorage.getItem('sounds') === 'off') document.documentElement.dataset.sounds = 'off'; } catch {}</script>
     <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
     <link rel="icon" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap.xml" />

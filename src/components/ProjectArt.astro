@@ -18,7 +18,7 @@ const { title, image, look } = project;
 const picture = {
   src: image,
   alt: pageText.projects.previewImage.replace('{title}', title),
-  widths: [400, 640, 960, 1280, 1600].filter((width) => width < image.width).concat(Math.min(image.width, 1920)),
+  widths: [400, 560, 720, 960, 1280, 1600].filter((width) => width < image.width).concat(Math.min(image.width, 1920)),
   sizes,
   // About half the size of WebP, which is still there for older browsers.
   formats: ['avif' as const],

@@ -44,7 +44,7 @@
     #efdfc2;
 }
 /* Dents and fibres, see scripts/make-paper.mjs. */
-.paper-sheet::before, .map-sheet::after { content: ''; position: absolute; inset: 0; background: url('../assets/textures/paper.webp') 0 0 / 420px; mix-blend-mode: soft-light; pointer-events: none; }
+.paper-sheet::before, .map-sheet::after { content: ''; position: absolute; inset: 0; background: var(--paper-texture) 0 0 / 420px; mix-blend-mode: soft-light; pointer-events: none; }
 .paper-rim { background: #c4aa80; translate: 0 1.5px; }
 .note::before, .note::after {
   content: ''; position: absolute; top: 8px; width: 8px; height: 8px; border-radius: 50%;

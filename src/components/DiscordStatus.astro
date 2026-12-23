@@ -33,7 +33,8 @@ import { pageText } from '../config/site';
       </span>
       <span class="status-label" id="discord-status">{pageText.status.checkingStatus}</span>
     </div>
-    <p class="fire-line" id="fire-line"></p>
+    {/* Holds its place, so the fire below doesn't jump once the status is in. */}
+    <p class="fire-line" id="fire-line">&nbsp;</p>
     <div class="discord-activities" id="discord-activities">
       <p class="discord-activity" id="discord-activity">{pageText.status.checkingActivity}</p>
     </div>

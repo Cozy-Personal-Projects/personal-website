@@ -18,7 +18,7 @@ const { ratio, extra } = artShape(look, image.width / image.height);
 const share = ratio * 0.32;
 ---
 <article class="piece" id={id} style={`--ratio:${ratio.toFixed(3)};--extra:${extra.toFixed(1)}px`} data-group={group}>
-  <ProjectArt project={project} sizes={`(max-width: 700px) 90vw, (max-width: 1650px) ${Math.round(share * 90)}vw, ${Math.round(share * 1480)}px`} />
+  <ProjectArt project={project} sizes={`(max-width: 700px) ${look === 'cans' ? 75 : 90}vw, (max-width: 1650px) ${Math.round(share * 90)}vw, ${Math.round(share * 1480)}px`} />
   <div class="piece-text">
     <h3>{title}</h3>
     <p class="meta">{kind}, {year}</p>

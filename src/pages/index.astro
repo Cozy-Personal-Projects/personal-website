@@ -7,6 +7,7 @@ import Projects from '../components/Projects.astro';
 import Contact from '../components/Contact.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Lightbox from '../components/Lightbox.astro';
+import paperTexture from '../assets/textures/paper.webp?url';
 import { identity, pageText } from '../config/site';
 import { discordEmbed } from '../utils/discord-embed';
 
@@ -26,6 +27,8 @@ const embed = discordEmbed({
 });
 ---
 <Base title={pageText.pageTitle} description={pageText.pageDescription} embed={embed}>
+  {/* The sign by the fire is the first big thing on a phone, and this is what it's made of. */}
+  <link slot="head" rel="preload" as="image" href={paperTexture} fetchpriority="high" />
   <SiteNav />
 
   <main id="content" tabindex="-1">

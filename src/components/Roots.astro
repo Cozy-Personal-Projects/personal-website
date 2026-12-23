@@ -94,7 +94,9 @@ const shaken = roots.map(({ tips: ends }) => ends.flatMap((tip) => [0, 1].map(()
   const spread = 550;
   const shakeDuration = 1450;
   const fastEnough = 14;
-  let lastScroll = window.scrollY;
+  let lastScroll = 0;
+  // After the first frame, because asking for it sooner would hold up drawing the page.
+  window.requestAnimationFrame(() => window.setTimeout(() => (lastScroll = window.scrollY)));
   let isShaking = false;
 
   // Only counts the roots on screen, so it's just as quick on a phone.
