@@ -26,6 +26,10 @@
 .soil-4 .soil-glints { height: 84px; }
 .soil-glints + .soil-glints { animation-duration: 6.1s; animation-delay: -3s; }
 
+/* Solid rock, coming out of the dark at the top. */
+.bedrock { inset: 0; overflow: hidden; mask-image: linear-gradient(transparent, #000 90px); }
+.bedrock img { position: absolute; top: 0; left: 50%; width: max(2560px, 100%); max-width: none; height: max(860px, 100%); object-fit: cover; object-position: 50% 0; transform: translateX(-50%); }
+
 /* They fade in from the soil, so they don't start with a hard edge under the grass. */
 .root-zone { position: absolute; inset: 0; }
 .roots, .crumbs { bottom: -272px; height: 300px; pointer-events: none; }

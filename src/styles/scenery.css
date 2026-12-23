@@ -123,6 +123,8 @@
   .soil { view-timeline: --soil; }
   .drift-1, .drift-2 { --rate: 0.035; animation: drift linear both; animation-timeline: --soil; }
   .drift-2 { --rate: 0.085; }
+  /* Stuck in solid rock. */
+  .soil-4 .soil-stones { animation: none; }
   @keyframes drift {
     from { transform: translateY(calc((100% + 100vh) * var(--rate))); }
     to { transform: translateY(calc((100% + 100vh) * var(--rate) * -1)); }

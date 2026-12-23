@@ -47,6 +47,7 @@ const glints = Array.from({ length: glintCount }, () => ({
 }));
 ---
 <div class={`soil soil-${depth}`} aria-hidden="true">
+  {depth === 4 && <span class="bedrock"><img src="/bedrock.svg" alt="" width="2560" height="860" loading="lazy" decoding="async" /></span>}
   {depth > 1 && (
     <svg class="soil-edge" viewBox="0 0 2560 100" preserveAspectRatio="none">
       <path class="soil-step" d={edge(18, 9)} />

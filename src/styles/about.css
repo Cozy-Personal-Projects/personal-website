@@ -16,10 +16,10 @@
 
 /* Sticky notes with what's true right now. */
 .notes { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; margin: 0; }
-.notes div { padding: 20px 18px 26px; border-radius: 2px 2px 14px 2px; background: #ffd27a; color: var(--ink); box-shadow: 0 10px 16px rgba(0, 0, 0, 0.32); transform: rotate(-1.6deg); }
-.notes div:nth-child(2) { background: #ffb560; transform: rotate(1.2deg) translateY(8px); }
-.notes div:nth-child(3) { background: #f3dfb8; transform: rotate(-0.7deg) translateY(-3px); }
-.notes div:nth-child(4) { background: #ffc58a; transform: rotate(2deg) translateY(5px); }
+.notes div { padding: 20px 18px 26px; border-radius: 2px 2px 14px 2px; background: url('../assets/textures/paper.webp') 0 0 / 420px #ffd27a; background-blend-mode: soft-light; color: var(--ink); box-shadow: 0 10px 16px rgba(0, 0, 0, 0.32); transform: rotate(-1.6deg); }
+.notes div:nth-child(2) { background-color: #ffb560; background-position: -130px -210px; transform: rotate(1.2deg) translateY(8px); }
+.notes div:nth-child(3) { background-color: #f3dfb8; background-position: -260px -40px; transform: rotate(-0.7deg) translateY(-3px); }
+.notes div:nth-child(4) { background-color: #ffc58a; background-position: -60px -300px; transform: rotate(2deg) translateY(5px); }
 /* They lift up when you touch them, like paper that's only stuck at the top. */
 .notes div { transform-origin: 50% 0; transition: rotate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.6); }
 .notes div:hover { rotate: 2.4deg; }

@@ -151,6 +151,8 @@ export const pageText = {
   footer: {
     linksLabel: 'Footer links',
     name: 'cozy',
+    /** What the name turns into when you click it, on its way back up. */
+    nameReaction: ':)',
     line: 'you made it to the bottom. nothing left to dig up but the source code.',
     hereTitle: 'around here',
     elsewhereTitle: 'elsewhere',

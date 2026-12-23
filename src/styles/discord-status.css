@@ -26,7 +26,7 @@
 .paper { position: absolute; z-index: -1; inset: 0; filter: drop-shadow(0 2px 2px rgba(20, 8, 4, 0.45)); }
 .paper i { position: absolute; inset: 0; }
 /* Faint, so it doesn't look like something is crossed out. */
-.paper .folds { opacity: 0.5; }
+.paper .folds { opacity: 0.62; }
 .paper-char { background: #22120d; }
 .paper-scorch { background: #94531f; }
 .paper-sheet {
@@ -43,6 +43,9 @@
     radial-gradient(70px 44px at 6% 12%, rgba(150, 104, 54, 0.16), transparent),
     #efdfc2;
 }
+/* Dents and fibres, see scripts/make-paper.mjs. */
+.paper-sheet::before, .map-sheet::after { content: ''; position: absolute; inset: 0; background: url('../assets/textures/paper.webp') 0 0 / 420px; mix-blend-mode: soft-light; pointer-events: none; }
+.paper-rim { background: #c4aa80; translate: 0 1.5px; }
 .note::before, .note::after {
   content: ''; position: absolute; top: 8px; width: 8px; height: 8px; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #b5aeb9 0 18%, #6b6470 45%); box-shadow: 0 1px 1px rgba(43, 29, 20, 0.45);

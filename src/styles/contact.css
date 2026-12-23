@@ -1,12 +1,25 @@
 /* A postcard: the message on the left, where to send it on the right. */
 .postcard {
   display: grid; grid-template-columns: 1.2fr 1fr; max-width: 960px; padding: clamp(26px, 4vw, 48px); border-radius: 5px;
-  background: linear-gradient(90deg, rgba(150, 104, 54, 0.12), transparent 8% 94%, rgba(150, 104, 54, 0.14)), var(--paper);
-  color: var(--ink); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.42); transform: rotate(-0.8deg);
+  color: var(--ink); transform: rotate(-0.8deg); isolation: isolate;
 }
+.postcard-paper { filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.42)); }
+.postcard-paper .folds { opacity: 0.8; }
+.postcard-paper .paper-sheet {
+  background:
+    /* two corners that got bent on the way here */
+    linear-gradient(to top right, rgba(122, 78, 36, 0.2), rgba(122, 78, 36, 0.07) 27px, rgba(92, 56, 24, 0.34) 28px 29px, rgba(255, 252, 244, 0.75) 30px, transparent 40px) 0 100% / 110px 74px no-repeat,
+    linear-gradient(to bottom left, rgba(255, 252, 244, 0.6), rgba(255, 252, 244, 0.15) 21px, rgba(92, 56, 24, 0.3) 22px 23px, rgba(122, 78, 36, 0.13) 24px, transparent 36px) 100% 0 / 70px 88px no-repeat,
+    /* darker where it was held */
+    linear-gradient(90deg, rgba(150, 104, 54, 0.2), transparent 7% 94%, rgba(150, 104, 54, 0.2)),
+    linear-gradient(rgba(150, 104, 54, 0.12), transparent 9% 90%, rgba(150, 104, 54, 0.18)),
+    radial-gradient(140px 80px at 31% 96%, rgba(150, 104, 54, 0.14), transparent),
+    var(--paper);
+}
+.postcard-paper.is-tall, .postcard-fold { display: none; }
 .postcard-message { display: grid; align-content: start; gap: 16px; padding-right: clamp(24px, 4vw, 48px); font: 500 1.16rem/1.5 var(--hand); text-wrap: pretty; }
 .postcard-message h2 { margin-bottom: 6px; }
-.postcard-address { display: grid; align-content: space-between; justify-items: start; gap: 26px; padding-left: clamp(24px, 4vw, 48px); border-left: 2px solid rgba(43, 29, 20, 0.2); }
+.postcard-address { display: grid; align-content: space-between; justify-items: start; gap: 26px; padding-left: clamp(24px, 4vw, 48px); }
 /* Perforated edges are dots of the postcard's own colour. */
 .stamp {
   display: grid; place-items: center; justify-self: end; width: 92px; height: 108px; border: 7px solid transparent;
@@ -39,10 +52,14 @@
 
 @media (max-width: 760px) {
   .postcard { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .postcard-paper:not(.is-tall) { display: none; }
+  .postcard-paper.is-tall { display: block; }
   .postcard-message { padding: 0; }
   /* Leaves room for the stamp next to the title. */
   .postcard-message h2 { min-height: 74px; margin: 0; padding-right: 90px; }
-  .postcard-address { padding: 26px 0 0; border-top: 2px solid rgba(43, 29, 20, 0.2); border-left: 0; }
+  .postcard-address { padding: 0; }
+  /* As wide as the whole card, and takes up no height. */
+  .postcard-fold { --out: calc(clamp(26px, 4vw, 48px) * -1); display: block; position: relative; z-index: -1; width: auto; height: 120px; margin: -60px var(--out); opacity: 0.85; justify-self: stretch; }
   /* Keeps the email and its button on one line. */
   .postcard dd { gap: 0 6px; font-size: 0.96rem; }
   .copy { margin-left: auto; padding: 0; }

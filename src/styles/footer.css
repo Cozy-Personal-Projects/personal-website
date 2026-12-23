@@ -4,9 +4,22 @@
   position: relative; display: grid; grid-template-columns: 1.5fr 1fr; gap: 56px clamp(32px, 6vw, 90px);
   max-width: var(--dimension-content-width); margin: 0 auto;
 }
-.foot-name { display: flex; align-items: center; gap: 14px; font: 600 clamp(3.4rem, 8vw, 5.6rem)/1 var(--head); letter-spacing: -0.05em; }
+.foot-name { display: flex; width: fit-content; align-items: center; gap: 14px; font: 600 clamp(3.4rem, 8vw, 5.6rem)/1 var(--head); letter-spacing: -0.05em; }
 /* The picture has some empty space around it. */
 .foot-name img { width: 0.86em; height: 0.86em; margin-left: -0.16em; }
+.foot-name img { transition: rotate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.6), scale 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.6); transform-origin: 50% 90%; }
+.foot-name:hover img { rotate: -5deg; scale: 1.06; }
+.foot-word, .foot-word > span { display: grid; grid-auto-flow: column; justify-content: start; }
+.foot-word > span { grid-area: 1 / 1; }
+.foot-word i { display: block; font-style: normal; transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.4), opacity 0.16s; transition-delay: calc(var(--i) * 0.03s); }
+/* A little hop, one letter after another. */
+.foot-name:not(.is-smiling):hover .foot-letters i { animation: letter-hop 0.42s ease-out calc(var(--i) * 0.05s); }
+@keyframes letter-hop { 40% { transform: translateY(-0.09em); } 75% { transform: translateY(0.015em); } }
+/* The letters get pulled into the middle, and the face pops out of there. */
+.is-smiling .foot-letters i { opacity: 0; transform: translateX(calc(var(--in) * 0.42em)) scale(0.2); }
+.foot-reaction { padding-left: 0.42em; color: var(--accent); letter-spacing: 0; }
+.foot-reaction i { opacity: 0; transform: scale(0.1) rotate(-50deg); }
+.is-smiling .foot-reaction i { opacity: 1; transform: none; transition: transform 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.9), opacity 0.1s; transition-delay: calc(0.13s + var(--i) * 0.07s); }
 .foot-line { max-width: 24em; margin-top: 18px; color: var(--muted); font: 500 1.25rem/1.45 var(--hand); text-wrap: balance; }
 .footer-links { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .footer-links p { margin-bottom: 6px; color: var(--muted); font-size: 0.95rem; }
