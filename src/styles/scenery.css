@@ -170,7 +170,8 @@
 /* Every part of the worm follows the same track (see Buried), some later than others. */
 .worm-part { animation: worm-crawl var(--crawl) linear calc(var(--crawl) / -100 * var(--at)) infinite; }
 
-.amber { overflow: visible; }
+/* Stuck in the rock, so it wobbles from its base. */
+.amber { overflow: visible; transform-origin: 50% 100%; }
 .sparkle { fill: #fff0b8; transform: scale(0); animation: sparkle 5.5s ease-in-out infinite; }
 @keyframes sparkle {
   0%, 16%, 100% { transform: scale(0) rotate(-45deg); }

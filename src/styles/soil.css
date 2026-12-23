@@ -46,8 +46,10 @@
 .controller { bottom: 104px; left: 5%; width: 104px; }
 .bone { top: 34px; left: 13%; width: 104px; }
 .fossil { top: 30px; right: 11%; width: 80px; }
-.amber { bottom: calc(100% + 40px); left: 2.5%; width: clamp(78px, 11vw, 150px); }
+:is(.amber, .amber-rock) { bottom: calc(100% + 40px); left: 2.5%; width: clamp(78px, 11vw, 150px); }
 .amber-right { right: 3%; bottom: calc(100% + 48px); left: auto; width: clamp(60px, 9vw, 124px); transform: scaleX(-1); }
+/* Its cracks run on into the bedrock. */
+.amber-rock { overflow: visible; }
 .amber-glow {
   bottom: calc(100% - 66px); left: calc(2.5% - 130px); width: 420px; height: 320px;
   background: radial-gradient(closest-side, rgba(255, 138, 31, 0.24), transparent); animation: amber-glow 5s ease-in-out infinite alternate;
@@ -69,7 +71,7 @@
   .controller { display: none; }
   .bone { top: 14px; left: 8%; width: 70px; }
   .fossil { top: 8px; right: 9%; width: 52px; }
-  .amber { bottom: calc(100% + 52px); width: 66px; }
+  :is(.amber, .amber-rock) { bottom: calc(100% + 52px); width: 66px; }
   .amber-right { bottom: calc(100% + 58px); width: 52px; }
   .amber-glow { left: -90px; width: 260px; height: 220px; bottom: calc(100% - 30px); }
   .amber-glow-right { right: -90px; left: auto; }

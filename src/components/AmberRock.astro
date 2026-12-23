@@ -1,0 +1,49 @@
+---
+// Where the amber broke through the bedrock: a ragged hole with cracks running out of it, and the
+// shards it pushed up in front. It's on the same canvas as the amber, but stays put when that's clicked.
+import { seeded } from '../utils/seeded';
+
+interface Props { part: 'hole' | 'shards'; class?: string }
+const { part, class: extra = '' } = Astro.props;
+const { between } = seeded(613);
+
+// From where to where, and how wide each crack starts. They get thinner and bend on the way.
+const cracks = [
+  [-24, 118, -98, 106, 6], [-4, 98, -36, 68, 5], [140, 96, 172, 62, 5], [170, 113, 240, 126, 6], [160, 134, 208, 164, 5],
+  [122, 146, 148, 196, 5], [80, 152, 66, 204, 6], [36, 144, 2, 184, 5], [0, 137, -56, 156, 5], [-60, 112, -82, 128, 3], [196, 118, 214, 100, 3],
+].map(([x, y, toX, toY, wide]) => {
+  const long = Math.hypot(toX - x, toY - y);
+  const [sideX, sideY] = [-(toY - y) / long, (toX - x) / long];
+  const bends = [0, 0.28, 0.5, 0.76, 1].map((t, i) => ({ t, off: i === 0 || i === 4 ? 0 : between(-6, 6), half: (wide / 2) * (1 - t) }));
+  const at = ({ t, off, half }: (typeof bends)[number], side: number) => `${(x + (toX - x) * t + sideX * (off + side * half)).toFixed(1)} ${(y + (toY - y) * t + sideY * (off + side * half)).toFixed(1)}`;
+  return `M${[...bends.map((bend) => at(bend, 1)), ...bends.map((bend) => at(bend, -1)).reverse()].join(' ')}z`;
+});
+
+// Every shard has a side that catches the amber's light, one to the left and a dark one.
+const shards = [
+  { top: '-24 100 7 91 33 108 4 118', left: '-37 124-24 100 4 118-14 140', right: '4 118 33 108 37 125 15 143-14 140' },
+  { top: '146 106 158 98 171 109 155 114', left: '139 121 146 106 155 114 152 130', right: '155 114 171 109 167 125 152 130' },
+  { top: '99 111 124 95 149 109 121 119', left: '91 130 99 111 121 119 131 151 103 142', right: '121 119 149 109 155 127 131 151' },
+  { top: '32 113 44 103 60 114 46 120', left: '24 126 32 113 46 120 42 139', right: '46 120 60 114 59 131 42 139' },
+  { top: '55 118 78 110 104 121 73 127', left: '46 134 55 118 73 127 76 149 58 146', right: '73 127 104 121 111 131 76 149' },
+];
+// Bits that broke off and rolled away.
+const chips = ['-46 131-39 125-31 129-36 135', '14 156 22 149 31 154 25 161 17 161', '104 160 110 155 116 160 109 164', '183 139 192 132 201 138 195 145 186 145', '52 162 57 159 61 163 56 166', '-14 88-8 83-2 88-9 91', '160 84 166 80 170 85 164 88'];
+const path = (points: string[]) => points.map((d) => `M${d}z`).join('');
+---
+<svg class={`amber-rock ${extra}`} viewBox="0 0 150 120">
+  {part === 'hole' && (
+    <path fill="#070504" d={`M-30 119-12 109-5 95 13 99 24 88 43 94 65 86 90 93 109 86 124 95 143 92 151 105 180 113 158 121 170 137 139 135 125 152 106 140 81 159 65 142 37 151 27 138-5 143 1 129z${cracks.join('')}`} />
+  )}
+  {part === 'shards' && (
+    <g stroke-width="0.5" stroke-linejoin="round">
+      {shards.map(({ top, left, right }) => (
+        <g>
+          <path d={path([top, left, right])} fill="#070504" stroke="#070504" stroke-width="3" />
+          <path d={path([right])} fill="#130e0c" stroke="#130e0c" /><path d={path([left])} fill="#1f1713" stroke="#1f1713" /><path d={path([top])} fill="#38261a" stroke="#38261a" />
+        </g>
+      ))}
+      <path d={path(chips)} fill="#251b16" stroke="#070504" stroke-width="1.2" />
+    </g>
+  )}
+</svg>

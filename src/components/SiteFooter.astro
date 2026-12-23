@@ -28,8 +28,9 @@ const groups = [
   <Soil depth={4} glints={18}>
     {hasAmber && (
       <Fragment>
-        <span class="amber-glow"></span><span class="amber-glow amber-glow-right"></span>
         <Buried thing="amber" /><Buried thing="amber" class="amber-right" />
+        {/* On top, so it lights up the rock around it too. */}
+        <span class="amber-glow"></span><span class="amber-glow amber-glow-right"></span>
       </Fragment>
     )}
   </Soil>
