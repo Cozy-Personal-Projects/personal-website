@@ -1,5 +1,5 @@
 ---
-import { getImage, Image } from 'astro:assets';
+import { getImage, Picture } from 'astro:assets';
 import { getCollection, getEntries, getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Buried from '../../components/Buried.astro';
@@ -80,8 +80,8 @@ const kinds = [...new Set(projects.map(({ data }) => `${data.kind}, ${data.year}
             {closeups.map(({ image, x, y, zoom, caption }) => (
               <figure>
                 <span class="closeup">
-                  <Image
-                    src={image} alt="" loading="lazy" widths={[800, 1600, 2400].filter((width) => width < image.width).concat(Math.min(image.width, 2880))}
+                  <Picture
+                    src={image} alt="" loading="lazy" formats={['avif']} fallbackFormat="webp" quality={62} widths={[800, 1600, 2400].filter((width) => width < image.width).concat(Math.min(image.width, 2880))}
                     sizes={`(max-width: 700px) ${Math.round(zoom * 90)}vw, ${Math.round(zoom * 500)}px`}
                     style={`width:${zoom * 100}%;transform:translate(-${x}%,-${y}%)`}
                   />

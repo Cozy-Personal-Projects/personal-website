@@ -1,6 +1,6 @@
 ---
 // One project's image, shown as the kind of object it is. Clicking it opens the image viewer.
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { pageText } from '../config/site';
 import Folds from './Folds.astro';
@@ -20,6 +20,10 @@ const picture = {
   alt: pageText.projects.previewImage.replace('{title}', title),
   widths: [400, 640, 960, 1280, 1600].filter((width) => width < image.width).concat(Math.min(image.width, 1920)),
   sizes,
+  // About half the size of WebP, which is still there for older browsers.
+  formats: ['avif' as const],
+  fallbackFormat: 'webp' as const,
+  quality: 62,
   loading: eager ? 'eager' as const : 'lazy' as const,
 };
 ---
@@ -35,14 +39,14 @@ const picture = {
 >
   {look === 'cans' ? (
     [0, 1, 2, 3].map((can) => (
-      <span class="can"><span class="can-label"><Image class="fg" {...picture} alt="" style={`left:${can * -100}%`} /></span></span>
+      <span class="can"><span class="can-label"><Picture class="fg" {...picture} alt="" style={`left:${can * -100}%`} /></span></span>
     ))
   ) : look === 'map' ? (
-    <span class="map-sheet"><Image class="fg" {...picture} /><Folds columns={[0.25, 0.5, 0.75]} rows={[0.5]} seed={19} /></span>
+    <span class="map-sheet"><Picture class="fg" {...picture} /><Folds columns={[0.25, 0.5, 0.75]} rows={[0.5]} seed={19} /></span>
   ) : (
     <>
       {look === 'window' && <span class="window-bar"><i></i><i></i><i></i></span>}
-      <Image class="fg" {...picture} />
+      <Picture class="fg" {...picture} />
     </>
   )}
 </button>
