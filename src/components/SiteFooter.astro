@@ -1,9 +1,13 @@
 ---
 import { Image } from 'astro:assets';
+import Buried from './Buried.astro';
 import Icon from './Icon.astro';
 import Soil from './Soil.astro';
 import SoundToggle from './SoundToggle.astro';
 import { identity, pageText } from '../config/site';
+
+interface Props { /** Amber growing out of the rock, on both sides. */ hasAmber?: boolean }
+const { hasAmber = false } = Astro.props;
 
 const { footer, navigation } = pageText;
 const outside = { target: '_blank', rel: 'noopener noreferrer' };
@@ -21,7 +25,14 @@ const groups = [
 ] as const;
 ---
 <footer class="footer">
-  <Soil depth={4} stones={9} glints={18} />
+  <Soil depth={4} glints={18}>
+    {hasAmber && (
+      <Fragment>
+        <span class="amber-glow"></span><span class="amber-glow amber-glow-right"></span>
+        <Buried thing="amber" /><Buried thing="amber" class="amber-right" />
+      </Fragment>
+    )}
+  </Soil>
   <div class="footer-inner">
     <div class="foot-brand">
       <a class="foot-name" id="foot-name" href="#top" aria-label={`${footer.name}, ${footer.backToTop}`}>

@@ -36,7 +36,7 @@
 @keyframes shooting-star {
   0% { opacity: 0; transform: rotate(-24deg) translateX(0); }
   1.5% { opacity: 1; }
-  7%, 100% { opacity: 0; transform: rotate(-24deg) translateX(-430px); }
+  7%, 100% { opacity: 0; transform: rotate(-24deg) translateX(var(--far, -430px)); }
 }
 .ridge-far { fill: #232338; }
 .ridge-near { fill: #1b1a29; }
@@ -44,19 +44,27 @@
 /* The last step between the grass and the dirt. Roots grow in front of it. */
 .ground-top { fill: #292215; }
 
+/* Only for the strip of sky on phones, see below. */
+.night-stars.is-strip { display: none; }
+
 @media (max-width: 1080px) {
+  /* Stays to the right of the text. */
+  .shooting-star { --far: -250px; top: 76px; right: 3%; width: 96px; }
   .hero-inner { grid-template-columns: minmax(0, 1fr); align-content: space-between; }
   .intro { padding-bottom: 0; }
   .camp { justify-content: center; }
 }
 
+/* From here the text covers the whole width, so there's a strip of sky above it that has everything. */
+@media (max-width: 790px) {
+  .hero { padding-top: 158px; }
+  .night-stars { clip-path: inset(0 0 calc(100% - 150px) 0); }
+  .night-stars.is-strip { display: block; }
+  .shooting-star { --far: -190px; top: 62px; right: 6%; width: 74px; }
+}
 @media (max-width: 660px) {
-  .hero { padding-top: 88px; }
   .hero-inner { gap: 24px; }
   .intro .cta-row { margin-top: 22px; }
-  /* The text covers the whole sky here, so only the top edge keeps its stars. */
-  .shooting-star { display: none; }
-  .night-stars { clip-path: inset(0 0 calc(100% - 92px) 0); }
   .intro h1 { margin-bottom: 18px; }
   .camp { flex-direction: column; align-items: center; gap: 18px; padding-bottom: 94px; }
 }

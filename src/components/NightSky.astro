@@ -15,6 +15,11 @@ const stars = Array.from({ length: 110 }, () => ({
 // Each layer twinkles at its own pace. Fading whole layers keeps the animation cheap.
 const starLayers = Array.from({ length: 6 }, (_, layer) => stars.filter((_, i) => i % 6 === layer));
 
+// Phones only have a strip of sky above the text, and see just the middle of the canvas. These fill it.
+const stripStars = Array.from({ length: 44 }, () => ({
+  x: Math.round(between(890, 1670)), y: Math.round(between(6, 146)), size: between(1.5, 3.4).toFixed(1), opacity: between(0.35, 1).toFixed(2),
+}));
+
 // A few stars burn out and turn up somewhere else. The script below picks the new spot.
 const wanderers = Array.from({ length: 16 }, () => {
   const seconds = between(5, 11);
@@ -24,11 +29,11 @@ const wanderers = Array.from({ length: 16 }, () => {
 // Constellations take turns (the last one shares its turn with the first): stars as [x, y], and which ones are connected. They stay on the side
 // without text. The last one only fits on very wide screens.
 const constellations = [
-  { name: 'dipper', place: 'left:63%;top:12%', stars: [[4, 22], [40, 12], [70, 28], [100, 42], [106, 80], [158, 86], [166, 48]], lines: [[0, 1, 2, 3, 4, 5, 6, 3]] },
-  { name: 'campfire', place: 'left:80%;top:9%', stars: [[80, 4], [112, 46], [80, 78], [48, 46], [36, 104], [124, 122], [124, 104], [36, 122]], lines: [[0, 1, 2, 3, 0], [4, 5], [6, 7]] },
-  { name: 'queen', place: 'left:70%;top:20%', stars: [[4, 30], [44, 78], [82, 34], [126, 84], [166, 22]], lines: [[0, 1, 2, 3, 4]] },
-  { name: 'fox', place: 'left:84%;top:17%', stars: [[20, 4], [44, 38], [96, 38], [120, 4], [126, 62], [70, 116], [14, 62]], lines: [[0, 1, 2, 3, 4, 5, 6, 0]] },
-  { name: 'arrow', place: 'left:1.5%;top:24%', stars: [[6, 112], [58, 72], [150, 10], [106, 14], [140, 52]], lines: [[0, 1, 2], [3, 2, 4]] },
+  { name: 'dipper', place: '--x:63%;--y:12%;--strip-x:52%;--tablet-y:100px', stars: [[4, 22], [40, 12], [70, 28], [100, 42], [106, 80], [158, 86], [166, 48]], lines: [[0, 1, 2, 3, 4, 5, 6, 3]] },
+  { name: 'campfire', place: '--x:80%;--y:9%;--strip-x:8%;--tablet-y:190px', stars: [[80, 4], [112, 46], [80, 78], [48, 46], [36, 104], [124, 122], [124, 104], [36, 122]], lines: [[0, 1, 2, 3, 0], [4, 5], [6, 7]] },
+  { name: 'queen', place: '--x:70%;--y:20%;--strip-x:58%;--tablet-y:130px', stars: [[4, 30], [44, 78], [82, 34], [126, 84], [166, 22]], lines: [[0, 1, 2, 3, 4]] },
+  { name: 'fox', place: '--x:84%;--y:17%;--strip-x:30%;--tablet-y:230px', stars: [[20, 4], [44, 38], [96, 38], [120, 4], [126, 62], [70, 116], [14, 62]], lines: [[0, 1, 2, 3, 4, 5, 6, 0]] },
+  { name: 'arrow', place: '--x:1.5%;--y:24%;--strip-x:0;--tablet-y:0', stars: [[6, 112], [58, 72], [150, 10], [106, 14], [140, 52]], lines: [[0, 1, 2], [3, 2, 4]] },
 ].map(({ stars: points, lines, ...rest }) => ({
   ...rest, points,
   // Every connection is its own bar that stretches from one star to the next, one after another.
@@ -116,11 +121,16 @@ const fireflies = Array.from({ length: 8 }, (_, i) => ({
       ))}
     </svg>
   ))}
-  {wanderers.map((style, i) => <i class={i > 2 ? 'wanderer is-extra' : 'wanderer'} style={style}></i>)}
+  {wanderers.map((style, i) => <i class={i > 7 ? 'wanderer is-extra' : 'wanderer'} style={style}></i>)}
   {constellations.map(({ name, place, points, bars }, i) => (
     <svg class={`constellation is-${name}`} viewBox="-6 -6 184 136" style={`${place};--turn:${i * 15}s`}>
       {bars.map(({ place: from, length, order }) => <g transform={from}><rect class="bar" style={`--order:${order}`} y="-0.5" width={length} height="1" /></g>)}
       {points.map(([x, y], star) => <rect x="-2.4" y="-2.4" width={4.8} height={4.8} transform={`translate(${x} ${y}) rotate(45) scale(${star % 3 ? 0.85 : 1.25})`} />)}
+    </svg>
+  ))}
+  {[0, 1].map((half) => (
+    <svg class="night-stars is-strip" viewBox="0 0 2560 520" width="2560" height="520" style={`animation-duration:${half ? 5.3 : 3.7}s;animation-delay:${half ? -2 : 0}s`}>
+      {stripStars.filter((_, i) => i % 2 === half).map(({ x, y, size, opacity }) => <rect {...{ x, y, opacity }} width={size} height={size} transform={`rotate(45 ${x} ${y})`} />)}
     </svg>
   ))}
   <span class="shooting-star"></span>
@@ -150,22 +160,29 @@ const fireflies = Array.from({ length: 8 }, (_, i) => ({
 
 <script>
   const sky = document.querySelector<HTMLElement>('.night');
-  const text = document.querySelector<HTMLElement>('.intro');
+  const words = document.querySelectorAll<HTMLElement>('.intro > :not(.cta-row), .intro .btn');
+  const sign = document.querySelector('.status-card');
 
-  // Anywhere in the sky that isn't behind the menu or the text. On phones that's only the thin
-  // strip between the two.
+  // Anywhere in the sky that isn't behind the menu, a line of text, a button or the sign.
   function findSpot(): [number, number] {
     const bounds = sky!.getBoundingClientRect();
-    const words = text?.getBoundingClientRect();
-    const isPhone = bounds.width <= 660;
-    for (let tries = 0; tries < 20; tries += 1) {
-      const x = Math.random() * 0.98 * bounds.width;
-      const y = isPhone ? 52 + Math.random() * 22 : 68 + Math.random() * bounds.height * 0.4;
-      const isBehindText = words && x < words.right - bounds.left + 20 && x > words.left - bounds.left - 20
-        && y > words.top - bounds.top - (isPhone ? 0 : 20);
-      if (!isBehindText) return [x, y];
+    const taken = [...words].flatMap((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      // Line by line, so the room next to a short line counts too.
+      return element.matches('.btn') ? [element.getBoundingClientRect()] : [...range.getClientRects()];
+    });
+    const isStacked = bounds.width <= 1080;
+    const lowest = isStacked && sign ? sign.getBoundingClientRect().top - bounds.top - 14 : bounds.height * 0.4 + 68;
+    for (let tries = 0; tries < 40; tries += 1) {
+      const x = (0.01 + Math.random() * 0.97) * bounds.width;
+      const y = 60 + Math.random() * (lowest - 60);
+      const gap = 12;
+      const isTaken = taken.some((box) => x > box.left - bounds.left - gap && x < box.right - bounds.left + gap
+        && y > box.top - bounds.top - gap && y < box.bottom - bounds.top + gap);
+      if (!isTaken) return [x, y];
     }
-    return [bounds.width * 0.9, isPhone ? 60 : 80];
+    return [bounds.width * 0.9, 70];
   }
 
   const move = (star: HTMLElement) => {

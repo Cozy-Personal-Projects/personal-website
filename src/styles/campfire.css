@@ -23,6 +23,11 @@
   background: radial-gradient(closest-side, rgba(255, 138, 31, 0.36), rgba(247, 59, 1, 0.13) 48%, transparent);
   opacity: calc(0.22 + var(--heat) * 0.78); pointer-events: none;
 }
+/* Lights up when a log lands. The script fades it in and out. */
+.fire-flash {
+  position: absolute; left: 50%; bottom: -9em; width: 72em; height: 56em; margin-left: -36em;
+  background: radial-gradient(closest-side, rgba(255, 214, 120, 0.5), rgba(255, 138, 31, 0.24) 45%, transparent); opacity: 0; pointer-events: none;
+}
 .fire {
   position: relative; display: block; width: 26em; height: 38em; padding: 0;
   border: 0; border-radius: 12px; background: none; font-size: inherit; cursor: pointer;
@@ -103,23 +108,21 @@
 .coals i:nth-child(3) { left: 1em; bottom: 0.7em; animation-delay: -2.1s; }
 @keyframes coal { to { opacity: 0.5; } }
 
-/* Sparks fly when a log goes on. When the fire is out, three of them turn into smoke. */
+/* What flies off when a log lands, all made by the script. The tongues of flame are behind the logs. */
+.embers { z-index: 5; left: 50%; bottom: 8em; }
+.licks { z-index: 1; left: 50%; bottom: 9em; clip-path: inset(-60em -30em -2.1em); }
 .sparks { z-index: 4; left: 50%; bottom: 9em; }
 .sparks i { width: 0.75em; height: 0.75em; background: #fd8d01; opacity: 0; }
-.is-flaring .sparks i { animation: spark 1.3s ease-out 2; }
 .sparks i:nth-child(1) { --drift: -5em; }
-.sparks i:nth-child(2) { --drift: 4em; animation-delay: 0.2s; }
-.sparks i:nth-child(3) { --drift: -2em; animation-delay: 0.45s; }
-.sparks i:nth-child(4) { --drift: 8em; }
-.sparks i:nth-child(5) { --drift: -9em; }
-.sparks i:nth-child(6) { --drift: 1em; }
+.sparks i:nth-child(2) { --drift: 4em; }
+.sparks i:nth-child(3) { --drift: -2em; }
 @keyframes spark {
   0% { opacity: 0; transform: translate(0, 0) rotate(45deg); }
   12% { opacity: 1; }
   100% { opacity: 0; transform: translate(var(--drift), -27em) rotate(45deg) scale(0.3); }
 }
 /* When the fire is out, the sparks become a little smoke. */
-.hero[data-fire='offline'] .fire:not(.is-flaring) .sparks i:nth-child(-n + 3) { width: 1.6em; height: 1.6em; background: #6d6673; animation: spark 7s ease-out infinite; }
+.hero[data-fire='offline'] .fire:not(.is-flaring) .sparks i { width: 1.6em; height: 1.6em; background: #6d6673; animation: spark 7s ease-out infinite; }
 .hero[data-fire='offline'] .fire:not(.is-flaring) .sparks i:nth-child(2) { animation-delay: -2.3s; }
 .hero[data-fire='offline'] .fire:not(.is-flaring) .sparks i:nth-child(3) { animation-delay: -4.6s; }
 

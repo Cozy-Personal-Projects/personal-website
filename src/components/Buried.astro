@@ -102,6 +102,10 @@ const motes = [[34, 62, 6, 0], [88, 40, 7.4, 2.6], [122, 78, 6.7, 4.4]];
     <path d="M58 62 63 70 58 78 53 70z" fill="#ffdf6b" />
     <path class="gleam" d="M44 40 66 6 62 48 58 120H40z" /><path class="gleam" style="animation-delay:-5.4s" d="M66 6 86 44 84 120H68z" />
     <path class="gleam" style="animation-delay:-4.8s" d="M80 120 90 66 112 40 107 120z" />
+    {/* The rocks it grows out of. */}
+    <path d="M-17 126-10 111 12 101 37 107 50 124 42 135-8 134zM98 125 103 112 127 103 153 110 166 126 157 135 106 134z" fill="#1b1411" />
+    <path d="M-10 111 12 101 37 107 16 116zM103 112 127 103 153 110 129 118z" fill="#3d2717" /><path d="M-17 126-10 111 16 116 12 134-8 134zM98 125 103 112 129 118 124 135 106 134z" fill="#291c14" />
+    <path d="M38 128 47 114 73 107 98 114 107 127 97 137 48 137z" fill="#15100e" /><path d="M47 114 73 107 98 114 71 121z" fill="#4a2e19" /><path d="M38 128 47 114 71 121 66 137 48 137z" fill="#241913" />
     {motes.map(([x, y, time, delay]) => <g transform={`translate(${x} ${y})`}><path class="mote" style={`animation-duration:${time}s;animation-delay:${-delay}s`} d="M0-2.600 2.600 0 0 2.600-2.600 0z" /></g>)}
     {sparkles.map(([x, y, size, time, delay]) => (
       <g transform={`translate(${x} ${y}) scale(${size})`}>

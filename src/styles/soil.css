@@ -26,9 +26,9 @@
 .soil-4 .soil-glints { height: 84px; }
 .soil-glints + .soil-glints { animation-duration: 6.1s; animation-delay: -3s; }
 
-/* Solid rock, coming out of the dark at the top. */
-.bedrock { inset: 0; overflow: hidden; mask-image: linear-gradient(transparent, #000 90px); }
-.bedrock img { position: absolute; top: 0; left: 50%; width: max(2560px, 100%); max-width: none; height: max(860px, 100%); object-fit: cover; object-position: 50% 0; transform: translateX(-50%); }
+/* Solid rock. Its jagged top breaks through into the soil above, with rubble on top of it. */
+.bedrock { inset: -130px 0 0; overflow: hidden; }
+.bedrock img { position: absolute; top: 0; left: 50%; width: max(2560px, 100%); max-width: none; height: max(990px, 100%); object-fit: cover; object-position: 50% 0; transform: translateX(-50%); }
 
 /* They fade in from the soil, so they don't start with a hard edge under the grass. */
 .root-zone { position: absolute; inset: 0; }
@@ -36,6 +36,8 @@
 .roots { fill: #3a2617; mask-image: linear-gradient(transparent 22px, #000 72px); }
 .roots .lit { fill: #4a3220; }
 
+/* Room for the rubble, and the crystals under the letter. */
+#contact { padding-bottom: 170px; }
 /* Room for the roots. */
 #designs { padding-top: clamp(140px, 16vw, 200px); }
 
@@ -44,10 +46,10 @@
 .controller { bottom: 104px; left: 5%; width: 104px; }
 .bone { top: 34px; left: 13%; width: 104px; }
 .fossil { top: 30px; right: 11%; width: 80px; }
-.amber { bottom: 58px; left: 2.5%; width: clamp(78px, 11vw, 150px); }
-.amber-right { right: 3%; bottom: 66px; left: auto; width: clamp(60px, 9vw, 124px); transform: scaleX(-1); }
+.amber { bottom: calc(100% + 40px); left: 2.5%; width: clamp(78px, 11vw, 150px); }
+.amber-right { right: 3%; bottom: calc(100% + 48px); left: auto; width: clamp(60px, 9vw, 124px); transform: scaleX(-1); }
 .amber-glow {
-  bottom: -56px; left: calc(2.5% - 130px); width: 420px; height: 320px;
+  bottom: calc(100% - 66px); left: calc(2.5% - 130px); width: 420px; height: 320px;
   background: radial-gradient(closest-side, rgba(255, 138, 31, 0.24), transparent); animation: amber-glow 5s ease-in-out infinite alternate;
 }
 .amber-glow-right { right: calc(3% - 140px); left: auto; width: 380px; }
@@ -67,8 +69,8 @@
   .controller { display: none; }
   .bone { top: 14px; left: 8%; width: 70px; }
   .fossil { top: 8px; right: 9%; width: 52px; }
-  /* Room for the crystals under the letter. */
-  #contact { padding-bottom: 150px; }
-  .amber { bottom: 42px; width: 66px; }
-  .amber-right { bottom: 46px; width: 52px; }
+  .amber { bottom: calc(100% + 52px); width: 66px; }
+  .amber-right { bottom: calc(100% + 58px); width: 52px; }
+  .amber-glow { left: -90px; width: 260px; height: 220px; bottom: calc(100% - 30px); }
+  .amber-glow-right { right: -90px; left: auto; }
 }

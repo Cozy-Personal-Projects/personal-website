@@ -47,8 +47,8 @@ const glints = Array.from({ length: glintCount }, () => ({
 }));
 ---
 <div class={`soil soil-${depth}`} aria-hidden="true">
-  {depth === 4 && <span class="bedrock"><img src="/bedrock.svg" alt="" width="2560" height="860" loading="lazy" decoding="async" /></span>}
-  {depth > 1 && (
+  {depth === 4 && <span class="bedrock"><img src="/bedrock.svg" alt="" width="2560" height="990" loading="lazy" decoding="async" /></span>}
+  {(depth === 2 || depth === 3) && (
     <svg class="soil-edge" viewBox="0 0 2560 100" preserveAspectRatio="none">
       <path class="soil-step" d={edge(18, 9)} />
       <path class="soil-step" d={edge(46, 8)} />
@@ -76,6 +76,7 @@ const glints = Array.from({ length: glintCount }, () => ({
   // Nothing underground needs to move while it's out of view.
   const observer = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
     target.classList.toggle('is-offscreen', !isIntersecting);
-  }));
+    // The amber sticks out above its layer.
+  }), { rootMargin: '180px 0px' });
   document.querySelectorAll('.soil').forEach((soil) => observer.observe(soil));
 </script>

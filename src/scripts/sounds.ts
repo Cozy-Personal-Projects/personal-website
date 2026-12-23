@@ -57,11 +57,11 @@ export const sounds = recipes({
   knock: [['knock'], ({ clip }) => clip('knock', { volume: 0.62 })],
   /** Small links. */
   tap: [['tap'], ({ clip }) => clip('tap', { volume: 0.42, rate: 1.3 })],
-  /** A log lands on the fire and rolls onto the others. It's still falling when this starts. */
+  /** A log lands on the fire and bounces twice. It's still in the air when this starts, see Campfire. */
   log: [['log', 'knock'], ({ clip }) => {
-    clip('log', { at: 0.17, volume: 0.95, rate: 0.85 });
-    clip('knock', { at: 0.29, volume: 0.34, rate: 0.72 });
-    clip('knock', { at: 0.4, volume: 0.16, rate: 0.8 });
+    clip('log', { at: 0.39, volume: 0.95, rate: 0.85 });
+    clip('knock', { at: 0.64, volume: 0.34, rate: 0.72 });
+    clip('knock', { at: 0.8, volume: 0.16, rate: 0.8 });
   }],
   /** The sign, leaning on its post. */
   creak: [['creak'], ({ clip }) => clip('creak', { volume: 0.4, rate: 0.85 })],

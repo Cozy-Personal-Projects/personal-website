@@ -3,15 +3,18 @@ import { pageText } from '../config/site';
 ---
 <div class="campfire">
   <span class="fire-glow" aria-hidden="true"></span>
+  <span class="fire-flash" id="fire-flash" aria-hidden="true"></span>
   <div class="moth" aria-hidden="true"><div><i></i></div></div>
   <button class="fire" id="fire" type="button" aria-label={pageText.hero.fireLabel}>
     <span class="pile">
       <span class="log log-back"></span>
       <span class="coals"><i></i><i></i><i></i></span>
       <span class="flames"><b><i></i><i></i><i></i><i></i></b></span>
+      <span class="licks" id="licks"></span>
       <span class="log log-new" id="new-log"></span>
       <span class="log log-front"></span>
-      <span class="sparks"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="sparks"><i></i><i></i><i></i></span>
+      <span class="embers" id="embers"></span>
     </span>
   </button>
   <p class="fire-hint" aria-hidden="true"><span>{pageText.hero.fireHint}</span><span>{pageText.hero.fireHintTouch}</span></p>
@@ -23,13 +26,21 @@ import { pageText } from '../config/site';
   const fire = document.getElementById('fire') as HTMLButtonElement;
   const campfire = fire.closest<HTMLElement>('.campfire')!;
   const newLog = document.getElementById('new-log')!;
+  const embers = document.getElementById('embers')!;
+  const licks = document.getElementById('licks')!;
+  const flash = document.getElementById('fire-flash')!;
+  const [pile, flames, logBack, logFront] = ['.pile', '.flames', '.log-back', '.log-front'].map((part) => fire.querySelector<HTMLElement>(part)!);
   const isStill = window.matchMedia('(prefers-reduced-motion: reduce)');
   const flareDuration = 2600;
-  const fallDuration = 190;
+  /** How long a log is in the air. The sound in sounds.ts is timed to it. */
+  const flight = 400;
   /** Any more than this and the flames would leave the page. */
   const mostLogs = 3;
+  /** Enough for a few logs at once, without filling the page when someone keeps clicking. */
+  const mostEmbers = 110;
+  const between = (low: number, high: number) => low + Math.random() * (high - low);
+  const pick = <T,>(options: T[]) => options[Math.floor(Math.random() * options.length)];
   let flareTimer = 0;
-  let landTimer = 0;
   let logs = 0;
 
   function flare() {
@@ -44,32 +55,111 @@ import { pageText } from '../config/site';
     }, flareDuration + logs * 500);
   }
 
-  // Falls in from the side, bounces once, then sinks into the flames.
+  /** Something that flies off and is gone. Only moved and faded, so the graphics card does the work. */
+  function fling(parent: HTMLElement, size: number, color: string, frames: Keyframe[], timing: KeyframeAnimationOptions) {
+    const bit = document.createElement('i');
+    bit.style.cssText = `width:${size}em;height:${size}em;margin:${-size / 2}em;background:${color}`;
+    parent.append(bit);
+    bit.animate(frames, { fill: 'backwards', ...timing }).finished.then(() => bit.remove(), () => bit.remove());
+  }
+
+  function burst() {
+    const room = mostEmbers - embers.childElementCount;
+    const isSmall = window.innerWidth <= 660;
+    const count = Math.min(room, (isSmall ? 24 : 32) + logs * 6);
+    // The whole fire is smaller on phones, and sparks would be specks.
+    const grow = isSmall ? 1.3 : 1;
+    for (let i = 0; i < count; i += 1) {
+      const side = between(-1, 1);
+      const isEmber = i % 5 < 2;
+      const color = pick(['#fddc02', '#febb01', '#fd8d01', '#fd8d01', '#f73b01']);
+      const steps = Array.from({ length: 9 }, (_, step) => step / 8);
+      if (isEmber) {
+        // Hot air carries these up, swaying, until they burn out.
+        const [height, sway, phase] = [between(24, 42), between(0.8, 2.6), between(0, 6)];
+        fling(embers, between(0.5, 0.95) * grow, color, steps.map((t) => ({
+          opacity: t < 0.55 ? 1 : (1 - t) / 0.45,
+          transform: `translate(${side * 6 + side * 11 * t + Math.sin(phase + t * 9) * sway * t}em, ${-height * (1 - (1 - t) ** 1.7)}em) rotate(45deg) scale(${1 - t * 0.6})`,
+        })), { duration: between(1300, 2500), delay: between(0, 260) });
+      } else {
+        // And these get knocked out, and fall back down around the fire.
+        const [height, far, end] = [between(12, 30), Math.sign(side) * between(7, 25), between(2, 8)];
+        fling(embers, between(0.6, 1.35) * grow, color, steps.map((t) => ({
+          opacity: t < 0.75 ? 1 : (1 - t) / 0.25,
+          transform: `translate(${far * t}em, ${-4 * height * t * (1 - t) + end * t * t}em) rotate(${45 + side * 260 * t}deg) scale(${1 - t * 0.55})`,
+        })), { duration: between(700, 1250), delay: between(0, 60) });
+      }
+    }
+    // Tongues of flame that shoot up around it.
+    [-1, 1, -0.45, 0.5].slice(0, 2 + logs).forEach((side, i) => {
+      const height = between(17, 25) - Math.abs(side) * 5;
+      fling(licks, between(6.5, 9.5), i % 2 ? '#fd8d01' : '#febb01', [
+        { transform: `translate(${side * 3}em, 4em) rotate(45deg) scale(0.3)`, easing: 'ease-out' },
+        { transform: `translate(${side * 8}em, ${-height * 0.45}em) rotate(45deg) scale(1)`, offset: 0.35 },
+        { transform: `translate(${side * 6.5}em, ${-height}em) rotate(45deg) scale(0)` },
+      ], { duration: between(520, 780), delay: i * 55 });
+    });
+    // Ash puffs out at the bottom.
+    [-1, 1, -0.7, 0.7].forEach((side) => fling(embers, between(1, 1.9), '#85705f', [
+      { opacity: 0.55, transform: `translate(${side * 8}em, 3.4em) rotate(45deg) scale(0.4)`, easing: 'cubic-bezier(0.1, 0.7, 0.4, 1)' },
+      { opacity: 0, transform: `translate(${side * between(13, 18)}em, ${between(0, 2.6)}em) rotate(${45 + side * 80}deg) scale(1.5)` },
+    ], { duration: between(550, 850) }));
+  }
+
+  /** Everything the log hits when it lands. */
+  function land() {
+    flare();
+    burst();
+    // The pile takes the hit, and both logs jump.
+    pile.animate({ scale: ['1 1', '1.05 0.92', '0.98 1.04', '1 1'], easing: 'ease-out' }, { duration: 340 });
+    logFront.animate({ rotate: ['0deg', '-4.5deg', '2deg', '0deg'], translate: ['0 0', '0 0.5em', '0 -0.3em', '0 0'] }, { duration: 380, easing: 'ease-out' });
+    logBack.animate({ rotate: ['0deg', '4deg', '-1.8deg', '0deg'], translate: ['0 0', '0 0.4em', '0 -0.2em', '0 0'] }, { duration: 420, easing: 'ease-out' });
+    // The flames duck under it, then shoot up and flicker.
+    flames.animate({
+      scale: ['1 1', '1.12 0.74', '0.92 1.34', '1.1 1.02', '0.96 1.17', '1.05 0.98', '1 1'], offset: [0, 0.08, 0.27, 0.45, 0.63, 0.82, 1],
+    }, { duration: 1050, easing: 'ease-in-out' });
+    flash.animate({ opacity: [0, 1, 0.45, 0.8, 0.3, 0.5, 0], scale: [0.55, 1, 0.96, 1.08, 1, 1.05, 1.1], offset: [0, 0.07, 0.22, 0.34, 0.52, 0.66, 1] }, { duration: 1500 });
+  }
+
+  // Tossed in from the side in an arc, spinning. It lands on the pile, bounces twice, and burns up.
   function throwLog() {
-    const side = Math.random() < 0.5 ? -1 : 1;
-    const lying = side * (4 + Math.random() * 8);
-    newLog.getAnimations().forEach((animation) => animation.cancel());
-    newLog.animate([
-      { opacity: 1, transform: `translate(${side * 11}em, -31em) rotate(${side * 75}deg)`, easing: 'cubic-bezier(0.5, 0, 1, 0.8)' },
-      { opacity: 1, transform: `translate(0, -3em) rotate(${lying}deg)`, offset: 0.16, easing: 'ease-out' },
-      { opacity: 1, transform: `translate(${side * -0.6}em, -4.6em) rotate(${lying * 0.4}deg)`, offset: 0.24, easing: 'ease-in' },
-      { opacity: 1, transform: `translate(${side * -0.8}em, -2.8em) rotate(${lying * 0.8}deg)`, offset: 0.33 },
-      { opacity: 1, transform: `translate(${side * -0.8}em, -2.4em) rotate(${lying * 0.8}deg)`, offset: 0.7 },
-      { opacity: 0, transform: `translate(${side * -0.8}em, -0.4em) rotate(${lying * 0.8}deg) scale(0.9)` },
-    ], { duration: fallDuration / 0.16 });
+    const side = pick([-1, 1]);
+    const lying = side * between(3, 9);
+    const from = { x: side * 21, y: -5, turn: lying - side * between(150, 215) };
+    const rest = -2.6;
+    const arc = between(13, 16);
+    const log = newLog.cloneNode() as HTMLElement;
+    log.removeAttribute('id');
+    newLog.after(log);
+
+    const frames: { at: number; x: number; y: number; turn: number; opacity?: number; size?: number }[] = [];
+    for (let t = 0; t <= 1; t += 0.1) {
+      frames.push({ at: flight * t, x: from.x * (1 - t), y: from.y + (rest - from.y) * t - 4 * arc * t * (1 - t), turn: from.turn + (lying - from.turn) * t, opacity: Math.min(1, t * 8) });
+    }
+    let [at, x] = [flight, 0];
+    [[250, 4.4, -6], [160, 1.4, 3]].forEach(([time, height, tilt]) => {
+      for (let t = 0.2; t <= 1.01; t += 0.2) {
+        frames.push({ at: at + time * t, x: x - side * 0.7 * t, y: rest - 4 * height * t * (1 - t), turn: lying + side * tilt * Math.sin(Math.PI * t) });
+      }
+      at += time;
+      x -= side * 0.7;
+    });
+    const end = at + 900;
+    frames.push({ at: at + 380, x, y: rest + 0.3, turn: lying }, { at: end, x, y: rest + 2.6, turn: lying, opacity: 0, size: 0.86 });
+    log.animate(frames.map(({ at: time, x: left, y, turn, opacity = 1, size = 1 }) => ({
+      offset: time / end, opacity, transform: `translate(${left.toFixed(2)}em, ${y.toFixed(2)}em) rotate(${turn.toFixed(1)}deg) scale(${size})`,
+    })), { duration: end }).finished.then(() => log.remove(), () => log.remove());
+    // It starts to glow once it's in the fire, and ends up charred.
+    log.animate({ backgroundColor: ['#8a4a36', '#d9621c', '#43211a'], offset: [0, 0.45, 1] }, { duration: end - flight, delay: flight, fill: 'forwards' });
+    window.setTimeout(land, flight);
   }
 
   fire.addEventListener('click', () => {
     play('log');
     burn();
     campfire.classList.add('is-fed');
-    window.clearTimeout(landTimer);
-    if (isStill.matches) {
-      flare();
-      return;
-    }
-    throwLog();
-    landTimer = window.setTimeout(flare, fallDuration);
+    if (isStill.matches) flare();
+    else throwLog();
   });
 
   const scene = fire.closest('.hero');
