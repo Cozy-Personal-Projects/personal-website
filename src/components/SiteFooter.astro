@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
 import Soil from './Soil.astro';
 import SoundToggle from './SoundToggle.astro';
 import { identity, pageText } from '../config/site';
@@ -8,16 +9,16 @@ const { footer, navigation } = pageText;
 const outside = { target: '_blank', rel: 'noopener noreferrer' };
 const groups = [
   { title: footer.hereTitle, links: [
-    { text: navigation.designs, href: '/#designs' },
-    { text: navigation.about, href: '/#about' },
-    { text: navigation.contact, href: '/#contact' },
+    { icon: 'stuff', text: navigation.designs, href: '/#designs' },
+    { icon: 'fire', text: navigation.about, href: '/#about' },
+    { icon: 'letter', text: navigation.contact, href: '/#contact' },
   ] },
   { title: footer.elsewhereTitle, links: [
-    { text: footer.discord, href: identity.discordProfile, ...outside },
-    { text: footer.github, href: 'https://github.com/Cozy-Personal-Projects/personal-website', ...outside, 'aria-label': footer.githubLink },
-    { text: footer.email, href: `mailto:${identity.email}` },
+    { icon: 'discord', text: footer.discord, href: identity.discordProfile, ...outside },
+    { icon: 'github', text: footer.github, href: 'https://github.com/Cozy-Personal-Projects/personal-website', ...outside, 'aria-label': footer.githubLink },
+    { icon: 'email', text: footer.email, href: `mailto:${identity.email}` },
   ] },
-];
+] as const;
 ---
 <footer class="footer">
   <Soil depth={4} stones={34} glints={18} />
@@ -30,7 +31,7 @@ const groups = [
       {groups.map(({ title, links }) => (
         <div>
           <p>{title}</p>
-          <ul>{links.map(({ text, ...link }) => <li><a {...link}>{text}</a></li>)}</ul>
+          <ul>{links.map(({ icon, text, ...link }) => <li><a {...link}><Icon name={icon} />{text}</a></li>)}</ul>
         </div>
       ))}
     </nav>

@@ -2,10 +2,12 @@
 import { getImage, Image } from 'astro:assets';
 import { getCollection, getEntries, getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Buried from '../../components/Buried.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import ProjectArt from '../../components/ProjectArt.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import SiteNav from '../../components/SiteNav.astro';
+import Soil from '../../components/Soil.astro';
 import { identity, pageText } from '../../config/site';
 import { discordEmbed } from '../../utils/discord-embed';
 
@@ -60,6 +62,7 @@ const kinds = [...new Set(projects.map(({ data }) => `${data.kind}, ${data.year}
   <SiteNav />
 
   <main class="story" id="content" tabindex="-1">
+    <Soil depth={1} stones={80}><Buried thing={story.data.buried} /></Soil>
     <article class="wrap">
       <header class="story-head">
         <a class="btn btn-small btn-back" href={`/#${projects[0].id}`}>{pageText.story.back}</a>

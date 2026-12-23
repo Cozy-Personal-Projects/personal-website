@@ -18,7 +18,7 @@
 .logo img { width: auto; height: 36px; }
 .links { display: flex; gap: clamp(6px, 2vw, 22px); margin-left: auto; }
 .nav-sound { margin: 0 -10px 0 -8px; }
-.links a { position: relative; display: flex; align-items: center; min-height: 44px; padding: 9px 10px; color: var(--text); font-weight: 500; }
+.links a { position: relative; display: flex; align-items: center; min-height: 44px; padding: 9px 10px; color: var(--text); font-weight: 500; white-space: nowrap; }
 /* A rough stroke under the word, cut like the buttons. */
 .links a::after {
   content: ''; position: absolute; left: 8px; right: 8px; bottom: 5px; height: 5px; background: var(--accent);
@@ -35,5 +35,5 @@
 }
 /* No room for it on the smallest phones. There's another one in the footer. */
 @media (max-width: 359px) {
-  .nav-sound { display: none; }
+  .nav .nav-sound { display: none; }
 }

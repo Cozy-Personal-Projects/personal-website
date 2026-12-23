@@ -11,8 +11,10 @@
 .footer-links { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .footer-links p { margin-bottom: 6px; color: var(--muted); font-size: 0.95rem; }
 .footer-links ul { margin: 0; padding: 0; list-style: none; }
-.footer-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.2rem; font-weight: 500; transition: color var(--motion-navigation-hover-duration); }
+.footer-links a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 1.2rem; font-weight: 500; transition: color var(--motion-navigation-hover-duration); }
 .footer-links a:hover { color: var(--accent); }
+.footer-links .icon { flex: none; width: 20px; height: 20px; fill: var(--muted); transition: fill var(--motion-navigation-hover-duration), transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.6); }
+.footer-links a:hover .icon { fill: var(--accent); transform: rotate(-8deg) scale(1.12); }
 .footer-end { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
 .footer-year { margin-left: auto; color: var(--muted); }
 

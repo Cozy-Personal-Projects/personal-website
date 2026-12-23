@@ -1,5 +1,9 @@
 /* A page about one project, at /stuff/… */
 .story { padding: 130px var(--pad) 180px; background: linear-gradient(var(--sky-top), var(--soil-1) 460px, #100b0a); }
+/* The page starts under the open sky, so the stones only turn up further down. */
+.story .soil { background: none; }
+.story .soil-stones { mask-image: linear-gradient(transparent 300px, #000 620px); opacity: 0.8; }
+.story .buried { top: 330px; right: max(9%, 50% - 480px); bottom: auto; left: auto; }
 .story-head { display: grid; justify-items: start; gap: 14px; }
 .story-head h1 { max-width: 16ch; margin-top: 22px; font-size: clamp(2.5rem, 6vw, 4.6rem); letter-spacing: -0.035em; line-height: 1; text-wrap: balance; }
 .story-text { display: grid; gap: 16px; max-width: 58ch; margin: 30px 0 72px; font-size: 1.15rem; text-wrap: pretty; }
@@ -19,6 +23,8 @@
 
 @media (max-width: 700px) {
   .story { padding-top: 100px; }
+  .story .buried { top: 104px; right: 6%; }
+  .story .controller { display: block; width: 74px; }
   .story-text { margin-bottom: 52px; }
   .closeups, .story-next { margin-top: 76px; }
 }

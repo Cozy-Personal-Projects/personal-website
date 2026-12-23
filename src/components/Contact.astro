@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Buried from './Buried.astro';
+import Icon from './Icon.astro';
 import Soil from './Soil.astro';
 import { identity, pageText } from '../config/site';
 
@@ -18,7 +19,7 @@ const { discordName: discord, email } = identity;
       {pageText.contact.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
     </div>
     <div class="postcard-address">
-      <span class="stamp" aria-hidden="true"><Image src="/favicon.png" alt="" width={64} height={64} loading="lazy" /></span>
+      <span class="stamp" data-poke="stamp" aria-hidden="true"><Image src="/favicon.png" alt="" width={64} height={64} loading="lazy" /></span>
       <dl>
         {[
           { label: pageText.contact.discordLabel, value: `@${discord}`, copy: discord },
@@ -36,7 +37,7 @@ const { discordName: discord, email } = identity;
         ))}
       </dl>
       <p class="sr-only" id="copy-result" role="status"></p>
-      <a class="btn btn-main btn-next" href={identity.discordProfile} target="_blank" rel="noopener noreferrer">{pageText.contact.openDiscord}</a>
+      <a class="btn btn-main btn-next" href={identity.discordProfile} target="_blank" rel="noopener noreferrer"><Icon name="discord" />{pageText.contact.openDiscord}</a>
     </div>
   </div>
 </section>

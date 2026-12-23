@@ -1,8 +1,9 @@
 ---
-title: 'Morning, a soda that doesn''t exist'
+title: 'Morning, a soda that doesn’t exist'
 description: 'Four labels for a made-up soda brand, one for each flavour.'
 order: 2
 projects: ['morning-soda']
+buried: fossil
 closeups:
   - { project: 'morning-soda', x: 12.5, y: 50, zoom: 4, caption: 'lemon' }
   - { project: 'morning-soda', x: 37.5, y: 50, zoom: 4, caption: 'ginger & lime' }

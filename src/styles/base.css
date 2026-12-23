@@ -34,7 +34,10 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 /* The gutter keeps the page from shifting sideways when the image viewer locks scrolling. */
-html { scroll-behavior: smooth; scroll-padding-top: 90px; scrollbar-gutter: stable; }
+html { scroll-behavior: smooth; scroll-padding-top: 90px; scrollbar-gutter: stable; scrollbar-color: #743d2e #120b08; }
+/* Nothing to scroll or open there, so the empty gutter would only be a stripe. */
+html:has(.lost) { scrollbar-gutter: auto; }
+::selection { background: var(--accent); color: var(--ink); }
 body {
   margin: 0;
   background: var(--bg);
@@ -62,9 +65,15 @@ main:focus { outline: none; }
 .muted { color: var(--muted); }
 main, .footer { position: relative; z-index: 1; }
 
+/* Pages fade into each other instead of flashing. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root) { animation-duration: 0.22s; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition: none !important; animation: none !important; }
+  *, *::before, *::after, ::backdrop { transition: none !important; animation: none !important; }
 }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

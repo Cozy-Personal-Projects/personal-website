@@ -51,6 +51,8 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
   </head>
   <body>
     <a class="skip-link" href="#content">{pageText.navigation.skip}</a>

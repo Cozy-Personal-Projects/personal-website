@@ -27,6 +27,8 @@ const stories = defineCollection({
     description: z.string(),
     order: z.number(),
     projects: z.array(reference('projects')).min(1),
+    /** Something to find in the dirt next to the text. */
+    buried: z.enum(['worm', 'game', 'controller', 'bone', 'fossil']),
     /** Zoomed-in pieces of the image. `x` and `y` are the point to look at, in percent. */
     closeups: z.array(z.object({
       project: reference('projects'),

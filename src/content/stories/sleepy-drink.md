@@ -3,6 +3,7 @@ title: 'Sleepy, and its opposite'
 description: 'Labels for a made-up drink called Sleepy, plus a morning version called Fresh.'
 order: 3
 projects: ['sleepy-drink']
+buried: worm
 closeups:
   - { project: 'sleepy-drink', x: 12.5, y: 66, zoom: 4, caption: 'the calm one, just clouds' }
   - { project: 'sleepy-drink', x: 37.5, y: 17, zoom: 4, caption: 'goodnight' }

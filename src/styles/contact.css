@@ -11,8 +11,10 @@
 .stamp {
   display: grid; place-items: center; justify-self: end; width: 92px; height: 108px; border: 7px solid transparent;
   background: linear-gradient(var(--sky-middle), var(--sky-low)) padding-box, radial-gradient(circle, transparent 3px, #fffaf0 3.5px) -5px -5px / 10px 10px border-box;
-  filter: drop-shadow(0 1px 1px rgba(43, 29, 20, 0.45)); transform: rotate(3deg);
+  filter: drop-shadow(0 1px 1px rgba(43, 29, 20, 0.45)); transform: rotate(3deg); cursor: pointer;
 }
+.stamp.is-poked { animation: stamped 0.32s ease-out; }
+@keyframes stamped { 0% { scale: 1; } 25% { scale: 0.9; } 60% { scale: 1.04; } }
 .stamp img { width: 52px; height: 52px; }
 .postcard dl { display: grid; gap: 14px; width: 100%; margin: 0; }
 .postcard dl div { padding-bottom: 6px; border-bottom: 2px solid rgba(43, 29, 20, 0.2); }
@@ -41,6 +43,11 @@
   /* Leaves room for the stamp next to the title. */
   .postcard-message h2 { min-height: 74px; margin: 0; padding-right: 90px; }
   .postcard-address { padding: 26px 0 0; border-top: 2px solid rgba(43, 29, 20, 0.2); border-left: 0; }
+  /* Keeps the email and its button on one line. */
+  .postcard dd { gap: 0 6px; font-size: 0.96rem; }
+  .copy { margin-left: auto; padding: 0; }
+  .copy span { padding-inline: 10px; }
+  .postcard .btn { gap: 8px; padding-inline: 16px 28px; font-size: 1.04rem; }
   .stamp { position: absolute; top: 20px; right: 20px; width: 70px; height: 82px; }
   .stamp img { width: 38px; height: 38px; }
 }
