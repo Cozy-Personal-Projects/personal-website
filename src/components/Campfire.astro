@@ -224,14 +224,18 @@ import { pageText } from '../config/site';
         offset: time / at, transform: `translate(${x.toFixed(2)}em, ${y.toFixed(2)}em) rotate(${turn.toFixed(1)}deg)`,
       })), { duration: at, delay: flight, fill: 'forwards' });
 
-      // The fire eats its way out from the break. First the wood goes, then the glow behind it.
-      const lit = flight + at - 120;
+      // It lies there for a moment before it catches. The fire starts slowly at the break, picks up,
+      // and eats its way out. First the wood goes, then the glow behind it.
+      const lit = flight + at + (isShort ? 420 : 300);
       const eaten = size + 8;
-      const burn = { duration: isShort ? 850 : 1150, delay: lit, fill: 'both', easing: 'cubic-bezier(0.4, 0.1, 0.7, 0.9)' } as const;
-      wood.animate({ clipPath: [from(0), from(eaten)], backgroundColor: ['#8a4a36', '#5a2c1f', '#2b1611'] }, burn);
-      core.animate({ clipPath: [from(0), from(0), from(eaten)], offset: [0, 0.05, 1] }, { ...burn, duration: burn.duration + 60 });
-      rim.animate({ clipPath: [from(0), from(0), from(eaten)], offset: [0, 0.1, 1] }, { ...burn, duration: burn.duration + 130 });
-      inside.animate({ opacity: [1, 1, 0], offset: [0, 0.6, 1] }, { duration: at + 60, delay: flight });
+      const burn = { duration: isShort ? 1500 : 1900, delay: lit, fill: 'both', easing: 'cubic-bezier(0.62, 0.02, 0.72, 0.62)' } as const;
+      wood.animate({ clipPath: [from(0), from(eaten)], backgroundColor: ['#5f3022', '#2b1611'] }, { ...burn, fill: 'forwards' });
+      core.animate({ clipPath: [from(0), from(0), from(eaten)], offset: [0, 0.035, 1] }, { ...burn, duration: burn.duration + 60 });
+      rim.animate({ clipPath: [from(0), from(0), from(eaten)], offset: [0, 0.075, 1] }, { ...burn, duration: burn.duration + 130 });
+      // The heat gets to it first: the wood darkens, and the fresh break browns.
+      const warming = { duration: lit - flight, delay: flight, fill: 'both', easing: 'ease-in' } as const;
+      wood.animate({ backgroundColor: ['#8a4a36', '#5f3022'] }, warming);
+      inside.animate({ opacity: [1, 1, 0], backgroundColor: ['#e0a86c', '#b0703c', '#5f3022'], offset: [0, 0.6, 1] }, { ...warming, fill: 'none' });
 
       // It stands there glowing for a moment, then falls apart, starting where it burned first.
       const done = lit + burn.duration + (isShort ? 130 : 260);
