@@ -1,38 +1,70 @@
 ---
-// The sheet of paper on the sign: uneven edges, creases and stains, and singed on the side that
-// faces the fire.
+// A sheet of old paper that fills whatever it's in: uneven edges that dip at every fold, dents and
+// creases. The one on the sign is also singed on the side that faces the fire.
 import { seeded } from '../utils/seeded';
 import Folds from './Folds.astro';
 
-const { random } = seeded(77);
+interface Props {
+  seed?: number;
+  /** Where it was folded, from 0 to 1. */
+  columns?: number[];
+  rows?: number[];
+  /** How big the wear on the folds is. */
+  wear?: number;
+  singed?: boolean;
+  class?: string;
+}
+const { seed = 77, columns = [0.52], rows = [0.47], wear: foldWear = 1.7, singed = true, class: extra } = Astro.props;
+const { random } = seeded(seed);
 
 // Each point sits on the paper's edge. `x`/`y` are percentages, `dx`/`dy` point inwards,
 // `wear` is how far in the edge is worn (px) and `burn` is how badly it's singed (0 to 1).
 interface EdgePoint { x: number; y: number; dx: number; dy: number; wear: number; burn: number }
 const edge: EdgePoint[] = [];
-const side = (count: number, place: (t: number) => Omit<EdgePoint, 'wear'>) => {
-  for (let i = 0; i < count; i += 1) {
+const side = (count: number, folds: number[], place: (t: number) => Omit<EdgePoint, 'wear'>) => {
+  const points = Array.from({ length: count }, (_, i) => {
     const point = place((i + 0.5 + (random() - 0.5) * 0.7) / count);
-    edge.push({ ...point, wear: random() * (1.2 + point.burn * 3.2) });
-  }
+    return { ...point, wear: random() * (1.2 + point.burn * 3.2) };
+  });
+  // Folded paper never lies flat again, so the edge pulls in a little at the ends of every fold.
+  const along = (point: EdgePoint) => (point.dx ? point.y : point.x);
+  const isForwards = along(points[count - 1]) > along(points[0]);
+  folds.forEach((fold) => [[-1.6, 0.5], [0, 2.7], [1.3, 0.3]].forEach(([off, wear]) => {
+    const at = fold * 100 + off;
+    const { dx, dy, burn } = points.reduce((near, point) => (Math.abs(along(point) - at) < Math.abs(along(near) - at) ? point : near));
+    points.push({ ...(dx ? { x: dx > 0 ? 0 : 100, y: at } : { x: at, y: dy > 0 ? 0 : 100 }), dx, dy, burn, wear });
+  }));
+  edge.push(...points.sort((a, b) => (along(a) - along(b)) * (isForwards ? 1 : -1)));
 };
-side(20, (t) => ({ x: t * 100, y: 0, dx: 0, dy: 1, burn: Math.max(0, t - 0.55) * 0.5 }));
-side(24, (t) => ({ x: 100, y: t * 88, dx: -1, dy: 0, burn: 0.15 + t * 0.6 }));
-// The corner closest to the fire has burned away.
-const corner = [[1, 30], [5, 25], [4, 20], [10, 17], [11, 12], [17, 11], [19, 6], [25, 5], [30, 1]];
-corner.forEach(([dx, dy]) => edge.push({ x: 100, y: 100, dx: -dx, dy: -dy, wear: 1, burn: 1 }));
-side(20, (t) => ({ x: 88 - t * 88, y: 100, dx: 0, dy: -1, burn: Math.max(0.08, 0.7 - t) }));
-side(20, (t) => ({ x: 0, y: 100 - t * 100, dx: 1, dy: 0, burn: Math.max(0, 0.35 - t) }));
+const singe = (amount: number) => (singed ? Math.max(0, amount) : 0);
+const bottom = singed ? 88 : 100;
+/** Corners wear down first, but only a little. */
+const corner = (x: number, y: number) => edge.push({ x, y, dx: x ? -1 : 1, dy: y ? -1 : 1, wear: 1, burn: 0 });
+if (!singed) corner(0, 0);
+side(20, columns, (t) => ({ x: t * 100, y: 0, dx: 0, dy: 1, burn: singe((t - 0.55) * 0.5) }));
+if (!singed) corner(100, 0);
+side(24, rows, (t) => ({ x: 100, y: t * bottom, dx: -1, dy: 0, burn: singe(0.15 + t * 0.6) }));
+if (singed) {
+  // The corner closest to the fire has burned away.
+  const burned = [[1, 30], [5, 25], [4, 20], [10, 17], [11, 12], [17, 11], [19, 6], [25, 5], [30, 1]];
+  burned.forEach(([dx, dy]) => edge.push({ x: 100, y: 100, dx: -dx, dy: -dy, wear: 1, burn: 1 }));
+} else {
+  corner(100, 100);
+}
+side(20, columns, (t) => ({ x: bottom - t * bottom, y: 100, dx: 0, dy: -1, burn: singe(Math.max(0.08, 0.7 - t)) }));
+if (!singed) corner(0, 100);
+side(20, rows, (t) => ({ x: 0, y: 100 - t * 100, dx: 1, dy: 0, burn: singe(0.35 - t) }));
 
-// The same outline three times, each a bit smaller: char, scorched brown, then paper.
+// The same outline a few times, each a bit smaller: char, scorched brown, then paper. Paper that
+// isn't singed only shows how thick it is.
 const outline = (inset: number) => `polygon(${edge.map(({ x, y, dx, dy, wear, burn }) => {
   const isCorner = dx !== 0 && dy !== 0;
   const depth = isCorner ? 1 + (inset * burn) / 16 : wear + inset * burn;
   return `calc(${x.toFixed(1)}% + ${(dx * depth).toFixed(1)}px) calc(${y.toFixed(1)}% + ${(dy * depth).toFixed(1)}px)`;
 }).join(',')})`;
 ---
-<span class="paper" aria-hidden="true">
-  <i class="paper-char" style={`clip-path:${outline(0)}`}></i>
-  <i class="paper-scorch" style={`clip-path:${outline(2.4)}`}></i>
-  <i class="paper-sheet" style={`clip-path:${outline(5)}`}><Folds columns={[0.52]} rows={[0.47]} seed={8} wear={1.7} /></i>
+<span class:list={['paper', extra]} aria-hidden="true">
+  {singed && <i class="paper-char" style={`clip-path:${outline(0)}`}></i>}
+  {singed ? <i class="paper-scorch" style={`clip-path:${outline(2.4)}`}></i> : <i class="paper-rim" style={`clip-path:${outline(0)}`}></i>}
+  <i class="paper-sheet" style={`clip-path:${outline(5)}`}><Folds {columns} {rows} seed={singed ? 8 : seed} wear={foldWear} /></i>
 </span>

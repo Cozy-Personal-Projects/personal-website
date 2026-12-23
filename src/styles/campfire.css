@@ -125,6 +125,9 @@
 
 .fire:active .log-front { transform: rotate(16deg) translateY(0.3em); }
 .hero.is-offscreen * { animation-play-state: paused; }
+/* A flame's movement and its colour are two animations. Taking them out makes both start over
+   together, while pausing would let them drift apart. */
+.hero.is-offscreen .flames { display: none; }
 
 .fire-hint {
   position: absolute; left: 0; right: 0; bottom: -2em; color: var(--muted);

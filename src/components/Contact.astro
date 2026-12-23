@@ -1,8 +1,10 @@
 ---
 import { Image } from 'astro:assets';
 import Buried from './Buried.astro';
+import Folds from './Folds.astro';
 import Icon from './Icon.astro';
 import Soil from './Soil.astro';
+import WornPaper from './WornPaper.astro';
 import { identity, pageText } from '../config/site';
 
 const { discordName: discord, email } = identity;
@@ -14,10 +16,15 @@ const { discordName: discord, email } = identity;
     <Buried thing="amber" /><Buried thing="amber" class="amber-right" />
   </Soil>
   <div class="wrap postcard">
+    {/* Folded where its two halves meet. On phones those are on top of each other, so there the
+        fold sits between them. */}
+    <WornPaper class="postcard-paper" seed={31} columns={[0.545]} rows={[]} wear={1} singed={false} />
+    <WornPaper class="postcard-paper is-tall" seed={32} columns={[]} rows={[]} wear={1} singed={false} />
     <div class="postcard-message">
       <h2>{pageText.contact.title}</h2>
       {pageText.contact.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
     </div>
+    <Folds class="postcard-fold" columns={[]} rows={[0.5]} seed={12} wear={3.4} panels={false} />
     <div class="postcard-address">
       <span class="stamp" data-poke="stamp" aria-hidden="true"><Image src="/favicon.png" alt="" width={64} height={64} loading="lazy" /></span>
       <dl>

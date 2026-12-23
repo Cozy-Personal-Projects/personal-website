@@ -57,7 +57,7 @@ document.addEventListener('click', (event) => {
     setMuted(!isMuted());
   } else if (target.closest('.thumb, .copy, .fire, dialog')) {
     return;
-  } else if (target.closest('.footer .btn')) {
+  } else if (target.closest('.footer .btn, .foot-name')) {
     play('climb');
   } else if (target.closest('.btn')) {
     play(target.closest('.btn[href^="/"]') ? 'page' : 'knock');

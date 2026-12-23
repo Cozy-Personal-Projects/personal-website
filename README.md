@@ -9,7 +9,7 @@ The copy, contact details, and artwork belong to Cozy. If you reuse the project,
 - A night-time campfire scene that burns higher or lower with Cozy's Discord status
 - A project gallery with simple filters, where each project is shown as a real object (cans, a map, stickers, a photo print)
 - Longer story pages for some projects, and a pop-up image viewer
-- A page that digs down from the night sky through darker and darker soil, with things buried along the way
+- A page that digs down from the night sky through darker and darker soil, with things buried along the way and solid rock at the bottom
 - A short about section, a contact postcard and a custom 404 page
 - A preview picture for shared links (`public/link-preview.jpg`), and the project itself on story pages
 - Custom Discord cards for shared links, made with Components V2 (`src/utils/discord-embed.ts`)
@@ -47,6 +47,7 @@ Run the tests with `npm test` and the type check with `npm run check`.
 - `src/styles/tokens.css` holds the shared colors, fonts, and sizes. Each part of the page has its own stylesheet next to it.
 - `src/components/` has one file per part of the page.
 - `src/assets/sounds/` holds the recordings, all public domain, with a list of where each one came from. `src/scripts/sounds.ts` decides how they're played.
+- `scripts/make-paper.mjs` draws the crumpled paper texture. It only has to run again if you change it.
 
 Astro builds smaller versions of project images for the gallery and keeps the originals for the image viewer.
 

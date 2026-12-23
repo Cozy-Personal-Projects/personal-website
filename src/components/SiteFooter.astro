@@ -21,10 +21,20 @@ const groups = [
 ] as const;
 ---
 <footer class="footer">
-  <Soil depth={4} stones={34} glints={18} />
+  <Soil depth={4} stones={9} glints={18} />
   <div class="footer-inner">
     <div class="foot-brand">
-      <p class="foot-name"><Image src="/favicon.png" alt="" width={64} height={64} loading="lazy" />{footer.name}</p>
+      <a class="foot-name" id="foot-name" href="#top" aria-label={`${footer.name}, ${footer.backToTop}`}>
+        <Image src="/favicon.png" alt="" width={64} height={64} loading="lazy" />
+        <span class="foot-word" aria-hidden="true">
+          <span class="foot-letters">{[...footer.name].map((letter, i, all) => <i style={`--i:${i};--in:${((all.length - 1) / 2 - i).toFixed(1)}`}>{letter}</i>)}</span>
+          {/* A smile, drawn because the letters for one are either too flat or too closed. */}
+          <svg class="foot-smile" viewBox="0 0 96 100">
+            <g style="--i:0"><rect x="4" y="16" width="22" height="21" rx="8" /><rect x="4" y="63" width="22" height="21" rx="8" /></g>
+            <path style="--i:1" d="M46 15.500A34.500 34.500 0 0 1 46 84.500" />
+          </svg>
+        </span>
+      </a>
       <p class="foot-line">{footer.line}</p>
     </div>
     <nav class="footer-links" aria-label={footer.linksLabel}>
@@ -45,3 +55,39 @@ const groups = [
     </div>
   </div>
 </footer>
+
+<script>
+  // Clicking the name makes it smile for a moment before it takes you back up. It's only a link to
+  // the top of the page, so without this script it still goes there.
+  const name = document.getElementById('foot-name') as HTMLAnchorElement;
+  const smileTime = 620;
+  /** Scrolling that stops for this long isn't going anywhere, so whoever's reading took over. */
+  const stoppedTime = 1200;
+  let timer = 0;
+
+  function reset() {
+    window.clearTimeout(timer);
+    window.removeEventListener('scroll', watch);
+    name.classList.remove('is-smiling');
+  }
+  function watch() {
+    window.clearTimeout(timer);
+    if (window.scrollY < 2) reset();
+    else timer = window.setTimeout(reset, stoppedTime);
+  }
+
+  name.addEventListener('click', (event) => {
+    // Opening it in a new tab is still up to the browser.
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (name.classList.contains('is-smiling')) return;
+    name.classList.add('is-smiling');
+    timer = window.setTimeout(() => {
+      window.addEventListener('scroll', watch, { passive: true });
+      // A real jump to the top, so the keyboard continues from there too. The page scrolls smoothly
+      // by itself, unless someone prefers less motion.
+      window.location.assign('#top');
+      watch();
+    }, smileTime);
+  });
+</script>
