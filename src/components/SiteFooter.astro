@@ -28,7 +28,11 @@ const groups = [
         <Image src="/favicon.png" alt="" width={64} height={64} loading="lazy" />
         <span class="foot-word" aria-hidden="true">
           <span class="foot-letters">{[...footer.name].map((letter, i, all) => <i style={`--i:${i};--in:${((all.length - 1) / 2 - i).toFixed(1)}`}>{letter}</i>)}</span>
-          <span class="foot-reaction">{[...footer.nameReaction].map((letter, i, all) => <i style={`--i:${all.length - 1 - i}`}>{letter}</i>)}</span>
+          {/* A smile, drawn because the letters for one are either too flat or too closed. */}
+          <svg class="foot-smile" viewBox="0 0 96 100">
+            <g style="--i:0"><rect x="4" y="16" width="22" height="21" rx="8" /><rect x="4" y="63" width="22" height="21" rx="8" /></g>
+            <path style="--i:1" d="M46 15.500A34.500 34.500 0 0 1 46 84.500" />
+          </svg>
         </span>
       </a>
       <p class="foot-line">{footer.line}</p>

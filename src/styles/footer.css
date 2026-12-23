@@ -17,9 +17,10 @@
 @keyframes letter-hop { 40% { transform: translateY(-0.09em); } 75% { transform: translateY(0.015em); } }
 /* The letters get pulled into the middle, and the face pops out of there. */
 .is-smiling .foot-letters i { opacity: 0; transform: translateX(calc(var(--in) * 0.42em)) scale(0.2); }
-.foot-reaction { gap: 0.09em; justify-self: start; margin-left: 0.42em; color: var(--accent); letter-spacing: 0; transform: scaleX(-1); }
-.foot-reaction i { opacity: 0; transform: scale(0.1) rotate(-50deg); }
-.is-smiling .foot-reaction i { opacity: 1; transform: none; transition: transform 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.9), opacity 0.1s; transition-delay: calc(0.13s + var(--i) * 0.07s); }
+.foot-smile { grid-area: 1 / 1; align-self: center; justify-self: start; height: 0.62em; margin: 0.13em 0 0 0.4em; overflow: visible; fill: var(--accent); }
+.foot-smile path { fill: none; stroke: var(--accent); stroke-width: 19; }
+.foot-smile > * { opacity: 0; transform: scale(0.1) rotate(-50deg); transform-box: fill-box; transform-origin: 50% 50%; transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.4), opacity 0.16s; }
+.is-smiling .foot-smile > * { opacity: 1; transform: none; transition: transform 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.9), opacity 0.1s; transition-delay: calc(0.13s + var(--i) * 0.07s); }
 .foot-line { max-width: 24em; margin-top: 18px; color: var(--muted); font: 500 1.25rem/1.45 var(--hand); text-wrap: balance; }
 .footer-links { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .footer-links p { margin-bottom: 6px; color: var(--muted); font-size: 0.95rem; }
