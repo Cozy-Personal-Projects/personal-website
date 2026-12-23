@@ -7,7 +7,7 @@ import { identity, pageText } from '../config/site';
 <section class="section" id="about">
   <Soil depth={2} stones={48}><Buried thing="game" /><Buried thing="controller" /></Soil>
   <div class="wrap about">
-    <div class="about-photo">
+    <div class="about-photo" data-poke="photo">
       <picture>
         <source srcset="/my-pfp-still.webp" media="(prefers-reduced-motion: reduce)" />
         <Image src="/my-pfp.gif" alt={pageText.about.photoLabel.replace('{name}', identity.name)} width={199} height={199} loading="lazy" decoding="async" />

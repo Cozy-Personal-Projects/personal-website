@@ -44,7 +44,7 @@ const sparkles = [[66, 10, 1.2, 5.5, 0], [112, 44, 1, 7.1, 2.2], [25, 52, 0.8, 6
 const motes = [[34, 62, 6, 0], [88, 40, 7.4, 2.6], [122, 78, 6.7, 4.4]];
 ---
 {thing === 'worm' && (
-  <svg class={`buried worm ${extra}`} style={`--crawl:${worm.seconds}s`} viewBox="0 0 190 80">
+  <svg class={`buried worm ${extra}`} data-poke="worm" style={`--crawl:${worm.seconds}s`} viewBox="0 0 190 80">
     <style is:inline set:html={headMoves}></style>
     <g fill="none" stroke-linecap="round" stroke-linejoin="round">
       <path class="worm-body" d={trackLine} pathLength="100" stroke="#a8614e" stroke-width="7.5" stroke-dasharray={`${worm.length} ${100 - worm.length}`} />
@@ -58,7 +58,7 @@ const motes = [[34, 62, 6, 0], [88, 40, 7.4, 2.6], [122, 78, 6.7, 4.4]];
   </svg>
 )}
 {thing === 'game' && (
-  <svg class={`buried game ${extra}`} viewBox="0 0 120 66">
+  <svg class={`buried game ${extra}`} data-poke="game" viewBox="0 0 120 66">
     <g class="die"><g transform="rotate(-17 32 34)">
       <rect x="11" y="13" width="42" height="42" rx="7" fill="#c9b591" />
       <path d="M11 44V48a7 7 0 0 0 7 7H46a7 7 0 0 0 7-7V44z" fill="#a08c6a" />
@@ -68,7 +68,7 @@ const motes = [[34, 62, 6, 0], [88, 40, 7.4, 2.6], [122, 78, 6.7, 4.4]];
   </svg>
 )}
 {thing === 'controller' && (
-  <svg class={`buried controller ${extra}`} viewBox="0 0 110 70">
+  <svg class={`buried controller ${extra}`} data-poke="controller" viewBox="0 0 110 70">
     <g transform="rotate(14 55 35)">
       <path d="M30 14H80C94 14 99 28 101 45 102 57 90 60 84 51L78 43H32L26 51C20 60 8 57 9 45 11 28 16 14 30 14z" fill="#574a43" />
       <path d="M30 14H80C88 14 92.5 18.5 95.5 25H14.500C17.5 18.5 22 14 30 14z" fill="#6b5c53" />
@@ -78,7 +78,7 @@ const motes = [[34, 62, 6, 0], [88, 40, 7.4, 2.6], [122, 78, 6.7, 4.4]];
   </svg>
 )}
 {thing === 'bone' && (
-  <svg class={`buried bone ${extra}`} viewBox="0 0 110 50">
+  <svg class={`buried bone ${extra}`} data-poke="bone" viewBox="0 0 110 50">
     <g transform="rotate(-13 55 25)">
       <path d="M24 20C22 10 9 11 11 20 3 22 4 33 13 32 15 41 27 38 26 30L84 30C83 38 95 41 97 32 106 33 107 22 99 20 101 11 88 10 86 20z" fill="#8f8372" />
       <path d="M26 30 84 30C83 38 95 41 97 32 104 32.5 106 26 102.5 22.5 100 27 92 28 86 26H24C18 28.5 10 28 7 23.5 4.5 27.5 7 32.5 13 32 15 41 27 38 26 30z" fill="#6f6557" />
@@ -86,7 +86,7 @@ const motes = [[34, 62, 6, 0], [88, 40, 7.4, 2.6], [122, 78, 6.7, 4.4]];
   </svg>
 )}
 {thing === 'fossil' && (
-  <svg class={`buried fossil ${extra}`} viewBox="0 0 80 74">
+  <svg class={`buried fossil ${extra}`} data-poke="fossil" viewBox="0 0 80 74">
     <path d="M14 10 46 3 72 18 77 46 58 69 24 71 4 48z" fill="#2c2320" />
     <path d="M14 10 46 3 72 18 60 21 40 12 18 20z" fill="#3a2f2a" />
     <path d="M62 44C62 58 48 64 36 61 22 57 17 44 22 33 27 23 41 20 49 27 57 34 54 47 45 50 37 52 31 46 33 40 35 35 42 36 42 41" fill="none" stroke="#85776a" stroke-width="5.5" stroke-linecap="round" />
@@ -94,7 +94,7 @@ const motes = [[34, 62, 6, 0], [88, 40, 7.4, 2.6], [122, 78, 6.7, 4.4]];
   </svg>
 )}
 {thing === 'amber' && (
-  <svg class={`buried amber ${extra}`} viewBox="0 0 150 120">
+  <svg class={`buried amber ${extra}`} data-poke="amber" viewBox="0 0 150 120">
     <path d="M22 120 8 74 24 48 42 80 44 120z" fill="#8f3a08" /><path d="M24 48 42 80 44 120H34z" fill="#b8500b" />
     <path d="M40 120 44 40 66 6 86 44 84 120z" fill="#d9700f" /><path d="M66 6 86 44 84 120H68z" fill="#b8560a" /><path d="M44 40 66 6 62 48 58 120H40z" fill="#f59a22" />
     <path d="M80 120 90 66 112 40 122 76 112 120z" fill="#c4610c" /><path d="M112 40 122 76 112 120H102z" fill="#91400a" />

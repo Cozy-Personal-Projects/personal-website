@@ -13,6 +13,7 @@ The copy, contact details, and artwork belong to Cozy. If you reuse the project,
 - A short about section, a contact postcard and a custom 404 page
 - A preview picture for shared links (`public/link-preview.jpg`), and the project itself on story pages
 - Custom Discord cards for shared links, made with Components V2 (`src/utils/discord-embed.ts`)
+- Recorded sounds for nearly everything you can click, and a fire that crackles for a while when you feed it
 - A Discord status note with current activity and Spotify progress
 - Responsive styling, with content kept separate from the design
 
@@ -45,6 +46,7 @@ Run the tests with `npm test` and the type check with `npm run check`.
 - `src/content/stories/` has one Markdown file per story page. The file name becomes the address, such as `/stuff/morning-soda`.
 - `src/styles/tokens.css` holds the shared colors, fonts, and sizes. Each part of the page has its own stylesheet next to it.
 - `src/components/` has one file per part of the page.
+- `src/assets/sounds/` holds the recordings, all public domain, with a list of where each one came from. `src/scripts/sounds.ts` decides how they're played.
 
 Astro builds smaller versions of project images for the gallery and keeps the originals for the image viewer.
 

@@ -72,6 +72,11 @@
 /* Clicking something buried. */
 .is-poked { animation: poked 0.45s ease-out; }
 @keyframes poked { 0%, 100% { rotate: none; scale: none; } 20% { rotate: 5deg; scale: 1.06; } 50% { rotate: -3deg; } 75% { rotate: 1.5deg; } }
+.is-over-buried { cursor: pointer; }
+.is-over-buried :is(.section, .wrap, .pieces, .story) { cursor: pointer; }
+/* Big and nailed to a post, so it only gives a little. */
+.status-card.is-poked { transform-origin: 50% 130%; animation: sign-leans 0.75s ease-in-out; }
+@keyframes sign-leans { 0%, 100% { rotate: none; } 25% { rotate: 1.1deg; } 55% { rotate: -0.7deg; } 80% { rotate: 0.3deg; } }
 
 .crumbs { fill: #6e4c32; }
 .crumbs rect { opacity: 0; animation: crumble 8s ease-in infinite; }

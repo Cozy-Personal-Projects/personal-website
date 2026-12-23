@@ -24,13 +24,16 @@ import { pageText } from '../config/site';
 </dialog>
 
 <script>
-  import { play } from '../scripts/sounds';
+  import { play, type Sound } from '../scripts/sounds';
 
   const dlg = document.getElementById('lightbox') as HTMLDialogElement;
   const navButtons = dlg.querySelectorAll<HTMLButtonElement>('.lb-nav');
   let thumbs: HTMLButtonElement[] = [];
   const fg = dlg.querySelector('.lb-img') as HTMLImageElement;
   const cap = dlg.querySelector('.lb-cap') as HTMLElement;
+  const isStill = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Every project sounds like what it's made of when you pick it up.
+  const pickUp: Record<string, Sound> = { map: 'map', cans: 'cans', window: 'window', photo: 'photo', sticker: 'sticker' };
   let cur = 0;
   let loadToken = 0;
   const fullImages = new Map<string, HTMLImageElement>();
@@ -46,8 +49,19 @@ import { pageText } from '../config/site';
     return image;
   }
 
+  // The next one comes in from the side you're heading to.
+  function step(direction: 1 | -1) {
+    play('slide');
+    show(cur + direction);
+    if (isStill.matches) return;
+    fg.getAnimations().forEach((animation) => animation.cancel());
+    fg.animate(
+      [{ opacity: 0, transform: `translateX(${direction * 38}px) rotate(${direction * 1.2}deg)` }, { opacity: 1, transform: 'none' }],
+      { duration: 260, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' },
+    );
+  }
+
   function show(i: number) {
-    play('pop');
     cur = (i + thumbs.length) % thumbs.length;
     const t = thumbs[cur];
     const preview = t.querySelector<HTMLImageElement>('.fg');
@@ -76,6 +90,7 @@ import { pageText } from '../config/site';
     thumb.addEventListener('click', () => {
       // Only step through what the current filter shows.
       thumbs = Array.from(document.querySelectorAll<HTMLButtonElement>('.thumb')).filter((t) => !t.closest('[hidden]'));
+      play(pickUp[thumb.dataset.look ?? ''] ?? 'slide');
       show(thumbs.indexOf(thumb));
       // With a single image there's nowhere to go.
       navButtons.forEach((button) => (button.hidden = thumbs.length < 2));
@@ -85,11 +100,11 @@ import { pageText } from '../config/site';
   );
   dlg.addEventListener('close', () => {
     document.body.classList.remove('lb-open');
-    play('popDown');
+    play('putDown');
   });
   dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
-  dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(cur - 1));
-  dlg.querySelector('.lb-next')!.addEventListener('click', () => show(cur + 1));
+  dlg.querySelector('.lb-prev')!.addEventListener('click', () => step(-1));
+  dlg.querySelector('.lb-next')!.addEventListener('click', () => step(1));
   dlg.addEventListener('click', (e) => {
     if (e.target === dlg) dlg.close();
   });
@@ -100,11 +115,11 @@ import { pageText } from '../config/site';
     if (!swipe || thumbs.length < 2 || (window.visualViewport?.scale ?? 1) > 1.05) return;
     const x = e.changedTouches[0].clientX - swipe.clientX;
     const y = e.changedTouches[0].clientY - swipe.clientY;
-    if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) show(cur + (x < 0 ? 1 : -1));
+    if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) step(x < 0 ? 1 : -1);
   });
   dlg.addEventListener('keydown', (e) => {
     if (thumbs.length < 2) return;
-    if (e.key === 'ArrowLeft') show(cur - 1);
-    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
   });
 </script>

@@ -34,14 +34,42 @@ const storyFor = (id: string) => {
 </section>
 
 <script>
+  import { play } from '../scripts/sounds';
+
   const pieces = Array.from(document.querySelectorAll<HTMLElement>('.piece'));
   const filters = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
   const count = document.getElementById('filter-count');
 
+  const isStill = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const placeOf = (piece: HTMLElement) => ({ x: piece.offsetLeft, y: piece.offsetTop, isShown: !piece.hidden });
+
+  // Whatever stays slides over to its new place, and the rest is dealt onto the table.
+  function rearrange(change: () => void) {
+    const before = pieces.map(placeOf);
+    change();
+    if (isStill.matches) return;
+    let dealt = 0;
+    pieces.forEach((piece, i) => {
+      piece.getAnimations().forEach((animation) => animation.cancel());
+      const [from, to] = [before[i], placeOf(piece)];
+      if (!to.isShown) return;
+      if (from.isShown) {
+        // Coming from far down the page would only be a blur.
+        const drop = Math.max(-500, Math.min(500, from.y - to.y));
+        piece.animate([{ transform: `translate(${from.x - to.x}px, ${drop}px)` }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+      } else {
+        piece.animate([{ opacity: 0, transform: 'translateY(34px) rotate(1.5deg)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: Math.min(dealt, 6) * 45, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1.2)', fill: 'backwards' });
+        dealt += 1;
+      }
+    });
+  }
+
   filters.forEach((button) => button.addEventListener('click', () => {
+    if (button.getAttribute('aria-pressed') === 'true') return;
     const group = button.dataset.filter;
+    play('shuffle');
     filters.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
-    pieces.forEach((piece) => (piece.hidden = group !== 'all' && piece.dataset.group !== group));
+    rearrange(() => pieces.forEach((piece) => (piece.hidden = group !== 'all' && piece.dataset.group !== group)));
     if (count) {
       const visible = pieces.filter((piece) => !piece.hidden).length;
       count.textContent = (count.dataset.format ?? '').replace('{count}', String(visible));

@@ -8,33 +8,77 @@ import { pageText } from '../config/site';
       <span class="log log-back"></span>
       <span class="coals"><i></i><i></i><i></i></span>
       <span class="flames"><i></i><i></i><i></i><i></i></span>
+      <span class="log log-new" id="new-log"></span>
       <span class="log log-front"></span>
       <span class="sparks"><i></i><i></i><i></i><i></i><i></i><i></i></span>
     </span>
   </button>
-  <p class="fire-hint" aria-hidden="true">{pageText.hero.fireHint}</p>
+  <p class="fire-hint" aria-hidden="true"><span>{pageText.hero.fireHint}</span><span>{pageText.hero.fireHintTouch}</span></p>
 </div>
 
 <script>
-  import { play } from '../scripts/sounds';
+  import { burn, play, setDistance } from '../scripts/sounds';
 
   const fire = document.getElementById('fire') as HTMLButtonElement;
+  const campfire = fire.closest<HTMLElement>('.campfire')!;
+  const newLog = document.getElementById('new-log')!;
+  const isStill = window.matchMedia('(prefers-reduced-motion: reduce)');
   const flareDuration = 2600;
+  const fallDuration = 190;
+  /** Any more than this and the flames would leave the page. */
+  const mostLogs = 3;
   let flareTimer = 0;
+  let landTimer = 0;
+  let logs = 0;
+
+  function flare() {
+    window.clearTimeout(flareTimer);
+    // Logs thrown on while it's still flaring pile up.
+    logs = Math.min(mostLogs, logs + 1);
+    campfire.style.setProperty('--logs', String(logs));
+    fire.classList.add('is-flaring');
+    flareTimer = window.setTimeout(() => {
+      fire.classList.remove('is-flaring');
+      logs = 0;
+    }, flareDuration + logs * 500);
+  }
+
+  // Falls in from the side, bounces once, then sinks into the flames.
+  function throwLog() {
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const lying = side * (4 + Math.random() * 8);
+    newLog.getAnimations().forEach((animation) => animation.cancel());
+    newLog.animate([
+      { opacity: 1, transform: `translate(${side * 11}em, -31em) rotate(${side * 75}deg)`, easing: 'cubic-bezier(0.5, 0, 1, 0.8)' },
+      { opacity: 1, transform: `translate(0, -3em) rotate(${lying}deg)`, offset: 0.16, easing: 'ease-out' },
+      { opacity: 1, transform: `translate(${side * -0.6}em, -4.6em) rotate(${lying * 0.4}deg)`, offset: 0.24, easing: 'ease-in' },
+      { opacity: 1, transform: `translate(${side * -0.8}em, -2.8em) rotate(${lying * 0.8}deg)`, offset: 0.33 },
+      { opacity: 1, transform: `translate(${side * -0.8}em, -2.4em) rotate(${lying * 0.8}deg)`, offset: 0.7 },
+      { opacity: 0, transform: `translate(${side * -0.8}em, -0.4em) rotate(${lying * 0.8}deg) scale(0.9)` },
+    ], { duration: fallDuration / 0.16 });
+  }
 
   fire.addEventListener('click', () => {
     play('log');
-    window.clearTimeout(flareTimer);
-    fire.classList.add('is-flaring');
-    flareTimer = window.setTimeout(() => fire.classList.remove('is-flaring'), flareDuration);
+    burn();
+    campfire.classList.add('is-fed');
+    window.clearTimeout(landTimer);
+    if (isStill.matches) {
+      flare();
+      return;
+    }
+    throwLog();
+    landTimer = window.setTimeout(flare, fallDuration);
   });
 
-  // No need to animate a scene nobody can see.
   const scene = fire.closest('.hero');
   if (scene) {
+    // No need to animate a scene nobody can see.
     new IntersectionObserver(([entry]) => {
       scene.classList.toggle('is-offscreen', !entry.isIntersecting);
       // The roots hang a bit below the scene.
     }, { rootMargin: '300px 0px' }).observe(scene);
+    // The crackling fades out on the way down.
+    new IntersectionObserver(([entry]) => setDistance(entry.intersectionRatio), { threshold: [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9] }).observe(fire);
   }
 </script>

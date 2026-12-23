@@ -1,140 +1,199 @@
-// Every sound on the site, made from bits of noise and tone as it plays, so there are no files to
-// load. Browsers only allow sound once someone has clicked something, so nothing plays before that.
+// Every sound on the site. Nearly all of them are recordings of real things (see sound-files.ts and
+// src/assets/sounds). Browsers only allow sound once someone has clicked something, so nothing
+// plays before that.
+import { load, loadEverything, pickTake } from './sound-files';
 
-interface Burst { at?: number; length: number; from: number; to?: number; volume: number; attack?: number; filter?: BiquadFilterType; sharpness?: number }
 interface Tone { at?: number; length: number; from: number; to?: number; volume: number; attack?: number; shape?: OscillatorType }
+interface Clip { at?: number; volume: number; /** 1 is as recorded, 2 is twice as fast and an octave up. */ rate?: number; /** Slides to this rate while it plays. */ to?: number }
 
 const between = (low: number, high: number) => low + Math.random() * (high - low);
 const pick = <T>(options: T[]) => options[Math.floor(Math.random() * options.length)];
-const several = (count: number, make: (i: number) => void) => Array.from({ length: count }, (_, i) => make(i));
 
-/** Builds the two ingredients, playing into `output`. */
-function kit(context: BaseAudioContext, output: AudioNode, hiss: AudioBuffer) {
+/** The two ways to make a sound, playing into `output`. */
+function kit(context: BaseAudioContext, output: AudioNode) {
   const start = context.currentTime + 0.005;
 
-  const fade = ({ at = 0, length, volume, attack = 0.002 }: Burst | Tone) => {
-    const gain = context.createGain();
-    gain.gain.setValueAtTime(0.0001, start + at);
-    gain.gain.exponentialRampToValueAtTime(volume, start + at + attack);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + at + attack + length);
-    gain.connect(output);
-    return { gain, begin: start + at, end: start + at + attack + length };
-  };
-
   return {
-    // Filtered noise: scrapes, rustles and crackles.
-    burst(options: Burst) {
-      const { from, to = from, filter = 'bandpass', sharpness = 1 } = options;
-      const { gain, begin, end } = fade(options);
+    // One take of a recording. All files are equally loud, so volumes can be compared.
+    clip(name: string, { at = 0, volume, rate = 1, to }: Clip) {
+      const buffer = pickTake(name);
+      if (!buffer) return;
       const source = context.createBufferSource();
-      const tint = context.createBiquadFilter();
-      source.buffer = hiss;
-      source.loop = true;
-      tint.type = filter;
-      tint.Q.value = sharpness;
-      tint.frequency.setValueAtTime(from, begin);
-      tint.frequency.exponentialRampToValueAtTime(to, end);
-      source.connect(tint).connect(gain);
-      source.start(begin, Math.random() * 0.9);
-      source.stop(end);
+      const gain = context.createGain();
+      // Slightly different every time, so clicking around doesn't sound like a machine.
+      const real = rate * between(0.96, 1.04);
+      source.buffer = buffer;
+      source.playbackRate.setValueAtTime(real, start + at);
+      if (to) source.playbackRate.linearRampToValueAtTime(to, start + at + buffer.duration / real);
+      gain.gain.value = volume * between(0.9, 1);
+      source.connect(gain).connect(output);
+      source.start(start + at);
     },
-    // A plain note, sliding from one pitch to another: thuds, knocks and chimes.
-    tone(options: Tone) {
-      const { from, to = from, shape = 'sine' } = options;
-      const { gain, begin, end } = fade(options);
+    // A plain note, sliding from one pitch to another.
+    tone({ at = 0, length, from, to = from, volume, attack = 0.002, shape = 'sine' }: Tone) {
+      const [begin, end] = [start + at, start + at + attack + length];
       const source = context.createOscillator();
+      const gain = context.createGain();
+      gain.gain.setValueAtTime(0.0001, begin);
+      gain.gain.exponentialRampToValueAtTime(volume, begin + attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
       source.type = shape;
       source.frequency.setValueAtTime(from, begin);
       source.frequency.exponentialRampToValueAtTime(to, end);
-      source.connect(gain);
+      source.connect(gain).connect(output);
       source.start(begin);
       source.stop(end);
     },
   };
 }
 type Kit = ReturnType<typeof kit>;
+/** Which recordings a sound needs, and how it uses them. */
+type Recipe = [needs: string[], make: (use: Kit) => void];
+const recipes = <Name extends string>(all: Record<Name, Recipe>) => all;
 
-// Slightly different every time, so clicking around doesn't sound like a machine.
-const knockOn = ({ burst, tone }: Kit, pitch: number, volume: number, at = 0) => {
-  const real = pitch * between(0.94, 1.06);
-  tone({ at, length: 0.09, from: real, to: real * 0.65, volume });
-  tone({ at, length: 0.035, from: real * 2.4, to: real * 1.9, volume: volume * 0.35, shape: 'triangle' });
-  burst({ at, length: 0.018, from: real * 6, volume: volume * 0.6 });
-};
-
-export const sounds = {
+export const sounds = recipes({
+  /* ---------- wood ---------- */
   /** A wooden button. */
-  knock: (use: Kit) => knockOn(use, 210, 0.5),
+  knock: [['knock'], ({ clip }) => clip('knock', { volume: 0.62 })],
   /** Small links. */
-  tap: (use: Kit) => knockOn(use, 430, 0.24),
-  /** A log lands on the fire, which flares up and spits. */
-  log: (use: Kit) => {
-    knockOn(use, 120, 0.7);
-    knockOn(use, 165, 0.35, 0.09);
-    use.burst({ at: 0.05, length: 1.2, from: 260, to: 620, volume: 0.42, attack: 0.28, filter: 'lowpass' });
-    several(20, () => use.burst({
-      at: 0.12 + 1.7 * Math.random() ** 1.6, length: between(0.006, 0.022), from: between(1600, 5200), volume: between(0.12, 0.5), sharpness: 1.5,
-    }));
-  },
-  /** Opening a picture, or going to the next one: a small round pop. */
-  pop: ({ tone }: Kit) => tone({ length: 0.075, from: 250 * between(0.95, 1.05), to: 520, volume: 0.32, attack: 0.008 }),
-  /** Closing it again. */
-  popDown: ({ tone }: Kit) => tone({ length: 0.085, from: 430, to: 210, volume: 0.3, attack: 0.008 }),
-  /** Tape coming off the roll. */
-  tape: ({ burst }: Kit) => {
-    several(24, (i) => burst({ at: i * 0.011 + between(0, 0.004), length: 0.009, from: 1700 + i * 95, volume: between(0.7, 1.4), sharpness: 1.4 }));
-  },
+  tap: [['tap'], ({ clip }) => clip('tap', { volume: 0.42, rate: 1.3 })],
+  /** A log lands on the fire and rolls onto the others. It's still falling when this starts. */
+  log: [['log', 'knock'], ({ clip }) => {
+    clip('log', { at: 0.17, volume: 0.95, rate: 0.85 });
+    clip('knock', { at: 0.29, volume: 0.34, rate: 0.72 });
+    clip('knock', { at: 0.4, volume: 0.16, rate: 0.8 });
+  }],
+  /** The sign, leaning on its post. */
+  creak: [['creak'], ({ clip }) => clip('creak', { volume: 0.4, rate: 0.85 })],
+
+  /* ---------- paper ---------- */
+  /** A signpost to another page. */
+  page: [['knock', 'unfold'], ({ clip }) => {
+    clip('knock', { volume: 0.55 });
+    clip('unfold', { at: 0.05, volume: 0.32 });
+  }],
+  /** Going through the pile, one picture at a time. */
+  slide: [['slide'], ({ clip }) => clip('slide', { volume: 0.5 })],
+  /** Putting it back down. */
+  putDown: [['place'], ({ clip }) => clip('place', { volume: 0.5 })],
+  /** The table rearranging itself. */
+  shuffle: [['shuffle'], ({ clip }) => clip('shuffle', { at: 0.06, volume: 0.36, rate: 1.1 })],
   /** A sticky note swinging. */
-  flick: ({ burst }: Kit) => burst({ length: 0.05, from: 3000, to: 2000, volume: 0.3, attack: 0.012 }),
+  flick: [['flick'], ({ clip }) => clip('flick', { volume: 0.2 })],
+  /** Tape coming off the roll. */
+  tape: [['tape'], ({ clip }) => clip('tape', { volume: 0.5, rate: 1.25 })],
+  /** The rubber stamp for the postcard. */
+  stamp: [['place', 'knock'], ({ clip }) => {
+    clip('place', { volume: 0.7, rate: 0.85 });
+    clip('knock', { at: 0.01, volume: 0.25, rate: 0.7 });
+  }],
+
+  /* ---------- picking up a project, by what it's made of ---------- */
+  map: [['unfold'], ({ clip }) => {
+    clip('unfold', { volume: 0.5, rate: 0.9 });
+    clip('unfold', { at: 0.2, volume: 0.34, rate: 1.05 });
+  }],
+  cans: [['can'], ({ clip }) => {
+    clip('can', { volume: 0.5 });
+    clip('can', { at: 0.075, volume: 0.32, rate: 1.12 });
+    clip('can', { at: 0.17, volume: 0.16, rate: 1.05 });
+  }],
+  window: [['latch'], ({ clip }) => clip('latch', { volume: 0.4, rate: 0.9 })],
+  photo: [['slide', 'place'], ({ clip }) => {
+    clip('slide', { volume: 0.36, rate: 1.1 });
+    clip('place', { at: 0.13, volume: 0.22, rate: 1.2 });
+  }],
+  sticker: [['peel'], ({ clip }) => clip('peel', { volume: 0.46, rate: 1, to: 1.4 })],
+
+  /* ---------- outside, and in the dirt ---------- */
+  /** Walking through the grass. */
+  rustle: [['grass'], ({ clip }) => {
+    clip('grass', { volume: 0.32, rate: 0.85 });
+    clip('grass', { at: 0.16, volume: 0.18, rate: 1.1 });
+  }],
   /** Dirt landing on dirt. Scrolling sets this off by itself, so it's barely there. */
-  crumble: ({ burst }: Kit) => {
-    several(9, () => burst({
-      at: between(0, 0.8), length: between(0.05, 0.11), from: between(260, 480), to: 160, volume: between(0.05, 0.13), attack: 0.014, filter: 'lowpass', sharpness: 0.3,
-    }));
-  },
+  crumble: [['grit'], ({ clip }) => {
+    for (let i = 0; i < 7; i += 1) clip('grit', { at: between(0, 0.8), volume: between(0.025, 0.06), rate: between(0.6, 0.95) });
+  }],
+  /** Climbing back out. */
+  climb: [['knock', 'step'], ({ clip }) => {
+    clip('knock', { volume: 0.55 });
+    for (let i = 0; i < 6; i += 1) clip('step', { at: 0.16 + i * 0.115, volume: 0.34 - i * 0.045, rate: 1 + i * 0.05 });
+  }],
   /** Amber. Any of these notes sound fine together, so it can be played a bit. */
-  chime: ({ tone }: Kit) => {
+  chime: [[], ({ tone }) => {
     const note = pick([659, 784, 880, 1047, 1175, 1319]);
     tone({ length: 1.5, from: note, volume: 0.2 });
     tone({ length: 0.7, from: note * 2.76, volume: 0.07 });
     tone({ length: 0.3, from: note * 5.4, volume: 0.035 });
-  },
+  }],
   /** The worm. */
-  squish: ({ tone, burst }: Kit) => {
-    tone({ length: 0.07, from: 240, to: 560, volume: 0.25 });
-    tone({ at: 0.08, length: 0.09, from: 480, to: 190, volume: 0.22 });
-    burst({ length: 0.1, from: 700, to: 1500, volume: 0.09, sharpness: 3 });
-  },
-  dice: (use: Kit) => [0, 0.07, 0.15, 0.21].forEach((at, i) => knockOn(use, 620, 0.34 - i * 0.06, at)),
+  squish: [['squish'], ({ clip }) => {
+    clip('squish', { volume: 0.5, rate: 1.1, to: 2.3 });
+    clip('squish', { at: 0.11, volume: 0.4, rate: 2, to: 0.9 });
+  }],
+  dice: [['dice'], ({ clip }) => clip('dice', { volume: 0.75 })],
   /** The buried controller still works, apparently. */
-  beep: ({ tone }: Kit) => {
-    tone({ length: 0.07, from: 523, volume: 0.12, shape: 'square' });
-    tone({ at: 0.08, length: 0.13, from: 784, volume: 0.12, shape: 'square' });
-  },
-  bone: (use: Kit) => { knockOn(use, 540, 0.3); knockOn(use, 610, 0.2, 0.1); },
-  stone: (use: Kit) => knockOn(use, 330, 0.38),
-};
+  console: [['console'], ({ clip }) => clip('console', { volume: 0.42 })],
+  /** Two ribs of a xylophone. */
+  bone: [['tap'], ({ clip }) => {
+    const low = pick([1.5, 1.68, 1.89]);
+    clip('tap', { volume: 0.62, rate: low });
+    clip('tap', { at: 0.1, volume: 0.42, rate: low * pick([1.12, 1.26, 1.5]) });
+  }],
+  stone: [['stone'], ({ clip }) => clip('stone', { volume: 0.62, rate: 1.15 })],
+
+  /* ---------- the sound button itself ---------- */
+  on: [['chip'], ({ clip }) => {
+    clip('chip', { volume: 0.4, rate: 1 });
+    clip('chip', { at: 0.07, volume: 0.5, rate: 1.35 });
+  }],
+  off: [['chip'], ({ clip }) => {
+    clip('chip', { volume: 0.5, rate: 1.2 });
+    clip('chip', { at: 0.07, volume: 0.35, rate: 0.85 });
+  }],
+});
 export type Sound = keyof typeof sounds;
 
 const volume = 0.5;
 const storageKey = 'sounds';
-let live: { context: AudioContext; output: AudioNode; hiss: AudioBuffer } | undefined;
+/** A click that's still waiting for its recording after this long is better off silent. */
+const tooLate = 600;
+let live: { context: AudioContext; output: AudioNode } | undefined;
+let sleepTimer = 0;
 
-export function makeHiss(context: BaseAudioContext) {
-  const buffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
-  buffer.getChannelData(0).forEach((_, i, samples) => (samples[i] = Math.random() * 2 - 1));
-  return buffer;
-}
-
-export const mix = (sound: Sound, context: BaseAudioContext, output: AudioNode, hiss: AudioBuffer) => {
-  sounds[sound](kit(context, output, hiss));
-};
+export const mix = (sound: Sound, context: BaseAudioContext, output: AudioNode) => sounds[sound][1](kit(context, output));
 
 export const isMuted = () => document.documentElement.dataset.sounds === 'off';
+const canPlay = () => !isMuted() && 'AudioContext' in window && navigator.userActivation?.hasBeenActive !== false;
+
+/** Starts the sound up, or wakes it when it was paused. */
+async function wake() {
+  if (!live) {
+    const context = new AudioContext();
+    const output = context.createGain();
+    output.gain.value = volume;
+    output.connect(context.destination);
+    live = { context, output };
+  }
+  window.clearTimeout(sleepTimer);
+  if (live.context.state !== 'running') await live.context.resume();
+  return live;
+}
+const sleep = () => void live?.context.suspend().catch(() => {});
 
 export function setMuted(muted: boolean) {
-  if (muted) document.documentElement.dataset.sounds = 'off';
-  else delete document.documentElement.dataset.sounds;
+  // The last thing you hear is the button.
+  if (muted) {
+    play('off');
+    window.clearTimeout(sleepTimer);
+    sleepTimer = window.setTimeout(sleep, 350);
+    document.documentElement.dataset.sounds = 'off';
+  } else {
+    delete document.documentElement.dataset.sounds;
+    play('on');
+    loadEverything();
+  }
   // Private windows can refuse to remember things. It still works for this visit.
   try {
     if (muted) localStorage.setItem(storageKey, 'off');
@@ -142,16 +201,99 @@ export function setMuted(muted: boolean) {
   } catch { /* nothing to do */ }
 }
 
-export function play(sound: Sound) {
-  if (isMuted() || !('AudioContext' in window) || navigator.userActivation?.hasBeenActive === false) return;
-  if (!live) {
-    const context = new AudioContext();
-    const output = context.createGain();
-    output.gain.value = volume;
-    output.connect(context.destination);
-    live = { context, output, hiss: makeHiss(context) };
-  }
-  const { context, output, hiss } = live;
-  if (context.state === 'running') mix(sound, context, output, hiss);
-  else context.resume().then(() => mix(sound, context, output, hiss), () => {});
+export async function play(sound: Sound) {
+  if (!canPlay()) return;
+  try {
+    const [needs] = sounds[sound];
+    const asked = performance.now();
+    const awake = wake();
+    await Promise.all(needs.map(load));
+    if (needs.length && performance.now() - asked > tooLate) return;
+    const { context, output } = await awake;
+    mix(sound, context, output);
+  } catch { /* no sound, then */ }
 }
+
+/* ---------- the fire, burning ---------- */
+const fireSeconds = { rise: 1.2, burn: 9, fade: 9 };
+/** The part of a loop that repeats. The rest is there so the ends always line up. */
+const loopEdge = 0.2;
+let bed: { fuel: GainNode; near: GainNode; sources: AudioBufferSourceNode[] } | undefined;
+let distance = 1;
+
+/** Crackles for a while and dies down again, with crickets behind it. Another log keeps it going. */
+export async function burn() {
+  if (!canPlay()) return;
+  try {
+    const awake = wake();
+    await Promise.all([load('fire'), load('crickets')]);
+    const { context, output } = await awake;
+    if (isMuted()) return;
+    if (!bed) {
+      const [fuel, near] = [context.createGain(), context.createGain()];
+      fuel.gain.value = 0;
+      near.gain.value = distance;
+      fuel.connect(near).connect(output);
+      const sources = [['fire', 0.3], ['crickets', 0.09]].flatMap(([name, loudness]) => {
+        const buffer = pickTake(name as string);
+        if (!buffer) return [];
+        const [source, gain] = [context.createBufferSource(), context.createGain()];
+        source.buffer = buffer;
+        source.loop = true;
+        source.loopStart = loopEdge;
+        source.loopEnd = buffer.duration - loopEdge;
+        gain.gain.value = loudness as number;
+        source.connect(gain).connect(fuel);
+        source.start(0, between(loopEdge, source.loopEnd));
+        return source;
+      });
+      const mine = { fuel, near, sources };
+      bed = mine;
+      sources[0]?.addEventListener('ended', () => {
+        near.disconnect();
+        if (bed === mine) bed = undefined;
+      });
+    }
+    const { gain } = bed.fuel;
+    const now = context.currentTime;
+    const { rise, burn: hold, fade } = fireSeconds;
+    const from = gain.value;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(from, now);
+    gain.linearRampToValueAtTime(1, now + rise);
+    gain.setValueAtTime(1, now + rise + hold);
+    gain.linearRampToValueAtTime(0, now + rise + hold + fade);
+    // Asking again moves the end, so a new log puts it off.
+    bed.sources.forEach((source) => source.stop(now + rise + hold + fade + 0.1));
+  } catch { /* no sound, then */ }
+}
+
+/** How much of the fire is in view, from 0 to 1. It gets quieter as you head underground. */
+export function setDistance(inView: number) {
+  distance = inView;
+  if (live && bed) bed.near.gain.setTargetAtTime(inView, live.context.currentTime, 0.25);
+}
+
+// Nobody wants to go looking for the tab that's crackling.
+document.addEventListener('visibilitychange', () => {
+  if (!live || isMuted()) return;
+  if (document.hidden) sleep();
+  else live.context.resume().catch(() => {});
+});
+
+// The first few are fetched once the page has settled, and the rest as soon as someone moves, so
+// they're there by the time they click. Nobody who turned the sounds off downloads any.
+const whenIdle = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 600));
+const first = ['knock', 'tap', 'log', 'unfold'];
+const signsOfLife = ['pointermove', 'pointerdown', 'keydown', 'scroll'];
+const canFetch = () => 'AudioContext' in window && !isMuted();
+const fetchFirst = () => whenIdle(() => {
+  if (canFetch()) first.forEach(load);
+});
+function fetchRest() {
+  signsOfLife.forEach((type) => window.removeEventListener(type, fetchRest));
+  if (canFetch()) loadEverything();
+}
+if (document.readyState === 'complete') fetchFirst();
+else window.addEventListener('load', fetchFirst, { once: true });
+signsOfLife.forEach((type) => window.addEventListener(type, fetchRest, { passive: true }));

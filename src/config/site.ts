@@ -14,13 +14,13 @@ export const identity = {
 // Labels and site copy. Edit the matching section to change visible wording.
 export const pageText = {
   pageTitle: 'Cozy | Creative student from Romania',
-  pageDescription: 'I\'m Cozy, a creative student from Romania. I sometimes make designs, game maps, games and other things I find interesting. Take a look at what I\'ve made.',
-  previewAlt: 'A campfire in the woods at night, next to the words hey, i\'m cozy.',
+  pageDescription: 'I’m Cozy, a creative student from Romania. I sometimes make designs, game maps, games and other things I find interesting. Take a look at what I’ve made.',
+  previewAlt: 'A campfire in the woods at night, next to the words hey, i’m cozy.',
   // The card Discord shows when someone shares a link to the site.
   discordCard: {
     title: 'cozyhq.me',
     text: 'logos, game maps, roblox stuff, drink labels, or whatever i thought of at 3 am.',
-    seeProjects: 'see what i\'ve made',
+    seeProjects: 'see what i’ve made',
     discord: 'my discord',
     readStory: 'read about it',
     seeEverything: 'everything else',
@@ -33,20 +33,21 @@ export const pageText = {
     contact: 'say hi',
   },
   hero: {
-    greeting: 'hey, i\'m cozy.',
+    greeting: 'hey, i’m cozy.',
     intro: [
-      'i\'m 17 and i currently live in romania. i love designing and creating things: logos, game maps, roblox stuff, drink labels, or whatever i thought of at 3 am.',
+      'i’m 17 and i currently live in romania. i love designing and creating things: logos, game maps, roblox stuff, drink labels, or whatever i thought of at 3 am.',
       'most of it is for friends, some of it is freelance, and some of it is just for me.',
     ],
-    primaryAction: 'see what i\'ve made',
+    primaryAction: 'see what i’ve made',
     secondaryAction: 'my discord',
     fireLabel: 'Throw a log on the fire',
     fireHint: 'psst, click the fire',
+    fireHintTouch: 'psst, tap the fire',
   },
   status: {
     cardLabel: 'Discord status and activities',
-    checkingStatus: 'Checking status...',
-    checkingActivity: 'Checking Discord activity...',
+    checkingStatus: 'Checking status…',
+    checkingActivity: 'Checking Discord activity…',
     checkingDiscordLabel: 'Checking Discord status',
     unavailableStatus: 'Status unavailable',
     unavailableActivity: 'Discord activity is currently unavailable',
@@ -67,9 +68,9 @@ export const pageText = {
     },
     // What the note says about the fire, by Discord status.
     fireLines: {
-      online: 'fire\'s going, come sit',
-      idle: 'fire\'s low, probably afk',
-      dnd: 'busy with something, fire\'s still on',
+      online: 'fire’s going, come sit',
+      idle: 'fire’s low, probably afk',
+      dnd: 'busy with something, fire’s still on',
       offline: 'just embers, probably asleep',
     },
     activityKinds: {
@@ -83,11 +84,11 @@ export const pageText = {
   },
   about: {
     title: 'a bit about me',
-    photoLabel: '{name}\'s avatar, a small campfire',
+    photoLabel: '{name}’s avatar, a small campfire',
     photoCaption: 'me, basically',
     paragraphs: [
-      'i like making things and seeing them come together, whether that\'s a design, a game map or some small project i thought of on a walk.',
-      'so far that\'s been ui, logos, banners, maps, card and board games, and even some games on roblox. some of it was for friends, some of it was freelance, and some i made just to learn something new.',
+      'i like making things and seeing them come together, whether that’s a design, a game map or some small project i thought of on a walk.',
+      'so far that’s been ui, logos, banners, maps, card and board games, and even some games on roblox. some of it was for friends, some of it was freelance, and some i made just to learn something new.',
     ],
     // The sticky notes. Change these whenever they stop being true.
     notes: [
@@ -98,7 +99,7 @@ export const pageText = {
     ],
   },
   projects: {
-    title: 'stuff i\'ve made',
+    title: 'stuff i’ve made',
     description: 'things i made for myself, for friends and for commissions over the years.',
     filterLabel: 'Filter projects',
     filters: {
@@ -125,8 +126,8 @@ export const pageText = {
   contact: {
     title: 'say hi',
     paragraphs: [
-      'got an idea, a question, or just want to talk? discord is the fastest way to reach me, i\'m on there all the time. email works too, it just takes me a bit longer.',
-      'if it\'s about a project: i do the design part, not the code. tell me what you\'re after and we\'ll figure out the rest together.',
+      'got an idea, a question, or just want to talk? discord is the fastest way to reach me, i’m on there all the time. email works too, it just takes me a bit longer.',
+      'if it’s about a project: i do the design part, not the code. tell me what you’re after and we’ll figure out the rest together.',
     ],
     discordLabel: 'discord',
     emailLabel: 'email',
@@ -138,7 +139,7 @@ export const pageText = {
   notFound: {
     pageTitle: 'Lost in the woods | Cozy',
     title: 'you wandered off the path.',
-    text: 'there\'s nothing here but trees. the fire\'s back this way.',
+    text: 'there’s nothing here but trees. the fire’s back this way.',
     action: 'back to the fire',
     sign: '404',
     signText: 'nobody camps here',
