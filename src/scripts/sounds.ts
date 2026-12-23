@@ -68,6 +68,10 @@ export const sounds = recipes({
     clip('knock', { at: 0.75, volume: 0.26, rate: 1.1 });
     clip('knock', { at: 0.92, volume: 0.12, rate: 1.15 });
   }],
+  /** What's left of a log falls apart. */
+  charcoal: [['grit'], ({ clip }) => {
+    for (let i = 0; i < 5; i += 1) clip('grit', { at: i * 0.07 + between(0, 0.05), volume: between(0.05, 0.11), rate: between(0.8, 1.25) });
+  }],
   /** The sign, leaning on its post. */
   creak: [['creak'], ({ clip }) => clip('creak', { volume: 0.4, rate: 0.85 })],
 

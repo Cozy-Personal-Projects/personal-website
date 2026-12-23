@@ -44,10 +44,18 @@
 
 /* Only there while it falls in and burns up. The script moves it. */
 .log-new { z-index: 2; left: 4em; bottom: 7em; width: 18em; height: 3.2em; opacity: 0; }
-/* The two pieces it breaks into, and the fresh wood where it broke. */
-.log-new :is(b, u, s) { position: absolute; inset: 0; border-radius: inherit; }
-.log-new :is(b, s) { background: #8a4a36; }
-.log-new u { background: #e0a86c; opacity: 0; }
+/* The two pieces it breaks into. From the bottom up: what the fire leaves behind, the glowing edge,
+   the wood, and the fresh wood where it broke. */
+.log-new b { position: absolute; inset: 0; border-radius: inherit; }
+.log-new .wood { background: #8a4a36; }
+/* A little smaller, or they'd show as an outline around the wood. */
+.log-new :is(.rim, .core) { inset: 0.14em; }
+.log-new .rim { background: #f9520a; }
+.log-new .core { background: #fdc802; }
+.log-new .inside { background: #e0a86c; opacity: 0; }
+/* Burned like the stick on the sign. The cracks glow until it falls apart. */
+.log-new .charred { background: url('../assets/textures/charred.svg') 0 0 / 100% 100%; }
+.log-new .charred::after { content: ''; position: absolute; inset: 0; background: url('../assets/textures/charred-embers.svg') 0 0 / 100% 100%; }
 
 /* A new diamond leaves the logs every 21 GIF frames (0.63s), leaning left and right in turn.
    It starts hidden behind the logs, swells for the first half of its life, then shrinks to a
@@ -114,6 +122,7 @@
 
 /* What flies off when a log lands, all made by the script. The tongues of flame are behind the logs. */
 .embers { z-index: 5; left: 50%; bottom: 8em; }
+.crumbs-burned { z-index: 2; left: 50%; bottom: 8.5em; }
 .licks { z-index: 1; left: 50%; bottom: 9em; clip-path: inset(-60em -30em -2.1em); }
 .sparks { z-index: 4; left: 50%; bottom: 9em; }
 .sparks i { width: 0.75em; height: 0.75em; background: #fd8d01; opacity: 0; }
