@@ -30,6 +30,10 @@
   .piece { max-width: none; }
 }
 /* Enough room for the longest one to stay on one line. */
-@media (min-width: 370px) {
+@media (min-width: 23.1em) {
   .filters .btn { white-space: nowrap; }
+}
+/* Very big text. */
+@media (max-width: 18em) {
+  .filters { grid-template-columns: minmax(0, 1fr); }
 }

@@ -18,7 +18,7 @@
 .logo img { width: auto; height: 36px; }
 .links { display: flex; gap: clamp(6px, 2vw, 22px); margin-left: auto; }
 .nav-sound { margin: 0 -10px 0 -8px; }
-.links a { position: relative; display: flex; align-items: center; min-height: 44px; padding: 9px 10px; color: var(--text); font-weight: 500; white-space: nowrap; }
+.links a { position: relative; display: flex; align-items: center; min-height: 44px; padding: 9px 10px; color: var(--text); font-size: min(1.05rem, 5.4vw); font-weight: 500; white-space: nowrap; }
 /* A line drawn under the word. Every now and then it's drawn again, a little different, like a
    hand-drawn cartoon. All four versions are in one picture that slides past, so it costs nothing. */
 .stroke {
@@ -41,7 +41,7 @@
   .nav-sound { margin-left: -4px; }
   .logo img { height: 28px; }
 }
-/* No room for it on the smallest phones. There's another one in the footer. */
-@media (max-width: 359px) {
+/* No room for it on the smallest phones, or with very big text. There's another one in the footer. */
+@media (max-width: 359px), (max-width: 18em) {
   .nav .nav-sound { display: none; }
 }

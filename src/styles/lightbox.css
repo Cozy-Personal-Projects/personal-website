@@ -43,3 +43,14 @@ body.lb-open { overflow: hidden; }
   .lb-prev { left: calc(50% - 64px); }
   .lb-next { right: calc(50% - 64px); }
 }
+/* A phone held sideways. The print gets nearly the whole height. */
+@media (max-height: 520px) and (min-width: 480px) {
+  .lightbox { --side: 84px; padding-bottom: 0; }
+  .lb-frame { padding: 7px 7px 0; }
+  .lb-img { width: min(100vw - var(--side) * 2, (100dvh - 70px) * var(--ratio, 1.6), var(--natural, 1120) * 1.35px); }
+  .lb-cap { padding: 5px 4px 6px; }
+  .lb-close { top: 4px; right: -22px; }
+  .lb-nav { top: 50%; bottom: auto; margin: -25px 0 0; }
+  .lb-prev { left: 20px; }
+  .lb-next { right: 20px; }
+}

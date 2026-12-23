@@ -1,12 +1,9 @@
 :root {
   --bg: #080506;
   --soil-1: #281a10;
-  --surface: #231912;
-  --line: rgba(255, 240, 220, 0.12);
   --text: #f6efe6;
   --muted: #b3a798;
   --accent: #ff8a1f;
-  --radius: 14px;
   --head: 'Bricolage Grotesque', system-ui, sans-serif;
   --body: 'Hanken Grotesk', system-ui, sans-serif;
   --hand: 'Shantell Sans', 'Bricolage Grotesque', cursive;

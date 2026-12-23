@@ -56,7 +56,12 @@ const { discordName: discord, email } = identity;
     let reset = 0;
     button.addEventListener('click', async () => {
       play('tape');
-      const isCopied = await navigator.clipboard.writeText(button.dataset.copy ?? '').then(() => true, () => false);
+      let isCopied = false;
+      // Some browsers inside other apps don't have a clipboard at all.
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '');
+        isCopied = true;
+      } catch {}
       button.dataset.state = isCopied ? 'copied' : 'failed';
       if (result) result.textContent = button.children[isCopied ? 1 : 2].textContent;
       clearTimeout(reset);

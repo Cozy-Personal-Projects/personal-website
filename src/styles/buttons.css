@@ -29,3 +29,6 @@
 .btn-icon { width: 50px; padding: 0; }
 
 .cta-row { display: flex; flex-wrap: wrap; gap: 18px 14px; margin-top: 32px; }
+@media (forced-colors: active) {
+  .btn { border: 2px solid; }
+}
