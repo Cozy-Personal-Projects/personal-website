@@ -289,15 +289,19 @@ document.addEventListener('visibilitychange', () => {
 // The first few are fetched once the page has settled, and the rest as soon as someone moves, so
 // they're there by the time they click. Nobody who turned the sounds off downloads any.
 const whenIdle = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 600));
-const first = ['knock', 'tap', 'log', 'unfold'];
+const first = ['log', 'knock', 'tap', 'unfold'];
 const signsOfLife = ['pointermove', 'pointerdown', 'keydown', 'scroll'];
 const canFetch = () => 'AudioContext' in window && !isMuted();
+// A busy page might not have a quiet moment for a while, so it doesn't wait forever.
 const fetchFirst = () => whenIdle(() => {
   if (canFetch()) first.forEach(load);
-});
+}, { timeout: 400 });
 function fetchRest() {
   signsOfLife.forEach((type) => window.removeEventListener(type, fetchRest));
-  if (canFetch()) loadEverything();
+  if (!canFetch()) return;
+  // Still at the front of the queue if they weren't there yet.
+  first.forEach(load);
+  loadEverything();
 }
 if (document.readyState === 'complete') fetchFirst();
 else window.addEventListener('load', fetchFirst, { once: true });
