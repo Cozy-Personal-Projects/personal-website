@@ -45,6 +45,9 @@ const activityLabels = statusUi.activityKinds;
 const statusRefreshInterval = 60_000;
 const songTransitionRefreshInterval = 3000;
 const songTransitionRetries = 4;
+// How long to wait before trying again if it hasn't worked even once.
+const firstRetryInterval = 15_000;
+const requestTimeout = 10_000;
 const formatUiText = (template: string, values: Record<string, string>) =>
   Object.entries(values).reduce((text, [key, value]) => text.replace(`{${key}}`, value), template);
 
@@ -86,8 +89,29 @@ function syncBurn(progress: HTMLElement, elapsed: number, duration: number) {
   }
 }
 
-function updateActivityProgressBars() {
+function formatDuration(milliseconds: number, roundUp = false) {
+  const minutes = Math.max(0, Math[roundUp ? 'ceil' : 'floor'](milliseconds / 60000));
+  if (minutes === 0) return '<1m';
+  return minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`;
+}
+
+/** "For 12m" or "Ends in 5m", for things that don't have both a start and an end. */
+function describeTime({ start, end }: { start: number | null; end: number | null }) {
+  const now = Date.now();
+  if (start !== null && end !== null && end > start) return '';
+  if (end !== null && end > now) return formatUiText(statusUi.remainingTime, { duration: formatDuration(end - now, true) });
+  if (start !== null && start <= now) return formatUiText(statusUi.elapsedTime, { duration: formatDuration(now - start) });
+  return '';
+}
+
+/** Keeps every time on the note right, between one status update and the next. */
+function updateTimes() {
   if (!discordActivities || document.visibilityState === 'hidden') return;
+  discordActivities.querySelectorAll<HTMLElement>('.activity-time').forEach((element) => {
+    const { start, end } = element.dataset;
+    const text = describeTime({ start: start ? Number(start) : null, end: end ? Number(end) : null });
+    if (text && element.textContent !== text) element.textContent = text;
+  });
   discordActivities.querySelectorAll<HTMLElement>('.activity-progress').forEach((progress) => {
     const start = Number(progress.dataset.start);
     const end = Number(progress.dataset.end);
@@ -226,18 +250,7 @@ function createActivity(activity: DiscordActivity) {
   }
   const start = activity.timestamps.start;
   const end = activity.timestamps.end;
-  const now = Date.now();
   const hasProgress = typeof start === 'number' && typeof end === 'number' && end > start;
-  const formatDuration = (milliseconds: number, roundUp = false) => {
-    const minutes = Math.max(0, Math[roundUp ? 'ceil' : 'floor'](milliseconds / 60000));
-    if (minutes === 0) return '<1m';
-    return minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`;
-  };
-  if (!hasProgress && typeof end === 'number' && end > now) {
-    metadata.push(formatUiText(statusUi.remainingTime, { duration: formatDuration(end - now, true) }));
-  } else if (!hasProgress && typeof start === 'number' && start <= now) {
-    metadata.push(formatUiText(statusUi.elapsedTime, { duration: formatDuration(now - start) }));
-  }
   const buttonLinks: HTMLAnchorElement[] = [];
   activity.buttons.forEach((button) => {
     if (!button.url) {
@@ -259,10 +272,20 @@ function createActivity(activity: DiscordActivity) {
     }
   });
 
-  if (metadata.length) {
+  const time = describeTime(activity.timestamps);
+  if (metadata.length || time) {
     const meta = document.createElement('p');
     meta.className = 'activity-meta';
     meta.textContent = metadata.join(' · ');
+    if (time) {
+      const timeText = document.createElement('span');
+      timeText.className = 'activity-time';
+      timeText.dataset.start = String(start ?? '');
+      timeText.dataset.end = String(end ?? '');
+      timeText.textContent = time;
+      if (metadata.length) meta.append(' · ');
+      meta.append(timeText);
+    }
     copy.append(meta);
   }
   buttonLinks.forEach((link) => copy.append(link));
@@ -340,7 +363,7 @@ function renderActivities(container: HTMLElement, activities: DiscordActivity[])
   next.forEach((item, index) => {
     if (container.children[index] !== item) container.insertBefore(item, container.children[index] ?? null);
   });
-  updateActivityProgressBars();
+  updateTimes();
 }
 
 let lastRenderedPresence: string | null = null;
@@ -355,6 +378,7 @@ function renderDiscordStatus(presence: DiscordStatus) {
   if (campfireScene) campfireScene.dataset.fire = status;
   if (fireLine) fireLine.textContent = statusUi.fireLines[status];
   if (discordStatusIcon) {
+    discordStatusIcon.hidden = false;
     discordStatusIcon.setAttribute('aria-label', formatUiText(statusUi.onDiscord, { status: statusLabels[status] }));
     discordStatusIcon.querySelectorAll<SVGElement>('[data-status-icon]').forEach((icon) => {
       icon.style.display = icon.dataset.statusIcon === status ? '' : 'none';
@@ -381,7 +405,7 @@ let transitionRetriesRemaining = 0;
 
 function scheduleStatusUpdate(presence: DiscordStatus) {
   window.clearTimeout(statusRefreshTimer);
-  let delay = statusRefreshInterval;
+  let delay = hasRenderedStatus ? statusRefreshInterval : firstRetryInterval;
   const spotify = presence?.activities.find((activity) =>
     activity.source === 'spotify' && typeof activity.timestamps.end === 'number',
   );
@@ -411,7 +435,7 @@ function scheduleStatusUpdate(presence: DiscordStatus) {
 function updateStatus() {
   if (document.visibilityState === 'hidden' || statusRequest) return;
   window.clearTimeout(statusRefreshTimer);
-  statusRequest = fetch('/api/status')
+  statusRequest = fetch('/api/status', { signal: AbortSignal.timeout(requestTimeout) })
     .then((response) => {
       if (!response.ok) throw new Error(`Status endpoint returned ${response.status}`);
       return response.json() as Promise<{ discord: DiscordStatus }>;
@@ -425,6 +449,8 @@ function updateStatus() {
       console.error('Discord status update failed', error);
       if (!hasRenderedStatus) {
         if (discordStatus) discordStatus.textContent = statusUi.unavailableStatus;
+        // There's no status to show an icon for.
+        if (discordStatusIcon) discordStatusIcon.hidden = true;
       }
       if (!hasRenderedStatus && discordActivities) {
         const errorMessage = document.createElement('p');
@@ -435,16 +461,16 @@ function updateStatus() {
     })
     .finally(() => {
       statusRequest = null;
-      updateActivityProgressBars();
+      updateTimes();
       scheduleStatusUpdate(lastPresence);
     });
 }
 
 updateStatus();
-window.setInterval(updateActivityProgressBars, 1000);
+window.setInterval(updateTimes, 1000);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     updateStatus();
   }
-  updateActivityProgressBars();
+  updateTimes();
 });

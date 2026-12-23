@@ -5,6 +5,9 @@ export const prerender = false;
 const sharedCacheSeconds = 3;
 const iconCacheDuration = 6 * 60 * 60 * 1000;
 const missingIconCacheDuration = 5 * 60 * 1000;
+// Nobody should be left waiting because Lanyard or Discord is slow.
+const statusTimeout = 6000;
+const iconTimeout = 2500;
 
 const cacheHeaders = {
   'Cache-Control': `public, max-age=2, s-maxage=${sharedCacheSeconds}, stale-while-revalidate=0`,
@@ -70,7 +73,7 @@ async function getDiscordApplicationIconUrl(applicationId?: string) {
   if (cached && cached.expiresAt > Date.now()) return cached.url;
 
   try {
-    const response = await fetch(`https://discord.com/api/v10/applications/${id}/rpc`);
+    const response = await fetch(`https://discord.com/api/v10/applications/${id}/rpc`, { signal: AbortSignal.timeout(iconTimeout) });
     if (!response.ok) {
       console.warn(`Discord application metadata returned ${response.status} for ${id}`);
       applicationIconCache.set(id, {
@@ -191,7 +194,7 @@ export async function normalizeLanyardData(data: LanyardData) {
 }
 
 async function getDiscordStatus() {
-  const response = await fetch(`https://api.lanyard.rest/v1/users/${identity.discordId}`);
+  const response = await fetch(`https://api.lanyard.rest/v1/users/${identity.discordId}`, { signal: AbortSignal.timeout(statusTimeout) });
   if (!response.ok) throw new Error(`Lanyard returned ${response.status}`);
 
   const payload = await response.json() as { success?: boolean; data?: LanyardData };
