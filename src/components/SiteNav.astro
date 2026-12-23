@@ -2,13 +2,45 @@
 import { Image } from 'astro:assets';
 import SoundToggle from './SoundToggle.astro';
 import { identity, pageText } from '../config/site';
+import { seeded } from '../utils/seeded';
+
+const { navigation } = pageText;
+const links = [
+  { text: navigation.designs, href: '/#designs' },
+  { text: navigation.about, href: '/#about' },
+  { text: navigation.contact, href: '/#contact' },
+];
+
+// The line under a link, drawn four times by the same unsteady hand. The styles switch between them.
+const takes = 4;
+const takeHeight = 12;
+const strokes = links.map((_, link) => {
+  const { between } = seeded(link * 71 + 9);
+  const bow = between(-1.4, 1.4);
+  const smooth = (points: number[][]) => points.slice(1, -1).map(([x, y], i) => {
+    const [nextX, nextY] = points[i + 2];
+    return `Q${x.toFixed(1)} ${y.toFixed(1)} ${((x + nextX) / 2).toFixed(1)} ${((y + nextY) / 2).toFixed(1)}`;
+  }).join('');
+  return Array.from({ length: takes }, (_unused, take) => {
+    const [start, end, tilt] = [between(0, 4), between(95, 100), between(-1.1, 1.1)];
+    const spine = Array.from({ length: 9 }, (_point, i) => {
+      const t = i / 8;
+      // Pressed down hardest a little after the start, and lifted off at the end.
+      const thick = (0.5 + Math.sin(Math.PI * Math.min(1, t * 0.8 + 0.18)) * 1.75) * between(0.8, 1.15);
+      return { x: start + (end - start) * t, y: take * takeHeight + 6 + bow * Math.sin(Math.PI * t) + tilt * (t - 0.5) + between(-0.75, 0.75), thick };
+    });
+    const above = spine.map(({ x, y, thick }) => [x, y - thick]);
+    const below = spine.map(({ x, y, thick }) => [x, y + thick]).reverse();
+    return `M${above[0].join(' ')}${smooth(above)}L${above[8].join(' ')} ${below[0].join(' ')}${smooth(below)}L${below[8].join(' ')}z`;
+  }).join('');
+});
 ---
 <header class="nav">
   <a class="logo" href="/#top" aria-label={`${identity.name}, home`}><Image src="/cozy-navbar.webp" alt="" aria-hidden="true" width={180} height={36} loading="eager" /></a>
-  <nav class="links" aria-label={pageText.navigation.ariaLabel}>
-    <a href="/#designs">{pageText.navigation.designs}</a>
-    <a href="/#about">{pageText.navigation.about}</a>
-    <a href="/#contact">{pageText.navigation.contact}</a>
+  <nav class="links" aria-label={navigation.ariaLabel}>
+    {links.map(({ text, href }, i) => (
+      <a href={href}>{text}<span class="stroke" aria-hidden="true"><svg viewBox={`0 0 100 ${takes * takeHeight}`} preserveAspectRatio="none"><path d={strokes[i]} /></svg></span></a>
+    ))}
   </nav>
   <SoundToggle class="nav-sound" textClass="sr-only" />
 </header>
