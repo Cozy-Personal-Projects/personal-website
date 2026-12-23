@@ -49,9 +49,9 @@
   90%, 100% { opacity: 0; transform: rotate(135deg) scale(2.6); }
 }
 .night .constellation { left: auto; width: 176px; height: 130px; transform: none; opacity: 0; fill: #ffe9c4; animation: constellation 60s linear var(--turn) infinite; }
-.constellation path { fill: none; stroke: #ffe9c4; stroke-width: 1; opacity: 0.38; stroke-dasharray: 1; stroke-dashoffset: 1; animation: connect 60s ease-in-out var(--turn) infinite; }
+.constellation .bar { opacity: 0.38; transform: scaleX(0); animation: connect 60s linear calc(var(--turn) + 2.4s + var(--order) * 0.9s) infinite; }
 @keyframes constellation { 0%, 27%, 100% { opacity: 0; } 4%, 21% { opacity: 0.9; } }
-@keyframes connect { 0%, 4% { stroke-dashoffset: 1; } 13%, 28% { stroke-dashoffset: 0; } 28.1%, 100% { stroke-dashoffset: 1; } }
+@keyframes connect { 0% { transform: scaleX(0); } 1.5%, 28% { transform: scaleX(1); } 28.1%, 100% { transform: scaleX(0); } }
 @media (max-width: 1080px) { .constellation { display: none; } }
 @media (max-width: 1699px) { .constellation.is-arrow { display: none; } }
 
@@ -100,9 +100,8 @@
   55% { transform: skewX(-1.3deg); }
   72% { transform: skewX(0.7deg); }
 }
-/* `--ahead` starts a part further up the body. */
-.worm-body { stroke-dashoffset: var(--ahead, 0px); animation: worm-body var(--crawl) linear infinite; }
-@keyframes worm-body { from { stroke-dashoffset: var(--ahead, 0px); } to { stroke-dashoffset: calc(var(--ahead, 0px) - 100px); } }
+/* Every part of the worm follows the same track (see Buried), some later than others. */
+.worm-part { animation: worm-crawl var(--crawl) linear calc(var(--crawl) / -100 * var(--at)) infinite; }
 
 .amber { overflow: visible; }
 .sparkle { fill: #fff0b8; transform: scale(0); animation: sparkle 5.5s ease-in-out infinite; }

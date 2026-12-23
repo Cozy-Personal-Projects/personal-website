@@ -30,7 +30,12 @@ const constellations = [
   { name: 'fox', place: 'left:84%;top:17%', stars: [[20, 4], [44, 38], [96, 38], [120, 4], [126, 62], [70, 116], [14, 62]], lines: [[0, 1, 2, 3, 4, 5, 6, 0]] },
   { name: 'arrow', place: 'left:1.5%;top:24%', stars: [[6, 112], [58, 72], [150, 10], [106, 14], [140, 52]], lines: [[0, 1, 2], [3, 2, 4]] },
 ].map(({ stars: points, lines, ...rest }) => ({
-  ...rest, points, line: lines.map((line) => `M${line.map((i) => points[i].join(' ')).join('L')}`),
+  ...rest, points,
+  // Every connection is its own bar that stretches from one star to the next, one after another.
+  bars: lines.flatMap((line) => line.slice(1).map((to, i) => {
+    const [[x1, y1], [x2, y2]] = [points[line[i]], points[to]];
+    return { place: `translate(${x1} ${y1}) rotate(${((Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI).toFixed(1)})`, length: Math.hypot(x2 - x1, y2 - y1).toFixed(1), order: i };
+  })),
 }));
 
 // A crooked pine: every branch layer has its own width and droop, and no two trees match.
@@ -107,9 +112,9 @@ const fireflies = Array.from({ length: 8 }, (_, i) => ({
     </svg>
   ))}
   {wanderers.map((style, i) => <i class={i > 2 ? 'wanderer is-extra' : 'wanderer'} style={style}></i>)}
-  {constellations.map(({ name, place, points, line }, i) => (
+  {constellations.map(({ name, place, points, bars }, i) => (
     <svg class={`constellation is-${name}`} viewBox="-6 -6 184 136" style={`${place};--turn:${i * 15}s`}>
-      {line.map((d) => <path d={d} pathLength="1" />)}
+      {bars.map(({ place: from, length, order }) => <g transform={from}><rect class="bar" style={`--order:${order}`} y="-0.5" width={length} height="1" /></g>)}
       {points.map(([x, y], star) => <rect x="-2.4" y="-2.4" width={4.8} height={4.8} transform={`translate(${x} ${y}) rotate(45) scale(${star % 3 ? 0.85 : 1.25})`} />)}
     </svg>
   ))}
@@ -155,9 +160,23 @@ const fireflies = Array.from({ length: 8 }, (_, i) => ({
     star.style.left = `${x}px`;
     star.style.top = `${y}px`;
   };
-  // Each star is invisible for a moment between rounds, which is when it moves.
-  sky?.addEventListener('animationiteration', ({ target }) => {
-    if (target instanceof HTMLElement && target.classList.contains('wanderer')) move(target);
+  // Each star is invisible at the end of a round, which is when it moves. This works out when that
+  // is, because listening for `animationiteration` makes browsers do extra work for everything
+  // else that moves on the page too.
+  const hiddenFrom = 0.9;
+  function follow(star: HTMLElement) {
+    const timing = star.getAnimations()[0]?.effect?.getComputedTiming();
+    // Nothing runs while the sky is off screen.
+    let wait = 3000;
+    if (timing && typeof timing.duration === 'number' && typeof timing.progress === 'number') {
+      const isHidden = timing.progress >= hiddenFrom;
+      if (isHidden) move(star);
+      wait = ((isHidden ? 1 : 0) + hiddenFrom + 0.03 - timing.progress) * timing.duration;
+    }
+    window.setTimeout(follow, wait, star);
+  }
+  sky?.querySelectorAll<HTMLElement>('.wanderer').forEach((star) => {
+    move(star);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) follow(star);
   });
-  sky?.querySelectorAll<HTMLElement>('.wanderer').forEach(move);
 </script>

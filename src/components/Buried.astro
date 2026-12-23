@@ -3,8 +3,9 @@
 interface Props { thing: 'worm' | 'game' | 'controller' | 'bone' | 'fossil' | 'amber'; class?: string }
 const { thing, class: extra = '' } = Astro.props;
 
-// The worm crawls around a long loop that wiggles. Its body is one stroke that slides along the
-// loop, so it bends through the turns. Only the eyes are placed separately.
+// The worm crawls around a long loop that wiggles. It's a row of overlapping dots that all follow
+// the same track, so it bends through the turns. Moving parts around is something the graphics
+// card can do, while a line sliding along a path has to be redrawn for every frame.
 const worm = { seconds: 27, straight: 90, radius: 27, length: 21 };
 const turn = Math.PI * worm.radius;
 const loop = 2 * (worm.straight + turn);
@@ -19,12 +20,11 @@ const onLoop = (along: number) => {
   const y = -Math.cos(angle) * (worm.radius + wiggle);
   return isWayBack ? [95 - x, 40 - y] : [95 + x, 40 + y];
 };
-// Points at equal distances along the wiggly line, so the eyes keep up with the body.
+// Points at equal distances along the wiggly line, so every part moves at the same speed.
 const stops = 240;
 const fine = Array.from({ length: 2401 }, (_, i) => onLoop((i / 2400) * loop));
 const travelled = fine.reduce<number[]>((sums, [x, y], i) => [...sums, i ? sums[i - 1] + Math.hypot(x - fine[i - 1][0], y - fine[i - 1][1]) : 0], []);
 const track = Array.from({ length: stops + 1 }, (_, i) => fine[Math.max(0, travelled.findIndex((sum) => sum >= (i / stops) * travelled[2400] - 1e-6))]);
-const trackLine = `M${track.slice(0, -1).map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(' ')}z`;
 let heading = 0;
 const look = track.map(([x, y], i) => {
   const [fromX, fromY] = track[(i + stops - 1) % stops];
@@ -35,26 +35,26 @@ const look = track.map(([x, y], i) => {
   heading = angle;
   return `transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${angle.toFixed(0)}deg)`;
 });
-const headMoves = `@keyframes worm-head{${look.map((place, i) => (i % 2 ? '' : `${((i / stops) * 100).toFixed(2)}%{${place}}`)).join('')}}`;
-const headStart = worm.length / 100;
-// Rings along the body, in hundredths of the loop.
-const rings = `0 3.4 ${Array.from({ length: 3 }, () => '1.1 3.7').join(' ')} 1.1 ${(100 - 3.4 - 3 * 4.8 - 1.1).toFixed(1)}`;
+const moves = `@keyframes worm-crawl{${look.map((place, i) => (i % 2 ? '' : `${((i / stops) * 100).toFixed(2)}%{${place}}`)).join('')}}`;
+/** Where a part is on the track, in hundredths of the loop, and where it rests without motion. */
+const at = (along: number) => `--at:${along.toFixed(2)};${look[Math.round((along / 100) * stops)]}`;
+// The tail is thinner. The dots sit close enough together to look like one smooth line.
+const body = [
+  ...[0, 0.6, 1.2].map((along) => ({ along, radius: 3.75 })),
+  ...Array.from({ length: 34 }, (_, i) => ({ along: 2 + (i / 33) * (worm.length - 2), radius: 5 })),
+];
+const rings = [3.95, 8.75, 13.55, 18.35];
+const ringWidth = (travelled[2400] / 100) * 1.1;
 // Where the amber sparkles: x, y, size, and seconds between and before.
 const sparkles = [[66, 10, 1.2, 5.5, 0], [112, 44, 1, 7.1, 2.2], [25, 52, 0.8, 6.3, 3.9], [56, 70, 0.9, 8.2, 5.4], [96, 92, 0.7, 5.9, 1.3], [136, 86, 0.8, 7.7, 6.1]];
 const motes = [[34, 62, 6, 0], [88, 40, 7.4, 2.6], [122, 78, 6.7, 4.4]];
 ---
 {thing === 'worm' && (
   <svg class={`buried worm ${extra}`} data-poke="worm" style={`--crawl:${worm.seconds}s`} viewBox="0 0 190 80">
-    <style is:inline set:html={headMoves}></style>
-    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path class="worm-body" d={trackLine} pathLength="100" stroke="#a8614e" stroke-width="7.5" stroke-dasharray={`${worm.length} ${100 - worm.length}`} />
-      <path class="worm-body" style="--ahead:-2px" d={trackLine} pathLength="100" stroke="#a8614e" stroke-width="10" stroke-dasharray={`${worm.length - 2} ${102 - worm.length}`} />
-      <path class="worm-body" d={trackLine} pathLength="100" stroke="#94523f" stroke-width="9.6" stroke-linecap="butt" stroke-dasharray={rings} />
-    </g>
-    <path
-      style={`${look[Math.round(headStart * stops)]};animation:worm-head ${worm.seconds}s linear ${-headStart * worm.seconds}s infinite`}
-      d="M1.6-2.6h1.8v1.8H1.6zM1.6 .8h1.8v1.8H1.6z" fill="#1d130c"
-    />
+    <style is:inline set:html={moves}></style>
+    {body.map(({ along, radius }) => <circle class="worm-part" style={at(along)} r={radius} fill="#a8614e" />)}
+    {rings.map((along) => <rect class="worm-part" style={at(along)} x={(-ringWidth / 2).toFixed(2)} y="-4.8" width={ringWidth.toFixed(2)} height="9.6" fill="#94523f" />)}
+    <path class="worm-part" style={at(worm.length)} d="M1.6-2.6h1.8v1.8H1.6zM1.6 .8h1.8v1.8H1.6z" fill="#1d130c" />
   </svg>
 )}
 {thing === 'game' && (
