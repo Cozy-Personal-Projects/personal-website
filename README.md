@@ -11,6 +11,7 @@ The copy, contact details, and artwork belong to Cozy. If you reuse the project,
 - Longer story pages for some projects, and a pop-up image viewer
 - A page that digs down from the night sky through darker and darker soil, with things buried along the way and solid rock at the bottom
 - A short about section, a contact postcard and a custom 404 page
+- A short summary for AI tools at `/llms.txt`, made from the same words as the pages
 - A preview picture for shared links (`public/link-preview.jpg`), and the project itself on story pages
 - Custom Discord cards for shared links, made with Components V2 (`src/utils/discord-embed.ts`)
 - Recorded sounds for nearly everything you can click, and a fire that crackles for a while when you feed it
