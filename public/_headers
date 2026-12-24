@@ -11,3 +11,7 @@
   Cache-Control: public, max-age=86400
 /my-pfp-still.webp
   Cache-Control: public, max-age=86400
+
+# Without this, browsers guess the encoding and get anything beyond plain letters wrong.
+/llms.txt
+  Content-Type: text/plain; charset=utf-8

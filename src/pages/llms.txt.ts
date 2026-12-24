@@ -30,5 +30,7 @@ ${projects.map(({ id, data }) => `- ${link(data.title, `/#${id}`)}: ${data.kind}
 - [Discord](${identity.discordProfile}): the fastest way to reach me
 - ${link('Say hi', '/#contact')}: other ways to get in touch
 `;
-  return new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  // Plain quotes, because curly ones turn into "â€™" wherever the file isn't read as UTF-8.
+  const plain = text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\u00a0/g, ' ');
+  return new Response(plain, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }
