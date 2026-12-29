@@ -1,0 +1,116 @@
+/* Halloween, Christmas and New Year. The page gets `data-holiday` from the date (see
+   src/utils/calendar.ts), and the drawings are added by src/scripts/holidays while one is on. */
+.holiday, .holiday * { pointer-events: none; }
+.holiday-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Drawings inside the sky are stretched across it unless they say otherwise. */
+.night .holiday svg { position: static; display: block; width: 100%; height: auto; transform: none; }
+.hero.is-offscreen .holiday:not(canvas) { display: none; }
+
+/* Around the fire, in the fire's own em. */
+.fireside { position: absolute; left: 0; bottom: 0; width: 26em; height: 0; }
+.fireside > svg { position: absolute; overflow: visible; }
+
+/* Things that cross the sky. They stay just under the menu. */
+.witch, .sleigh, .towed { position: absolute; top: 74px; left: 0; will-change: transform; }
+@media (max-width: 1080px) { .witch, .sleigh, .towed { top: 62px; } }
+/* The usual plane would fly right through them. */
+:root:not([data-holiday='none']) .plane { display: none; }
+
+/* ---------- Halloween ---------- */
+[data-holiday='halloween'] { --sky-top: #160f22; --sky-middle: #2a1740; --sky-low: #5b2a43; }
+/* The moon is in their place. */
+[data-holiday='halloween'] :is(.constellation, .eyes) { display: none; }
+[data-holiday='halloween'] .bats { animation-duration: 30s; animation-delay: 5s; }
+.moon { position: absolute; top: 92px; right: 14%; width: clamp(96px, 7vw, 150px); }
+.moon::before { content: ''; position: absolute; inset: -110%; background: radial-gradient(closest-side, rgba(255, 178, 92, 0.3), rgba(255, 150, 80, 0.09) 52%, transparent); }
+.night .moon svg { position: relative; left: 0; }
+.witch { width: 78px; transform: translateX(-90px); animation: cross 46s linear 2s infinite; }
+.witch > div { animation: bob 3.1s ease-in-out infinite alternate; }
+@keyframes cross { 0% { transform: translateX(-100%); } 52%, 100% { transform: translateX(100vw); } }
+@keyframes bob { from { transform: translateY(-5px) rotate(-3deg); } to { transform: translateY(9px) rotate(3deg); } }
+/* On the same spots as the trees, which are drawn on a canvas that's at least 2560px wide. */
+.lookouts { position: absolute; inset: 0; }
+.night .lookouts .spooky-eyes { position: absolute; left: calc(50% - 10px + var(--x) * max(2560px, 100%)); width: 20px; height: 8px; transform: none; }
+.spooky-eyes { fill: #ff8a1f; opacity: 0; animation: spooky-eyes 12s linear infinite; }
+@keyframes spooky-eyes {
+  0%, 8%, 70%, 100% { opacity: 0; transform: none; }
+  13%, 29%, 33%, 37%, 65% { opacity: 0.9; transform: none; }
+  31%, 35% { opacity: 0.9; transform: scaleY(0.05); }
+}
+.fog { position: absolute; inset: auto 0 0; height: 330px; overflow: hidden; }
+.fog i { position: absolute; left: -30%; width: 160%; height: 190px; background: radial-gradient(closest-side, rgba(176, 178, 204, 0.27), transparent); animation: fog 38s ease-in-out infinite alternate; }
+/* Only one of them drifts. Moving something this big is the most work on the page. */
+.fog i:nth-child(1) { bottom: 70px; }
+.fog i:nth-child(2) { bottom: 95px; left: -5%; width: 110%; animation: none; }
+@keyframes fog { from { transform: translateX(-9%); } to { transform: translateX(9%); } }
+.pumpkin.is-big { left: -8em; bottom: 0.9em; width: 7.4em; }
+.pumpkin.is-small { left: -2.6em; bottom: 3em; width: 5em; }
+.pumpkin.is-right { left: 25em; bottom: 1.6em; width: 5.8em; }
+.pumpkin-face { fill: #ffdf55; animation: candle 2.7s steps(2) infinite; }
+.is-small .pumpkin-face { animation-duration: 3.3s; animation-delay: -1s; }
+.is-right .pumpkin-face { animation-duration: 2.3s; animation-delay: -2s; }
+@keyframes candle { 0%, 100% { opacity: 1; } 18% { opacity: 0.78; } 31% { opacity: 0.96; } 52% { opacity: 0.7; } 66% { opacity: 1; } 83% { opacity: 0.84; } }
+.spider { position: absolute; top: calc(100% - 4px); left: 17%; width: 24px; transform-origin: 50% 0; animation: dangle 5.2s ease-in-out infinite alternate; }
+.spider::before { content: ''; display: block; width: 1px; height: 34px; margin: 0 auto -1px; background: rgba(233, 226, 242, 0.5); }
+.spider svg { display: block; width: 100%; animation: climb 9s ease-in-out infinite alternate; }
+@keyframes dangle { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes climb { 0%, 55% { transform: none; } 75%, 100% { transform: translateY(-9px); } }
+.web-corner { position: absolute; top: calc(100% - 1px); left: calc(50% + 9px); width: 50px; opacity: 0.4; }
+.web-corner svg { display: block; width: 100%; }
+
+/* ---------- Christmas ---------- */
+.sleigh { width: 176px; transform: translateX(-200px); animation: cross 58s linear 2s infinite; }
+.sleigh > div { animation: bob 4.3s ease-in-out infinite alternate; }
+.reindeer { animation: gallop 0.62s ease-in-out calc(var(--i) * -0.17s) infinite alternate; }
+@keyframes gallop { from { transform: translateY(-1.5px) rotate(-2deg); } to { transform: translateY(1.5px) rotate(2deg); } }
+.sign-snow { position: absolute; top: -10px; left: -5px; width: calc(100% + 11px); overflow: visible; }
+.bulb { animation: bulb 3.5s steps(3) calc(var(--i) * -0.7s) infinite; }
+@keyframes bulb { 0%, 55%, 100% { opacity: 1; } 75% { opacity: 0.4; } }
+.christmas-tree { left: 21.8em; bottom: 3.7em; width: 10em; }
+.present.is-red { left: -8em; bottom: 1.2em; width: 4.4em; }
+.present.is-green { left: -3.2em; bottom: 1.4em; width: 4.6em; rotate: 3deg; }
+
+/* ---------- New Year ---------- */
+/* The sparks need the space. */
+[data-holiday='newyear'] :is(.constellation, .shooting-star) { display: none; }
+.towed { display: flex; align-items: center; white-space: nowrap; }
+.night .towed svg { width: 68px; flex: none; overflow: visible; }
+/* Every letter is its own piece of cloth, and they follow each other up and down. */
+.tow-cloth { display: flex; color: var(--ink); font: 500 23px/38px var(--hand); }
+.tow-cloth i { min-width: 0.36em; padding: 0 0.055em; margin-right: -1px; background: linear-gradient(#f8eed9, #ecd9b6); font-style: normal; animation: cloth 1.5s ease-in-out calc(var(--i) * 0.11s) infinite alternate; }
+.tow-cloth i:first-child { padding-left: 0.9em; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.45em 50%); }
+.tow-cloth i:last-child { padding-right: 0.5em; }
+@keyframes cloth { from { transform: translateY(-3.5px); } to { transform: translateY(3.5px); } }
+.tow-rope { width: 34px; height: 1.5px; margin-right: -3px; background: #ffe9c4; opacity: 0.6; }
+.propeller { transform-box: fill-box; transform-origin: 50% 50%; animation: propeller 0.12s linear infinite alternate; }
+@keyframes propeller { from { transform: none; } to { transform: scaleY(0.15); } }
+.rockets { left: -7.4em; bottom: 1em; width: 7em; }
+
+/* ---------- sizes ---------- */
+@media (max-width: 1080px) {
+  .moon { top: 72px; right: 6%; width: 84px; }
+  /* The text starts right below. */
+  .witch { top: 58px; width: 52px; }
+  .sleigh { top: 58px; width: 124px; }
+  .tow-cloth { font-size: 19px; line-height: 29px; }
+  .night .towed svg { width: 54px; }
+}
+@media (max-width: 790px) {
+  .moon { top: 74px; right: 9%; width: 64px; }
+  .witch { width: 62px; top: 74px; }
+  .sleigh { width: 138px; top: 82px; }
+  .towed { top: 86px; }
+}
+/* The sign stands on two posts here, on both sides of the fire. */
+@media (max-width: 660px) {
+  .spider { left: 25%; }
+  .web-corner { left: calc(8% + 7px); width: 34px; }
+}
+
+/* Nothing moves, so whatever would cross the sky waits where it can be seen. */
+@media (prefers-reduced-motion: reduce) {
+  .witch { transform: translateX(56vw); }
+  .sleigh { transform: translateX(54vw); }
+  .towed { right: 4%; left: auto; }
+  .spooky-eyes { opacity: 0.8; }
+}

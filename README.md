@@ -16,6 +16,7 @@ The copy, contact details, and artwork belong to Cozy. If you reuse the project,
 - Custom Discord cards for shared links, made with Components V2 (`src/utils/discord-embed.ts`)
 - Recorded sounds for nearly everything you can click, and a fire that crackles for a while when you feed it
 - A Discord status note with current activity and Spotify progress
+- A night sky that dresses up for Halloween, Christmas and New Year
 - Responsive styling, with content kept separate from the design
 
 ## Technology
@@ -43,6 +44,7 @@ Run the tests with `npm test` and the type check with `npm run check`.
 ## Make it your own
 
 - `src/config/site.ts` holds the name, contact details, and the words on the page.
+- The age in `src/config/site.ts` goes up by itself every June 1st, on the visitor's own clock.
 - `src/content/projects/` has one Markdown file per project. To add one, put its image in `src/assets/projects/`, copy an existing file, and change the details. `order` sets its place in the gallery, `look` what it's shown as, and `group` its filter.
 - `src/content/stories/` has one Markdown file per story page. The file name becomes the address, such as `/stuff/morning-soda`.
 - `src/styles/tokens.css` holds the shared colors, fonts, and sizes. Each part of the page has its own stylesheet next to it.
@@ -53,6 +55,18 @@ Run the tests with `npm test` and the type check with `npm run check`.
 Astro builds smaller versions of project images for the gallery and keeps the originals for the image viewer.
 
 The status card reads the public [Lanyard API](https://lanyard.rest/) with the Discord account ID from the config. No bot token is needed. Change the ID to show another account.
+
+## Holidays
+
+The date on the visitor's device decides what the sky looks like. `src/utils/calendar.ts` holds the dates, and `src/scripts/holidays/` has one file per holiday, which is only downloaded while it's on.
+
+| Holiday | Dates | Preview |
+| --- | --- | --- |
+| Halloween | October 25 to November 1 | `/?holiday=halloween` |
+| Christmas | December 20 to 26 | `/?holiday=christmas` |
+| New Year | December 31 to January 2 | `/?holiday=newyear` |
+
+`/?holiday=none` turns them off, and `/?date=2027-06-01` pretends it's another day, which also changes the age. In the browser console, `holiday('christmas')` switches without reloading and `holiday()` goes back to today. Previews only change what you see yourself.
 
 ## Cloudflare
 

@@ -5,13 +5,22 @@ import Icon from './Icon.astro';
 import NightSky from './NightSky.astro';
 import Roots from './Roots.astro';
 import { identity, pageText } from '../config/site';
+import { ageOn } from '../utils/calendar';
+
+// Right on the day the site was built. Today's age replaces it in the visitor's browser.
+const age = ageOn(new Date(), identity.age);
 ---
 <section class="hero" id="top">
   <NightSky><Roots /></NightSky>
   <div class="hero-inner">
     <div class="intro">
       <h1>{pageText.hero.greeting}</h1>
-      {pageText.hero.intro.map((paragraph) => <p>{paragraph}</p>)}
+      {pageText.hero.intro.map((paragraph) => {
+        const [before, after] = paragraph.split('{age}');
+        return after === undefined ? <p>{paragraph}</p> : <p>{before}<span data-age>{age}</span>{after}</p>;
+      })}
+      {/* Before the text is drawn, so the number never changes in front of anyone. */}
+      <script is:inline>window.showAge?.();</script>
       <div class="cta-row">
         <a class="btn btn-main" href="#designs">{pageText.hero.primaryAction} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7" /></svg></a>
         <a class="btn" href={identity.discordProfile} target="_blank" rel="noopener noreferrer"><Icon name="discord" />{pageText.hero.secondaryAction}</a>

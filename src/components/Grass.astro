@@ -1,16 +1,13 @@
 ---
 // The grass the campfire stands on, cut from a few flat, angular shapes like the mountains behind
 // it. Drawn on the same 2560 x 460 canvas as the land in NightSky.
+import { backHill as back, frontHill as front, type Point } from '../utils/hills';
 import { seeded } from '../utils/seeded';
 
 const { random, between } = seeded(41);
 
-type Point = [number, number];
 const line = (points: Point[]) => points.map(([x, y]) => `${Math.round(x)} ${Math.round(y)}`).join(' ');
 
-// The hills. The back one peeks out behind the lawn. Both stay above the feet of the trees (306).
-const back: Point[] = [[0, 270], [150, 262], [390, 288], [610, 266], [850, 284], [1010, 262], [1230, 280], [1420, 264], [1660, 290], [1890, 266], [2110, 286], [2330, 262], [2560, 282]];
-const front: Point[] = [[0, 292], [210, 284], [330, 298], [560, 286], [760, 300], [960, 280], [1120, 297], [1370, 284], [1560, 299], [1790, 288], [1990, 300], [2200, 282], [2400, 299], [2560, 288]];
 const heightOn = (points: Point[], x: number) => {
   const i = Math.max(1, points.findIndex(([px]) => px >= x));
   const [[x1, y1], [x2, y2]] = [points[i - 1], points[i]];

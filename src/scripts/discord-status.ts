@@ -18,7 +18,7 @@ type DiscordActivity = {
 type DiscordStatus = { status: string; activities: DiscordActivity[] } | null;
 const statusCard = document.querySelector<HTMLElement>('.status-card');
 if (!statusCard?.dataset.ui) throw new Error('Discord widget configuration is missing');
-const gameIconStroke = 1.8;
+const gameIconStroke = 1.5;
 const statusUi = JSON.parse(statusCard.dataset.ui) as {
   labels: Record<string, string>;
   fireLines: Record<string, string>;
@@ -48,11 +48,8 @@ const songTransitionRetries = 4;
 // How long to wait before trying again if it hasn't worked even once.
 const firstRetryInterval = 15_000;
 const requestTimeout = 10_000;
-// Discord doesn't always have a game's icon ready right away, so it's asked for a few more times.
-const iconRetryInterval = 20_000;
-const iconRetries = 3;
 const formatUiText = (template: string, values: Record<string, string>) =>
-  Object.entries(values).reduce((text, [key, value]) => text.replace(`{${key}}`, () => value), template);
+  Object.entries(values).reduce((text, [key, value]) => text.replace(`{${key}}`, value), template);
 
 function appendText(parent: HTMLElement, className: string, value: string) {
   if (!value) return;
@@ -95,8 +92,7 @@ function syncBurn(progress: HTMLElement, elapsed: number, duration: number) {
 function formatDuration(milliseconds: number, roundUp = false) {
   const minutes = Math.max(0, Math[roundUp ? 'ceil' : 'floor'](milliseconds / 60000));
   if (minutes === 0) return '<1m';
-  const [hours, rest] = [Math.floor(minutes / 60), minutes % 60];
-  return [hours && `${hours}h`, rest && `${rest}m`].filter(Boolean).join(' ');
+  return minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`;
 }
 
 /** "For 12m" or "Ends in 5m", for things that don't have both a start and an end. */
@@ -145,7 +141,7 @@ function createGameFallbackIcon() {
   const namespace = 'http://www.w3.org/2000/svg';
   const icon = document.createElementNS(namespace, 'svg');
   icon.classList.add('activity-game-fallback');
-  icon.setAttribute('viewBox', '0 0 32 26');
+  icon.setAttribute('viewBox', '0 0 32 28');
   icon.setAttribute('fill', 'none');
   icon.setAttribute('stroke', 'currentColor');
   icon.setAttribute('stroke-width', String(gameIconStroke));
@@ -154,18 +150,18 @@ function createGameFallbackIcon() {
   icon.setAttribute('aria-hidden', 'true');
 
   const controller = document.createElementNS(namespace, 'path');
-  controller.setAttribute('d', 'M9 4h14a6 6 0 0 1 5.9 4.9l1.6 9.2a3.6 3.6 0 0 1-6.2 3L21 17.5H11l-3.3 3.6a3.6 3.6 0 0 1-6.2-3l1.6-9.2A6 6 0 0 1 9 4Z');
+  controller.setAttribute('d', 'M8 3h16a6.5 6.5 0 0 1 6.3 5.2l1.2 10.1a3.5 3.5 0 0 1-5.6 3L22 17h-12l-5.9 4.3a3.5 3.5 0 0 1-5.6-3L1.7 8.2A6.5 6.5 0 0 1 8 3Z');
   icon.append(controller);
 
   const dpad = document.createElementNS(namespace, 'path');
-  dpad.setAttribute('d', 'M10.3 8v5.4M7.6 10.7H13');
+  dpad.setAttribute('d', 'M8 9.5v6m-3-3h6');
   icon.append(dpad);
 
-  for (const [cx, cy] of [[23.4, 9.3], [20, 12.1]]) {
+  for (const [cx, cy] of [[22, 10.5], [25, 15]]) {
     const button = document.createElementNS(namespace, 'circle');
     button.setAttribute('cx', String(cx));
     button.setAttribute('cy', String(cy));
-    button.setAttribute('r', '0.6');
+    button.setAttribute('r', '0.8');
     icon.append(button);
   }
 
@@ -220,19 +216,16 @@ function createActivity(activity: DiscordActivity) {
   kind.textContent = activityLabels[activity.type] ?? statusUi.unknownActivityKind;
   const name = document.createElement('strong');
   name.className = 'activity-name';
-  // A custom status can be only an emoji, without any words.
-  const customStatus = [activity.emojiImage ? '' : activity.emoji, activity.state || activity.details].filter(Boolean).join(' ');
-  name.textContent = activity.type === 4 && (customStatus || activity.emojiImage) ? customStatus : activity.name;
+  name.textContent = activity.type === 4
+    ? `${activity.emoji && !activity.emojiImage ? `${activity.emoji} ` : ''}${activity.state || activity.details || activity.name}`
+    : activity.name;
   if (activity.type === 4 && activity.emojiImage) {
     const emojiImage = document.createElement('img');
     emojiImage.className = 'activity-emoji';
     emojiImage.src = activity.emojiImage;
-    // Next to words it's decoration. On its own, it's all there is to read.
-    emojiImage.alt = customStatus ? '' : activity.emoji;
-    emojiImage.addEventListener('error', () => {
-      if (customStatus) emojiImage.remove();
-      else emojiImage.replaceWith(activity.emoji);
-    }, { once: true });
+    emojiImage.alt = '';
+    emojiImage.setAttribute('aria-hidden', 'true');
+    emojiImage.addEventListener('error', () => emojiImage.remove(), { once: true });
     // Part of the text, so long statuses wrap around it like they do on Discord.
     name.prepend(emojiImage);
   }
@@ -409,8 +402,6 @@ let lastPresence: DiscordStatus = null;
 let statusRefreshTimer = 0;
 let transitionTrackKey = '';
 let transitionRetriesRemaining = 0;
-let gameWithoutIcon = '';
-let iconRetriesRemaining = 0;
 
 function scheduleStatusUpdate(presence: DiscordStatus) {
   window.clearTimeout(statusRefreshTimer);
@@ -436,16 +427,6 @@ function scheduleStatusUpdate(presence: DiscordStatus) {
   } else {
     transitionTrackKey = '';
     transitionRetriesRemaining = 0;
-  }
-
-  const game = presence?.activities.find((activity) => activity.type === 0 && !activity.image)?.name ?? '';
-  if (game !== gameWithoutIcon) {
-    gameWithoutIcon = game;
-    iconRetriesRemaining = iconRetries;
-  }
-  if (game && iconRetriesRemaining > 0) {
-    iconRetriesRemaining -= 1;
-    delay = Math.min(delay, iconRetryInterval);
   }
 
   statusRefreshTimer = window.setTimeout(updateStatus, Math.max(0, delay));
