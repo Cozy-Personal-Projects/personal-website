@@ -5,10 +5,14 @@ export const prerender = false;
 const sharedCacheSeconds = 3;
 const iconCacheDuration = 6 * 60 * 60 * 1000;
 const missingIconCacheDuration = 5 * 60 * 1000;
+// Discord was busy or slow, which says nothing about the game having an icon.
+const failedIconCacheDuration = 15 * 1000;
 // Nobody should be left waiting because Lanyard or Discord is slow.
 const statusTimeout = 6000;
 const iconTimeout = 2500;
 
+// The rules in public/_headers only cover files, so this one is repeated here.
+const jsonHeaders = { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff' };
 const cacheHeaders = {
   'Cache-Control': `public, max-age=2, s-maxage=${sharedCacheSeconds}, stale-while-revalidate=0`,
 };
@@ -73,12 +77,16 @@ async function getDiscordApplicationIconUrl(applicationId?: string) {
   if (cached && cached.expiresAt > Date.now()) return cached.url;
 
   try {
-    const response = await fetch(`https://discord.com/api/v10/applications/${id}/rpc`, { signal: AbortSignal.timeout(iconTimeout) });
+    const response = await fetch(`https://discord.com/api/v10/applications/${id}/rpc`, {
+      signal: AbortSignal.timeout(iconTimeout),
+      // Cloudflare remembers good answers for everyone, so Discord is hardly ever asked twice.
+      cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': iconCacheDuration / 1000, '300-599': -1 } },
+    } as RequestInit);
     if (!response.ok) {
       console.warn(`Discord application metadata returned ${response.status} for ${id}`);
       applicationIconCache.set(id, {
         url: '',
-        expiresAt: Date.now() + missingIconCacheDuration,
+        expiresAt: Date.now() + (response.status === 404 ? missingIconCacheDuration : failedIconCacheDuration),
       });
       return '';
     }
@@ -103,7 +111,7 @@ async function getDiscordApplicationIconUrl(applicationId?: string) {
     console.warn(`Discord application icon unavailable for ${id}`, error);
     applicationIconCache.set(id, {
       url: '',
-      expiresAt: Date.now() + missingIconCacheDuration,
+      expiresAt: Date.now() + failedIconCacheDuration,
     });
     return '';
   }
@@ -226,7 +234,7 @@ export async function GET({ locals }: { locals: App.Locals }) {
     }
   } else if (localCache && localCache.expiresAt > Date.now()) {
     return new Response(localCache.body, {
-      headers: { ...cacheHeaders, 'Content-Type': 'application/json', 'X-Status-Cache': 'hit' },
+      headers: { ...cacheHeaders, ...jsonHeaders, 'X-Status-Cache': 'hit' },
     });
   }
 
@@ -237,13 +245,13 @@ export async function GET({ locals }: { locals: App.Locals }) {
     console.error('Discord status request failed', error);
     return new Response(JSON.stringify({ error: 'Discord status is temporarily unavailable' }), {
       status: 503,
-      headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' },
+      headers: { 'Cache-Control': 'no-store', ...jsonHeaders },
     });
   }
 
   const body = JSON.stringify({ discord });
   const response = new Response(body, {
-    headers: { ...cacheHeaders, 'Content-Type': 'application/json', 'X-Status-Cache': 'miss' },
+    headers: { ...cacheHeaders, ...jsonHeaders, 'X-Status-Cache': 'miss' },
   });
 
   if (cache) {

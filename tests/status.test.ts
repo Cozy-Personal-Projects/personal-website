@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { normalizeLanyardData } from '../src/pages/api/status';
 
 describe('normalizeLanyardData', () => {
@@ -66,5 +66,39 @@ describe('normalizeLanyardData', () => {
   test('handles an empty payload', async () => {
     const result = await normalizeLanyardData({});
     expect(result).toEqual({ status: 'offline', activities: [] });
+  });
+});
+
+describe('game icons', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+  const iconOf = async (id: string) => (await normalizeLanyardData({ activities: [{ application_id: id, name: 'Game', type: 0 }] })).activities[0].image;
+  const found = (id: string) => Response.json({ id, icon: 'abc123' });
+
+  test('asks again soon when Discord is busy', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const fetch = vi.fn().mockResolvedValueOnce(new Response('', { status: 429 })).mockRejectedValueOnce(new Error('timed out')).mockResolvedValueOnce(found('501'));
+    vi.stubGlobal('fetch', fetch);
+    expect(await iconOf('501')).toBe('');
+    vi.advanceTimersByTime(16_000);
+    expect(await iconOf('501')).toBe('');
+    vi.advanceTimersByTime(16_000);
+    expect(await iconOf('501')).toBe('https://cdn.discordapp.com/app-icons/501/abc123.png?size=128');
+    expect(await iconOf('501')).not.toBe('');
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
+  test("doesn't keep asking about a game that has no icon", async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn().mockImplementation(async () => Response.json({ id: '502', icon: null }));
+    vi.stubGlobal('fetch', fetch);
+    expect(await iconOf('502')).toBe('');
+    vi.advanceTimersByTime(60_000);
+    expect(await iconOf('502')).toBe('');
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });
