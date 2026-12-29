@@ -9,6 +9,8 @@ export const identity = {
   discordProfile: 'https://discord.com/users/311167867297202186',
   email: 'cozyhqinquiries@gmail.com',
   language: 'en',
+  // Goes up by itself every June 1st. This is the age reached in June of that year.
+  age: { years: 17, since: 2026 },
 };
 
 // Labels and site copy. Edit the matching section to change visible wording.
@@ -34,8 +36,9 @@ export const pageText = {
   },
   hero: {
     greeting: 'hey, i’m cozy.',
+    // {age} is filled in from the age above.
     intro: [
-      'i’m 17 and i currently live in romania. i love designing and creating things: logos, game maps, roblox stuff, drink labels, or whatever i thought of at 3 am.',
+      'i’m {age} and i currently live in romania. i love designing and creating things: logos, game maps, roblox stuff, drink labels, or whatever i thought of at 3 am.',
       'most of it is for friends, some of it is freelance, and some of it is just for me.',
     ],
     primaryAction: 'see what i’ve made',

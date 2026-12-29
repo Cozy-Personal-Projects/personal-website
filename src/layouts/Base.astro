@@ -1,5 +1,6 @@
 ---
 import { identity, pageText } from '../config/site';
+import { ageOn, readCalendar } from '../utils/calendar';
 import { embedJson, type DiscordEmbed } from '../utils/discord-embed';
 import headingFont from '../assets/fonts/bricolage-grotesque-latin.woff2?url';
 import bodyFont from '../assets/fonts/hanken-grotesk-latin.woff2?url';
@@ -21,6 +22,16 @@ const {
   preview = { src: '/link-preview.jpg', width: 1200, height: 630, alt: pageText.previewAlt },
 } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+// Pages are built ahead of time, so the date can only be checked in the visitor's browser.
+const calendarScript = `(() => {
+  const readCalendar = ${readCalendar};
+  const ageOn = ${ageOn};
+  const today = readCalendar(location.search, new Date());
+  document.documentElement.dataset.holiday = today.holiday;
+  window.showAge = (date = today.date) => document.querySelectorAll('[data-age]').forEach((spot) => {
+    spot.textContent = ageOn(date, ${JSON.stringify(identity.age)});
+  });
+})();`;
 ---
 <!doctype html>
 <html lang={identity.language}>
@@ -48,6 +59,8 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     {embed && <script is:inline id="discord:component-embed" type="application/json" set:html={embedJson(embed)} />}
     {/* Before anything shows, so the sound button never flips after loading. */}
     <script is:inline>try { if (localStorage.getItem('sounds') === 'off') document.documentElement.dataset.sounds = 'off'; } catch {}</script>
+    {/* Same for the colour of the sky on holidays, see src/utils/calendar.ts. */}
+    <script is:inline set:html={calendarScript} />
     <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <slot name="head" />
@@ -59,5 +72,6 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <a class="skip-link" href="#content">{pageText.navigation.skip}</a>
     <slot />
     <script>import '../scripts/interaction-sounds';</script>
+    <script>import '../scripts/holidays';</script>
   </body>
 </html>

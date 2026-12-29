@@ -14,16 +14,6 @@
   src: url('../assets/fonts/hanken-grotesk-latin.woff2') format('woff2');
 }
 
-/* Letters like ș and ț, for song and game names. Only downloaded when there are any. */
-@font-face {
-  font-family: 'Hanken Grotesk';
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url('../assets/fonts/hanken-grotesk-latin-ext.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF;
-}
-
 @font-face {
   font-family: 'Shantell Sans';
   font-style: normal;
