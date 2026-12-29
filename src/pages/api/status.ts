@@ -11,6 +11,8 @@ const failedIconCacheDuration = 15 * 1000;
 const statusTimeout = 6000;
 const iconTimeout = 2500;
 
+// The rules in public/_headers only cover files, so this one is repeated here.
+const jsonHeaders = { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff' };
 const cacheHeaders = {
   'Cache-Control': `public, max-age=2, s-maxage=${sharedCacheSeconds}, stale-while-revalidate=0`,
 };
@@ -232,7 +234,7 @@ export async function GET({ locals }: { locals: App.Locals }) {
     }
   } else if (localCache && localCache.expiresAt > Date.now()) {
     return new Response(localCache.body, {
-      headers: { ...cacheHeaders, 'Content-Type': 'application/json', 'X-Status-Cache': 'hit' },
+      headers: { ...cacheHeaders, ...jsonHeaders, 'X-Status-Cache': 'hit' },
     });
   }
 
@@ -243,13 +245,13 @@ export async function GET({ locals }: { locals: App.Locals }) {
     console.error('Discord status request failed', error);
     return new Response(JSON.stringify({ error: 'Discord status is temporarily unavailable' }), {
       status: 503,
-      headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' },
+      headers: { 'Cache-Control': 'no-store', ...jsonHeaders },
     });
   }
 
   const body = JSON.stringify({ discord });
   const response = new Response(body, {
-    headers: { ...cacheHeaders, 'Content-Type': 'application/json', 'X-Status-Cache': 'miss' },
+    headers: { ...cacheHeaders, ...jsonHeaders, 'X-Status-Cache': 'miss' },
   });
 
   if (cache) {

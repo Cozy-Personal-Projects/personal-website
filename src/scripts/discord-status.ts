@@ -52,7 +52,7 @@ const requestTimeout = 10_000;
 const iconRetryInterval = 20_000;
 const iconRetries = 3;
 const formatUiText = (template: string, values: Record<string, string>) =>
-  Object.entries(values).reduce((text, [key, value]) => text.replace(`{${key}}`, value), template);
+  Object.entries(values).reduce((text, [key, value]) => text.replace(`{${key}}`, () => value), template);
 
 function appendText(parent: HTMLElement, className: string, value: string) {
   if (!value) return;
@@ -95,7 +95,8 @@ function syncBurn(progress: HTMLElement, elapsed: number, duration: number) {
 function formatDuration(milliseconds: number, roundUp = false) {
   const minutes = Math.max(0, Math[roundUp ? 'ceil' : 'floor'](milliseconds / 60000));
   if (minutes === 0) return '<1m';
-  return minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`;
+  const [hours, rest] = [Math.floor(minutes / 60), minutes % 60];
+  return [hours && `${hours}h`, rest && `${rest}m`].filter(Boolean).join(' ');
 }
 
 /** "For 12m" or "Ends in 5m", for things that don't have both a start and an end. */
@@ -219,16 +220,19 @@ function createActivity(activity: DiscordActivity) {
   kind.textContent = activityLabels[activity.type] ?? statusUi.unknownActivityKind;
   const name = document.createElement('strong');
   name.className = 'activity-name';
-  name.textContent = activity.type === 4
-    ? `${activity.emoji && !activity.emojiImage ? `${activity.emoji} ` : ''}${activity.state || activity.details || activity.name}`
-    : activity.name;
+  // A custom status can be only an emoji, without any words.
+  const customStatus = [activity.emojiImage ? '' : activity.emoji, activity.state || activity.details].filter(Boolean).join(' ');
+  name.textContent = activity.type === 4 && (customStatus || activity.emojiImage) ? customStatus : activity.name;
   if (activity.type === 4 && activity.emojiImage) {
     const emojiImage = document.createElement('img');
     emojiImage.className = 'activity-emoji';
     emojiImage.src = activity.emojiImage;
-    emojiImage.alt = '';
-    emojiImage.setAttribute('aria-hidden', 'true');
-    emojiImage.addEventListener('error', () => emojiImage.remove(), { once: true });
+    // Next to words it's decoration. On its own, it's all there is to read.
+    emojiImage.alt = customStatus ? '' : activity.emoji;
+    emojiImage.addEventListener('error', () => {
+      if (customStatus) emojiImage.remove();
+      else emojiImage.replaceWith(activity.emoji);
+    }, { once: true });
     // Part of the text, so long statuses wrap around it like they do on Discord.
     name.prepend(emojiImage);
   }

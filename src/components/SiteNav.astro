@@ -59,7 +59,8 @@ const strokes = links.map((_, link) => {
   const readingLineMaxOffset = 220;
   let scrollFrame = 0;
 
-  const sky = document.querySelector<HTMLElement>('.hero');
+  // Story pages have no campfire, but they start under the open sky too.
+  const sky = document.querySelector<HTMLElement>('.hero, .story-head');
 
   // Clear over the sky at the very top, solid once the page moves underneath it, and earthy once
   // you're below ground.
@@ -110,7 +111,10 @@ const strokes = links.map((_, link) => {
     window.cancelAnimationFrame(scrollFrame);
     scrollFrame = window.requestAnimationFrame(updateActiveNavSection);
   }, { passive: true });
-  window.addEventListener('resize', updateActiveNavSection);
+  window.addEventListener('resize', () => {
+    updateTopbar();
+    updateActiveNavSection();
+  });
   // After the first frame, so the page is drawn before anything gets measured.
   window.requestAnimationFrame(() => window.setTimeout(() => {
     updateTopbar();
